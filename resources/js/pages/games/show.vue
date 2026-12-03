@@ -1,4 +1,5 @@
 <script setup>
+
 const { isLoading, error, fetchGame } = useGames()
 const authStore = useAuthStore()
 const route = useRoute()
@@ -20,14 +21,14 @@ fetchGame(gameId).then((data) => {
 
 <template>
   <div class="relative min-h-48">
-    <Loader v-if="isLoading">Chargement ...</Loader>
+    <Loader v-if="isLoading">{{ $t('games.loading') }}</Loader>
     <template v-else-if="!game">
-      <MessageError> Jeu introuvable. ({{ error }}) </MessageError>
+      <MessageError> {{ $t('games.not_found', { error }) }} </MessageError>
     </template>
     <template v-else>
       <KadoPageTitle class="mt-6.25 mb-5">{{ game.name }}</KadoPageTitle>
       <p class="mx-2.5 my-4" v-if="authStore.user?.kado_games >= 0">
-        Il vous reste {{ authStore.user.kado_games }} parties à jouer aujourd'hui
+        {{ $t('games.remaining_runs', { count: authStore.user.kado_games }, authStore.user.kado_games) }}
       </p>
 
       <GamesGamePlayer :game="game" />

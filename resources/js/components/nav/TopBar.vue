@@ -1,4 +1,6 @@
 <script setup>
+import { t } from '@/i18n'
+import { intlLocale } from '@/i18n/locale'
 // the bar of the games of Eternaltwin, the one of its other games (DinoRPG: ed-ui/src/components/toolBar/TopBar.vue):
 // the other games (their icon, their name and their description when hovered, in another order at each visit), the
 // time of the server (UTC: the daily game and the periods change at midnight UTC) and the version of the site,
@@ -10,18 +12,18 @@ const messagesStore = useMessagesStore()
 
 // (the names and the descriptions of DinoRPG, core/src/models/games/eternaltwinGames.mts and its locale fr.json)
 const GAMES = [
-  { key: 'alphabounce', name: 'AlphaBounce', link: 'https://alphabounce.eternaltwin.org/', icon: 'https://alphabounce.eternaltwin.org/favicon.ico', description: 'AlphaBounce est un jeu de casse-briques dans lequel vous incarnez un prisonnier condamné à miner dans l\'espace pour l\'éternité. Mais peut-être arriverez-vous à rentrer chez vous ?' },
-  { key: 'dinocard', name: 'Dinocard', link: 'https://dinocard.eternaltwin.org/', icon: 'https://dinocard.eternaltwin.org/favicon.ico', description: 'Dinocard Rebirth est une nouvelle version de Dinocard. Il y a déjà 250 cartes jouables !' },
-  { key: 'dinorpg', name: 'DinoRPG', link: 'https://dinorpg.eternaltwin.org/', icon: 'https://dinorpg.eternaltwin.org/favicon.ico', description: 'Adoptez des Dinoz, partez à l\'aventure à travers Dinoland et faites-les progresser au fil des combats et des missions !' },
-  { key: 'directquiz', name: 'Directquiz', link: 'https://directquiz.org/', icon: 'https://directquiz.org/images/favicon.png', description: 'Mettez votre culture à rude épreuve dans Direct Quiz, le jeu de quiz le plus déjanté du web !' },
-  { key: 'emush', name: 'eMush', link: 'https://emush.eternaltwin.org/', icon: 'https://emush.eternaltwin.org/favicon.ico', description: 'Vous allez vous réveiller avec 15 autres joueurs dans le Daedalus. Comme vous, ils fuient le Mush, un champignon qui ravage la planète Terre et menace l\'Humanité.' },
-  { key: 'epopotamo', name: 'ePopotamo', link: 'https://epopotamo.eternaltwin.org/', icon: 'https://epopotamo.eternaltwin.org/favicon.ico', description: 'Le jeu de mots relax jouable en toute situation !' },
-  { key: 'eternalfest', name: 'Eternalfest', link: 'https://eternalfest.net/', icon: 'https://eternalfest.net/favicon.ico', description: 'Plus de 200 niveaux ! Une grande variété d\'ennemis très très méchants !' },
-  { key: 'kingdom', name: 'Eternal Kingdom', link: 'https://kingdom.eternaltwin.org/', icon: 'https://kingdom.eternaltwin.org/favicon.ico', description: 'Faites prospérer votre capitale. Recrutez des soldats et devenez... Empereur !' },
-  { key: 'mybrute', name: 'LaBrute', link: 'https://mybrute.eternaltwin.org/', icon: 'https://mybrute.eternaltwin.org/favicon.ico', description: 'Règle tes comptes dans l\'arène !' },
-  { key: 'myhordes', name: 'MyHordes', link: 'https://myhordes.eu/', icon: 'https://myhordes.eu/build/favicon/favicon.ico', description: 'Le premier jeu de survie zombie gratuit se déroulant dans un monde hostile peuplé de morts-vivants !' },
-  { key: 'neoparc', name: 'Neoparc', link: 'https://neoparc.eternaltwin.org/', icon: 'https://neoparc.eternaltwin.org/favicon.ico', description: 'Combattez d\'autres Dinoz et gagnez ainsi petit à petit de l\'expérience lors de combats sans merci !' },
-  { key: 'pioupiouz', name: 'PiouPiouZ', link: 'https://pioupiouz.eternaltwin.org/', icon: 'https://pioupiouz.eternaltwin.org/gfx/favicon.ico', description: 'Ils se « plurtchent », ils explosent, ils se dilatent, ils se transforment, ils avancent tout droit sans réfléchir et seul vous pouvez les amener à la sortie salvatrice !' },
+  { key: 'alphabounce', name: 'AlphaBounce', link: 'https://alphabounce.eternaltwin.org/', icon: 'https://alphabounce.eternaltwin.org/favicon.ico', description: t('top_bar.games.alphabounce') },
+  { key: 'dinocard', name: 'Dinocard', link: 'https://dinocard.eternaltwin.org/', icon: 'https://dinocard.eternaltwin.org/favicon.ico', description: t('top_bar.games.dinocard') },
+  { key: 'dinorpg', name: 'DinoRPG', link: 'https://dinorpg.eternaltwin.org/', icon: 'https://dinorpg.eternaltwin.org/favicon.ico', description: t('top_bar.games.dinorpg') },
+  { key: 'directquiz', name: 'Directquiz', link: 'https://directquiz.org/', icon: 'https://directquiz.org/images/favicon.png', description: t('top_bar.games.directquiz') },
+  { key: 'emush', name: 'eMush', link: 'https://emush.eternaltwin.org/', icon: 'https://emush.eternaltwin.org/favicon.ico', description: t('top_bar.games.emush') },
+  { key: 'epopotamo', name: 'ePopotamo', link: 'https://epopotamo.eternaltwin.org/', icon: 'https://epopotamo.eternaltwin.org/favicon.ico', description: t('top_bar.games.epopotamo') },
+  { key: 'eternalfest', name: 'Eternalfest', link: 'https://eternalfest.net/', icon: 'https://eternalfest.net/favicon.ico', description: t('top_bar.games.eternalfest') },
+  { key: 'kingdom', name: 'Eternal Kingdom', link: 'https://kingdom.eternaltwin.org/', icon: 'https://kingdom.eternaltwin.org/favicon.ico', description: t('top_bar.games.kingdom') },
+  { key: 'mybrute', name: 'LaBrute', link: 'https://mybrute.eternaltwin.org/', icon: 'https://mybrute.eternaltwin.org/favicon.ico', description: t('top_bar.games.mybrute') },
+  { key: 'myhordes', name: 'MyHordes', link: 'https://myhordes.eu/', icon: 'https://myhordes.eu/build/favicon/favicon.ico', description: t('top_bar.games.myhordes') },
+  { key: 'neoparc', name: 'Neoparc', link: 'https://neoparc.eternaltwin.org/', icon: 'https://neoparc.eternaltwin.org/favicon.ico', description: t('top_bar.games.neoparc') },
+  { key: 'pioupiouz', name: 'PiouPiouZ', link: 'https://pioupiouz.eternaltwin.org/', icon: 'https://pioupiouz.eternaltwin.org/gfx/favicon.ico', description: t('top_bar.games.pioupiouz') },
 ]
 
 // another order at each visit (Fisher-Yates)
@@ -36,7 +38,7 @@ const version = import.meta.env.VITE_APP_VERSION
 
 const time = ref('')
 const tick = () => {
-  time.value = new Date().toLocaleTimeString('fr-FR', { timeZone: 'UTC' })
+  time.value = new Date().toLocaleTimeString(intlLocale(), { timeZone: 'UTC' })
 }
 let clock = null
 onMounted(() => {
@@ -48,7 +50,7 @@ onUnmounted(() => clearInterval(clock))
 
 <template>
   <div class="sticky top-0 z-40 flex h-etwin-bar shrink-0 items-center justify-between gap-2 bg-etwin-bar px-2 py-1 text-etwin-text shadow-sm">
-    <nav class="flex h-8 min-w-0 items-center gap-2 max-md:gap-1" aria-label="Les jeux d'Eternaltwin">
+    <nav class="flex h-8 min-w-0 items-center gap-2 max-md:gap-1" :aria-label="$t('top_bar.games_label')">
       <!-- on a phone: the 4 first ones -->
       <a v-for="(game, index) in games"
          :key="game.key"
@@ -67,35 +69,35 @@ onUnmounted(() => clearInterval(clock))
     </nav>
 
     <span class="flex items-baseline gap-2">
-      <span class="text-etwin-blue tabular-nums" title="Heure du serveur (UTC)">{{ time }}</span>
-      <span class="text-xs text-etwin-text/60 max-md:hidden" title="Version du site">v{{ version }}</span>
+      <span class="text-etwin-blue tabular-nums" :title="$t('top_bar.server_time')">{{ time }}</span>
+      <span class="text-xs text-etwin-text/60 max-md:hidden" :title="$t('top_bar.site_version')">{{ $t('top_bar.version', { version }) }}</span>
     </span>
 
     <div class="flex shrink-0 items-center gap-2">
       <a href="https://eternaltwin.org/"
          target="_blank"
          rel="noopener noreferrer"
-         title="Eternaltwin"
+         :title="$t('top_bar.eternaltwin')"
          class="rounded border border-etwin-blue/50 px-2 py-1 transition-colors hover:border-etwin-blue hover:bg-etwin-blue/5">
-        <img src="https://eternaltwin.org/favicon.ico" alt="Eternaltwin" class="size-4" />
+        <img src="https://eternaltwin.org/favicon.ico" :alt="$t('top_bar.eternaltwin')" class="size-4" />
       </a>
       <a v-if="!authStore.isAuthenticated"
          href="/login"
-         class="rounded bg-etwin-green px-2 py-0.5 text-sm font-bold text-white uppercase shadow hover:no-underline">Connexion</a>
+         class="rounded bg-etwin-green px-2 py-0.5 text-sm font-bold text-white uppercase shadow hover:no-underline">{{ $t('titles.login') }}</a>
       <RouterLink v-if="authStore.isAuthenticated"
                   :to="{ name: 'forum.index' }"
                   class="rounded border border-etwin-blue/50 px-2 py-0.5 text-sm font-bold text-etwin-blue uppercase transition-colors hover:border-etwin-blue hover:bg-etwin-blue/5 hover:no-underline">
-        Forum
+        {{ $t('titles.forum') }}
       </RouterLink>
       <span v-if="authStore.isAuthenticated" class="relative inline-flex lg:hidden">
         <button type="button"
                 class="min-w-16 cursor-pointer rounded border border-etwin-blue/50 px-2 py-0.5 text-sm font-bold text-etwin-blue uppercase transition-colors hover:border-etwin-blue hover:bg-etwin-blue/5"
                 @click="emit('menu')">
-          Menu
+          {{ $t('common.menu') }}
         </button>
         <span v-if="messagesStore.total"
               class="absolute top-0 right-0 flex h-5 min-w-5 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-etwin-green px-1.5 text-xs font-bold text-white"
-              :title="`${messagesStore.total} message(s) ou notification(s) non lu(s)`">
+              :title="$t('top_bar.unread_total', { count: messagesStore.total })">
           {{ messagesStore.total }}
         </span>
       </span>
