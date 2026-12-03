@@ -49,7 +49,6 @@ const use = (theme) => {
     <div v-if="tab === 'preferences'" class="relative px-2 space-y-4">
       <KadoPageTitle>{{ $t('account.preferences') }}</KadoPageTitle>
       <AccountPreferences />
-      <AccountLanguageSelector />
     </div>
 
     <KadoPageTitle>{{ $t('account.title') }}</KadoPageTitle>
