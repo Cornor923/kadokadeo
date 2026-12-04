@@ -27,7 +27,11 @@ class Ghost extends greenwitch.en.Mob {
 		sprite.setCenter(0.5, 1);
 		teint = mt.deepnight.Color.getColorizeMatrixFilter(mt.deepnight.Color.randomColor(rseed.rand(), 0.6, 0.6), 0.8, 0.2);
 		sprite.filters = [teint];
-		
+
+		// (Flash: a Bool field is false before any write, so this first call does nothing: the ghost that comes out of
+		// its spawner keeps the values of Mob, strength 1, speed 1, score 15, no smoke, until it first goes immaterial.
+		// In JS the field is null: the call made it a full ghost at once, strength 5, half the life of the witch)
+		immaterial = false;
 		setImmaterial(false);
 	}
 
