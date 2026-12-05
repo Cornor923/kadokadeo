@@ -21,7 +21,7 @@ class TilesManager {
 	function initGirlTiles() {
 		var w = 50;
 		var h = 50;
-		var b = BitmapData.fromTexture(Tex.one("girl"));
+		var b = Tex.one("girl");
 		var tiles = new SpriteLib(b);
 		tiles.setDefaultCenter(0.32, 0.80);
 		tiles.setUnit(w, h);
@@ -39,7 +39,7 @@ class TilesManager {
 	function initDogTiles() {
 		var w = 50;
 		var h = 50;
-		var b = BitmapData.fromTexture(Tex.one("dog"));
+		var b = Tex.one("dog");
 		var tiles = new SpriteLib(b);
 		tiles.setUnit(w, h);
 		tiles.setDefaultCenter(0.43, 0.75);
@@ -62,7 +62,7 @@ class TilesManager {
 	function initBoyTiles() {
 		var w = 50;
 		var h = 50;
-		var b = BitmapData.fromTexture(Tex.one("boy"));
+		var b = Tex.one("boy");
 		var tiles = new SpriteLib(b);
 		tiles.setUnit(w, h);
 		tiles.setDefaultCenter(.45, .85);

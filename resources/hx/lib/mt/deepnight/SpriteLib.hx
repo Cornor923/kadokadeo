@@ -591,12 +591,10 @@ class DSprite extends arkadeo.Sprite {
 typedef SpriteAnimation = {frames:Array<Int>, durations:Array<Int>};
 
 /**
- * (arkadeo) the sheet: a picture of the spritesheet of the game (arkadeo.BitmapData.fromTexture), cut by the slices of
- * the game into textures made once per frame (getTexture)
+ * (arkadeo) the sheet: a picture of the spritesheet of the game (a texture of arkadeo.Tex) or an arkadeo.BitmapData, cut
+ * by the slices of the game into textures made once per frame (getTexture)
  */
 class SpriteLib {
-	public var bmp:arkadeo.BitmapData;
-
 	var base:Dynamic;
 	var groups:Map<String, Array<arkadeo.Rectangle>>;
 	var anims:Map<String, SpriteAnimation>;
@@ -610,9 +608,8 @@ class SpriteLib {
 	var sliceUnitX:Int;
 	var sliceUnitY:Int;
 
-	public function new(bd:arkadeo.BitmapData) {
-		bmp = bd;
-		base = bd.getTexture();
+	public function new(sheet:Dynamic) {
+		base = Std.isOfType(sheet, arkadeo.BitmapData) ? (cast sheet : arkadeo.BitmapData).getTexture() : sheet;
 		groups = new Map();
 		anims = new Map();
 		frameRandDraw = new Map();
@@ -703,12 +700,28 @@ class SpriteLib {
 		var t = a[frame];
 		if (t == null) {
 			var r = getGroup(k)[frame];
-			// (1/64 of a texel in: the slices of a sheet touch each other, the next one is never read at a screen scale of
-			// 125 or 150 %)
-			t = r == null ? pixi.core.textures.Texture.EMPTY : arkadeo.BitmapData.subTexture(base, r, 1 / 64);
+			t = r == null ? pixi.core.textures.Texture.EMPTY : sheetPart(r);
 			a[frame] = t;
 		}
 		return t;
+	}
+
+	// the part r of the sheet (in the space of its original frame: the trim of a packed frame kept, nothing where the
+	// packer cut transparent pixels away), pulled in by 1/64 of a texel on every side: the slices of a sheet touch each
+	// other, the next one is never read at a screen scale of 125 or 150 %
+	function sheetPart(r:arkadeo.Rectangle):Dynamic {
+		var t = base, e = 1 / 64;
+		var trimX:Float = t.trim != null ? t.trim.x : 0.0, trimY:Float = t.trim != null ? t.trim.y : 0.0;
+		var x0 = Math.max(r.x, trimX), y0 = Math.max(r.y, trimY);
+		var x1 = Math.min(r.x + r.width, trimX + t.frame.width), y1 = Math.min(r.y + r.height, trimY + t.frame.height);
+		var orig = js.Syntax.code("new PIXI.Rectangle(0, 0, {0}, {1})", r.width, r.height);
+		if (x1 <= x0 || y1 <= y0)
+			return js.Syntax.code("new PIXI.Texture({0}.baseTexture, new PIXI.Rectangle({0}.frame.x, {0}.frame.y, 1, 1), {1}, new PIXI.Rectangle(0, 0, 0, 0))", t,
+				orig);
+		var w = x1 - x0 - 2 * e, h = y1 - y0 - 2 * e;
+		var frame = js.Syntax.code("new PIXI.Rectangle({0}, {1}, {2}, {3})", t.frame.x + x0 - trimX + e, t.frame.y + y0 - trimY + e, w, h);
+		var trim = js.Syntax.code("new PIXI.Rectangle({0}, {1}, {2}, {3})", x0 - r.x + e, y0 - r.y + e, w, h);
+		return js.Syntax.code("new PIXI.Texture({0}.baseTexture, {1}, {2}, {3})", t, frame, orig, trim);
 	}
 
 	// (visual random by default: the effects random of KadoKadeo)
