@@ -1,5 +1,6 @@
 package mt.deepnight;
 
+#if flash
 import Texture;
 
 /** SPRITE ********************************************************************************************/
@@ -390,3 +391,394 @@ class SpriteLib {
 			}
 	}
 }
+
+#elseif (js && !macro)
+/**
+ * (arkadeo, the AS3 games) DSprite on the AS3 display list of arkadeo: a Sprite and its child Bitmap `bmp` showing a frame
+ * of the sheet, where the original drew the frame into its graphics (a bitmap fill of the frame at the centre, whole
+ * pixels). The frame is a texture cut from the picture of the sheet, the same texture for every sprite showing it
+ * (SpriteLib.getTexture). ALL is a List like the original's: the anims advance in updateAll.
+ */
+class DSprite extends arkadeo.Sprite {
+	public static var ALL:List<DSprite> = new List();
+
+	public var lib:Null<SpriteLib>;
+	public var libGroup:Null<String>;
+	public var frame:Int;
+
+	public var centerX:Float;
+	public var centerY:Float;
+
+	var bmp:arkadeo.Bitmap;
+
+	var animStep:Int;
+	var animCpt:Float;
+	var animId:Null<String>;
+	var anim:Null<SpriteAnimation>;
+	var animPlays:Int;
+
+	public var onEndAnim:Null<Void->Void>;
+	public var onLoopAnim:Null<Void->Void>;
+	public var fl_killOnEndPlay:Bool;
+	public var defaultAnim:Null<String>;
+
+	var fl_update:Bool;
+
+	public function new(?l:SpriteLib, ?g:String, ?frame = 0) {
+		super();
+		lib = l;
+		libGroup = g;
+		bmp = new arkadeo.Bitmap();
+		addChild(bmp);
+		if (lib != null) {
+			centerX = lib.defaultCenterX;
+			centerY = lib.defaultCenterY;
+		} else
+			centerX = centerY = 0;
+		animCpt = 0;
+		animStep = 0;
+		animPlays = 0;
+		fl_update = false;
+		fl_killOnEndPlay = false;
+		setFrame(frame);
+	}
+
+	public function toString() {
+		return "DSprite " + libGroup + "[" + frame + "]";
+	}
+
+	public function changeSource(lib:SpriteLib, libGroup:String, ?frame = 0) {
+		this.lib = lib;
+		this.libGroup = libGroup;
+		setFrame(frame);
+	}
+
+	public inline function setFrame(f) {
+		frame = f;
+		redraw();
+	}
+
+	public inline function setCenter(cx, cy) {
+		centerX = cx;
+		centerY = cy;
+		redraw();
+	}
+
+	// (drawIntoGraphics: the frame at (Std.int(-centerX * width), Std.int(-centerY * height)))
+	public function redraw() {
+		if (libGroup == null) {
+			bmp.setTexture(pixi.core.textures.Texture.EMPTY, 0, 0);
+			return;
+		}
+		var r = lib.getRectangle(libGroup, frame);
+		bmp.setTexture(lib.getTexture(libGroup, frame), r.width, r.height);
+		bmp.x = Std.int(-centerX * r.width);
+		bmp.y = Std.int(-centerY * r.height);
+	}
+
+	public inline function getFrame() {
+		return frame;
+	}
+
+	public inline function totalFrames() {
+		return lib.getGroup(libGroup).length;
+	}
+
+	inline function startUpdates() {
+		if (!fl_update)
+			ALL.push(this);
+		fl_update = true;
+	}
+
+	inline function stopUpdates() {
+		if (fl_update)
+			ALL.remove(this);
+		fl_update = false;
+	}
+
+	public function destroy() {
+		if (parent != null)
+			parent.removeChild(this);
+		stopUpdates();
+	}
+
+	public function stopAnim(frame:Int) {
+		anim = null;
+		animId = null;
+		setFrame(frame);
+		stopUpdates();
+		if (defaultAnim != null)
+			playAnim(defaultAnim);
+	}
+
+	public function playAnim(id:String, ?plays = 999999) {
+		if (id == animId)
+			return;
+		animId = id;
+		animCpt = 0;
+		animStep = 0;
+		animPlays = plays;
+		anim = lib.getAnim(id);
+		startUpdates();
+		setFrame(anim.frames[0]);
+	}
+
+	// (visual random: the effects random of KadoKadeo)
+	public inline function offsetAnimFrame() {
+		animStep = kado.Seed.randomVfx(anim.frames.length);
+	}
+
+	public inline function isPlaying(id) {
+		return animId == id;
+	}
+
+	public inline function hasAnim() {
+		return animId != null;
+	}
+
+	public inline function nextAnimFrame() {
+		animCpt = 9999999;
+		updateAnim();
+	}
+
+	inline function getStepDuration() {
+		return anim == null ? 0 : (animStep < anim.durations.length ? anim.durations[animStep] : anim.durations[anim.durations.length - 1]);
+	}
+
+	function updateAnim(?tmod = 1.0) {
+		if (anim == null)
+			return;
+		animCpt += tmod;
+
+		var duration = getStepDuration();
+		do {
+			if (animCpt > duration) {
+				animCpt -= duration;
+				if (animStep + 1 >= anim.frames.length) {
+					animStep = 0;
+					animPlays--;
+					if (animPlays <= 0) {
+						if (fl_killOnEndPlay)
+							destroy();
+						else
+							stopAnim(0);
+						if (onEndAnim != null) {
+							var cb = onEndAnim;
+							onEndAnim = null;
+							cb();
+						}
+					} else {
+						setFrame(anim.frames[0]);
+						if (onLoopAnim != null)
+							onLoopAnim();
+					}
+				} else {
+					animStep++;
+					setFrame(anim.frames[animStep]);
+				}
+			}
+			duration = getStepDuration();
+		} while (anim != null && animCpt > duration);
+	}
+
+	public static function updateAll(?tmod = 1.0) {
+		for (s in ALL)
+			s.updateAnim(tmod);
+	}
+}
+
+/** LIBRARY ********************************************************************************************/
+typedef SpriteAnimation = {frames:Array<Int>, durations:Array<Int>};
+
+/**
+ * (arkadeo) the sheet: a picture of the spritesheet of the game (arkadeo.BitmapData.fromTexture), cut by the slices of
+ * the game into textures made once per frame (getTexture)
+ */
+class SpriteLib {
+	public var bmp:arkadeo.BitmapData;
+
+	var base:Dynamic;
+	var groups:Map<String, Array<arkadeo.Rectangle>>;
+	var anims:Map<String, SpriteAnimation>;
+	var lastGroup:Null<String>;
+	var frameRandDraw:Map<String, Array<Int>>;
+	var textures:Map<String, Array<Dynamic>>;
+
+	public var defaultCenterX:Float;
+	public var defaultCenterY:Float;
+
+	var sliceUnitX:Int;
+	var sliceUnitY:Int;
+
+	public function new(bd:arkadeo.BitmapData) {
+		bmp = bd;
+		base = bd.getTexture();
+		groups = new Map();
+		anims = new Map();
+		frameRandDraw = new Map();
+		textures = new Map();
+		lastGroup = null;
+		defaultCenterX = 0.5;
+		defaultCenterY = 1;
+		setUnit(1);
+	}
+
+	public function setUnit(ux:Int, ?uy:Null<Int>) {
+		sliceUnitX = ux;
+		sliceUnitY = if (uy == null) ux else uy;
+	}
+
+	public function setDefaultCenter(cx, cy) {
+		defaultCenterX = cx;
+		defaultCenterY = cy;
+	}
+
+	public inline function getGroup(?k:String) {
+		if (k == null) {
+			k = lastGroup;
+			if (lastGroup == null)
+				throw "No group selected previously";
+		}
+		return if (groups.exists(k)) groups.get(k); else throw "Unknown group " + k;
+	}
+
+	public inline function getGroups() {
+		return groups;
+	}
+
+	public inline function getAnim(id) {
+		return anims.get(id);
+	}
+
+	public function getAnimDuration(id) {
+		var a = getAnim(id);
+		var d = 0;
+		for (f in 0...a.frames.length)
+			d += f >= a.durations.length ? a.durations[a.durations.length - 1] : a.durations[f];
+		return d;
+	}
+
+	public inline function setGroup(k:String) {
+		lastGroup = k;
+		if (!groups.exists(k))
+			groups.set(k, new Array());
+		return getGroup();
+	}
+
+	public function setAnim(animId:String, ?baseFrame:Int, frames:Array<Int>, durations:Array<Int>) {
+		var frames = frames.copy();
+		var durations = durations.copy();
+		if (baseFrame != null)
+			for (i in 0...frames.length)
+				frames[i] += baseFrame;
+		anims.set(animId, {
+			frames: frames,
+			durations: durations,
+		});
+	}
+
+	public function setWeights(?k:String, weights:Array<Int>) {
+		if (k == null)
+			k = lastGroup;
+		if (!frameRandDraw.exists(k))
+			frameRandDraw.set(k, new Array());
+
+		var a = frameRandDraw.get(k);
+		for (f in 0...weights.length)
+			for (i in 0...weights[f])
+				a.push(f);
+	}
+
+	public inline function getRectangle(k:String, ?frame = 0) {
+		return getGroup(k)[frame];
+	}
+
+	// the texture of a frame (made once: every sprite showing this frame shares it)
+	public function getTexture(k:String, ?frame = 0):Dynamic {
+		var a = textures.get(k);
+		if (a == null) {
+			a = [];
+			textures.set(k, a);
+		}
+		var t = a[frame];
+		if (t == null) {
+			var r = getGroup(k)[frame];
+			// (1/64 of a texel in: the slices of a sheet touch each other, the next one is never read at a screen scale of
+			// 125 or 150 %)
+			t = r == null ? pixi.core.textures.Texture.EMPTY : arkadeo.BitmapData.subTexture(base, r, 1 / 64);
+			a[frame] = t;
+		}
+		return t;
+	}
+
+	// (visual random by default: the effects random of KadoKadeo)
+	public function getRandomFrame(k:String, ?randFunc:Int->Int) {
+		if (randFunc == null)
+			randFunc = kado.Seed.randomVfx;
+
+		return if (frameRandDraw.exists(k)) {
+			var a = frameRandDraw.get(k);
+			a[randFunc(a.length)];
+		} else randFunc(countFrames(k));
+	}
+
+	public inline function countFrames(k:String) {
+		return getGroup(k).length;
+	}
+
+	public function exists(k, ?frame = 0) {
+		if (!groups.exists(k))
+			return false;
+		else if (frame >= getGroup(k).length)
+			return false;
+		else
+			return true;
+	}
+
+	public inline function getSprite(k:String, ?frame = 0):DSprite {
+		return new DSprite(this, k, frame);
+	}
+
+	public inline function getSpriteAnimated(k:String, animId:String, ?plays = 9999999):DSprite {
+		var s = new DSprite(this, k);
+		s.playAnim(animId, plays);
+		return s;
+	}
+
+	public inline function getSpriteRandom(k:String, ?randFunc:Int->Int):DSprite {
+		return getSprite(k, getRandomFrame(k, randFunc));
+	}
+
+	public function slice(?group:String, x:Int, y:Int, w:Int, h:Int, ?repeatX = 1, ?repeatY = 1) {
+		var g = if (group == null) getGroup() else setGroup(group);
+		for (iy in 0...repeatY)
+			for (ix in 0...repeatX)
+				g.push(new arkadeo.Rectangle(x + ix * w, y + iy * h, w, h));
+	}
+
+	public function sliceUnit(?group:String, xu:Int, yu:Int, ?repeatX = 1, ?repeatY = 1) {
+		var g = if (group == null) getGroup() else setGroup(group);
+		for (iy in 0...repeatY)
+			for (ix in 0...repeatX)
+				g.push(new arkadeo.Rectangle(xu * sliceUnitX + ix * sliceUnitX, yu * sliceUnitY + iy * sliceUnitY, sliceUnitX, sliceUnitY));
+	}
+
+	public function sliceUnitCustom(?group:String, xu:Int, yu:Int, w:Int, h:Int, ?repeatX = 1, ?repeatY = 1) {
+		var g = if (group == null) getGroup() else setGroup(group);
+		for (iy in 0...repeatY)
+			for (ix in 0...repeatX)
+				g.push(new arkadeo.Rectangle(xu * sliceUnitX + ix * w, yu * sliceUnitY + iy * h, w, h));
+	}
+
+	public function sliceWithMultipleKeys(keys:Array<String>, x:Int, y:Int, w:Int, h:Int, ?repeatX = 1, ?repeatY = 1) {
+		if (keys.length != repeatX * repeatY)
+			throw "Invalid number of keys";
+		for (iy in 0...repeatY)
+			for (ix in 0...repeatX) {
+				var k = keys.shift();
+				setGroup(k);
+				getGroup().push(new arkadeo.Rectangle(x + ix * w, y + iy * h, w, h));
+			}
+	}
+}
+#end
