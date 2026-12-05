@@ -1,12 +1,13 @@
 package iceway.seq;
 
-// The level shown by a circle growing from the girl (a mask of the container of the game)
+// The level shown by a circle growing from the girl (a mask of the container of the game: a Shape, the Sprite of the original
+// with no child, the same picture)
 class CircleTransition extends mt.fx.Fx {
 	public var root:DisplayObject;
 
 	var timer:Int;
 
-	public var mask:Sprite;
+	public var mask:Shape;
 
 	var duration:Int;
 	var step:Float;
@@ -24,7 +25,7 @@ class CircleTransition extends mt.fx.Fx {
 	}
 
 	function init(cx, cy) {
-		mask = new Sprite();
+		mask = new Shape();
 		mask.graphics.beginFill(0xFFFFFF, 1);
 		mask.graphics.drawCircle(0, 0, Lib.STAGE_WIDTH);
 		mask.x = cx;
