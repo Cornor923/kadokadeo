@@ -868,14 +868,15 @@ class BitmapData {
 	}
 
 	// pixels of the screen per pixel of the game: the resolution of the page (its zoom, the density of the screen) times
-	// the enlargement of the canvas by the page (600 px wide shown wider)
+	// the enlargement of the canvas by the page (600 px wide shown wider). devicePixelRatio, not the resolution of the
+	// renderer: that one follows the size of the canvas on the screen (KadoKadeoManager.followDisplaySize), it already
+	// counts the enlargement
 	public static function screenScale():Float {
 		var r:Dynamic = renderer();
-		var k:Float = r.resolution;
 		var view:Dynamic = r.view;
 		if (view != null && view.clientWidth > 0 && r.screen.width > 0)
-			k *= view.clientWidth / r.screen.width;
-		return k;
+			return Math.max(1, js.Browser.window.devicePixelRatio) * view.clientWidth / r.screen.width;
+		return r.resolution;
 	}
 
 	// a RenderTexture of w x h pixels for this picture (its scale mode)
