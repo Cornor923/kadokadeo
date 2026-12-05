@@ -424,7 +424,6 @@
             <key type="filename">src/Charlotte_left/8.png</key>
             <key type="filename">src/Charlotte_left/9.png</key>
             <key type="filename">src/Charlotte_left/10.png</key>
-            <key type="filename">src/Charlotte_left/11.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.171429,0.635802</point_f>
@@ -439,6 +438,65 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
+            <key type="filename">src/Charlotte_leftloop/1.png</key>
+            <key type="filename">src/Charlotte_leftloop/2.png</key>
+            <key type="filename">src/Charlotte_leftloop/3.png</key>
+            <key type="filename">src/Charlotte_leftloop/4.png</key>
+            <key type="filename">src/Charlotte_leftloop/5.png</key>
+            <key type="filename">src/Charlotte_leftloop/6.png</key>
+            <key type="filename">src/Charlotte_leftloop/7.png</key>
+            <key type="filename">src/Charlotte_leftloop/8.png</key>
+            <key type="filename">src/Charlotte_leftloop/9.png</key>
+            <key type="filename">src/Charlotte_leftloop/10.png</key>
+            <key type="filename">src/Charlotte_leftloop/11.png</key>
+            <key type="filename">src/Charlotte_leftloop/12.png</key>
+            <key type="filename">src/Charlotte_leftloop/13.png</key>
+            <key type="filename">src/Charlotte_leftloop/14.png</key>
+            <key type="filename">src/Charlotte_leftloop/15.png</key>
+            <key type="filename">src/Charlotte_leftloop/16.png</key>
+            <key type="filename">src/Charlotte_leftloop/17.png</key>
+            <key type="filename">src/Charlotte_leftloop/18.png</key>
+            <key type="filename">src/Charlotte_leftloop/19.png</key>
+            <key type="filename">src/Charlotte_leftloop/20.png</key>
+            <key type="filename">src/Charlotte_leftloop/21.png</key>
+            <key type="filename">src/Charlotte_leftloop/22.png</key>
+            <key type="filename">src/Charlotte_leftloop/23.png</key>
+            <key type="filename">src/Charlotte_leftloop/24.png</key>
+            <key type="filename">src/Charlotte_leftloop/25.png</key>
+            <key type="filename">src/Charlotte_leftloop/26.png</key>
+            <key type="filename">src/Charlotte_leftloop/27.png</key>
+            <key type="filename">src/Charlotte_leftloop/28.png</key>
+            <key type="filename">src/Charlotte_leftloop/29.png</key>
+            <key type="filename">src/Charlotte_leftloop/30.png</key>
+            <key type="filename">src/Charlotte_leftloop/31.png</key>
+            <key type="filename">src/Charlotte_leftloop/32.png</key>
+            <key type="filename">src/Charlotte_leftloop/33.png</key>
+            <key type="filename">src/Charlotte_leftloop/34.png</key>
+            <key type="filename">src/Charlotte_leftloop/35.png</key>
+            <key type="filename">src/Charlotte_leftloop/36.png</key>
+            <key type="filename">src/Charlotte_leftloop/37.png</key>
+            <key type="filename">src/Charlotte_leftloop/38.png</key>
+            <key type="filename">src/Charlotte_leftloop/39.png</key>
+            <key type="filename">src/Charlotte_leftloop/40.png</key>
+            <key type="filename">src/Charlotte_leftloop/41.png</key>
+            <key type="filename">src/Charlotte_leftloop/42.png</key>
+            <key type="filename">src/Charlotte_leftloop/43.png</key>
+            <key type="filename">src/Charlotte_leftloop/44.png</key>
+            <key type="filename">src/Charlotte_leftloop/45.png</key>
+            <struct type="IndividualSpriteSettings">
+                <key>pivotPoint</key>
+                <point_f>0.169811,0.63354</point_f>
+                <key>spriteScale</key>
+                <double>1</double>
+                <key>scale9Enabled</key>
+                <false/>
+                <key>scale9Borders</key>
+                <rect>26,40,53,80</rect>
+                <key>scale9Paddings</key>
+                <rect>26,40,53,80</rect>
+                <key>scale9FromFile</key>
+                <false/>
+            </struct>
             <key type="filename">src/Charlotte_right/1.png</key>
             <key type="filename">src/Charlotte_right/2.png</key>
             <key type="filename">src/Charlotte_right/3.png</key>
@@ -450,18 +508,76 @@
             <key type="filename">src/Charlotte_right/9.png</key>
             <key type="filename">src/Charlotte_right/10.png</key>
             <key type="filename">src/Charlotte_right/11.png</key>
-            <key type="filename">src/Charlotte_right/12.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
-                <point_f>0.267241,0.649351</point_f>
+                <point_f>0.220183,0.649351</point_f>
                 <key>spriteScale</key>
                 <double>1</double>
                 <key>scale9Enabled</key>
                 <false/>
                 <key>scale9Borders</key>
-                <rect>29,38,58,77</rect>
+                <rect>27,38,54,77</rect>
                 <key>scale9Paddings</key>
-                <rect>29,38,58,77</rect>
+                <rect>27,38,54,77</rect>
+                <key>scale9FromFile</key>
+                <false/>
+            </struct>
+            <key type="filename">src/Charlotte_rightloop/1.png</key>
+            <key type="filename">src/Charlotte_rightloop/2.png</key>
+            <key type="filename">src/Charlotte_rightloop/3.png</key>
+            <key type="filename">src/Charlotte_rightloop/4.png</key>
+            <key type="filename">src/Charlotte_rightloop/5.png</key>
+            <key type="filename">src/Charlotte_rightloop/6.png</key>
+            <key type="filename">src/Charlotte_rightloop/7.png</key>
+            <key type="filename">src/Charlotte_rightloop/8.png</key>
+            <key type="filename">src/Charlotte_rightloop/9.png</key>
+            <key type="filename">src/Charlotte_rightloop/10.png</key>
+            <key type="filename">src/Charlotte_rightloop/11.png</key>
+            <key type="filename">src/Charlotte_rightloop/12.png</key>
+            <key type="filename">src/Charlotte_rightloop/13.png</key>
+            <key type="filename">src/Charlotte_rightloop/14.png</key>
+            <key type="filename">src/Charlotte_rightloop/15.png</key>
+            <key type="filename">src/Charlotte_rightloop/16.png</key>
+            <key type="filename">src/Charlotte_rightloop/17.png</key>
+            <key type="filename">src/Charlotte_rightloop/18.png</key>
+            <key type="filename">src/Charlotte_rightloop/19.png</key>
+            <key type="filename">src/Charlotte_rightloop/20.png</key>
+            <key type="filename">src/Charlotte_rightloop/21.png</key>
+            <key type="filename">src/Charlotte_rightloop/22.png</key>
+            <key type="filename">src/Charlotte_rightloop/23.png</key>
+            <key type="filename">src/Charlotte_rightloop/24.png</key>
+            <key type="filename">src/Charlotte_rightloop/25.png</key>
+            <key type="filename">src/Charlotte_rightloop/26.png</key>
+            <key type="filename">src/Charlotte_rightloop/27.png</key>
+            <key type="filename">src/Charlotte_rightloop/28.png</key>
+            <key type="filename">src/Charlotte_rightloop/29.png</key>
+            <key type="filename">src/Charlotte_rightloop/30.png</key>
+            <key type="filename">src/Charlotte_rightloop/31.png</key>
+            <key type="filename">src/Charlotte_rightloop/32.png</key>
+            <key type="filename">src/Charlotte_rightloop/33.png</key>
+            <key type="filename">src/Charlotte_rightloop/34.png</key>
+            <key type="filename">src/Charlotte_rightloop/35.png</key>
+            <key type="filename">src/Charlotte_rightloop/36.png</key>
+            <key type="filename">src/Charlotte_rightloop/37.png</key>
+            <key type="filename">src/Charlotte_rightloop/38.png</key>
+            <key type="filename">src/Charlotte_rightloop/39.png</key>
+            <key type="filename">src/Charlotte_rightloop/40.png</key>
+            <key type="filename">src/Charlotte_rightloop/41.png</key>
+            <key type="filename">src/Charlotte_rightloop/42.png</key>
+            <key type="filename">src/Charlotte_rightloop/43.png</key>
+            <key type="filename">src/Charlotte_rightloop/44.png</key>
+            <key type="filename">src/Charlotte_rightloop/45.png</key>
+            <struct type="IndividualSpriteSettings">
+                <key>pivotPoint</key>
+                <point_f>0.260504,0.662069</point_f>
+                <key>spriteScale</key>
+                <double>1</double>
+                <key>scale9Enabled</key>
+                <false/>
+                <key>scale9Borders</key>
+                <rect>30,36,60,72</rect>
+                <key>scale9Paddings</key>
+                <rect>30,36,60,72</rect>
                 <key>scale9FromFile</key>
                 <false/>
             </struct>

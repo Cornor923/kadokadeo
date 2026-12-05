@@ -18,7 +18,8 @@ splashes keep their 4 px per Flash pixel (res 4 / (K x PHYS) in their defs).
   - Charlotte: the `_smc` of each label (the unicorn) drawn frame by frame with its nested clips (the hair, the arms play
     with it) and the filters of its placement (an outline, a contrast, a drop shadow) on the whole picture; the AS3
     frame scripts of its loops (licornewait, licorneup, licornedown, biglicorn); the big unicorn of the Uber keeps its
-    `_smc` (Charlotte, turned by the code);
+    `_smc` (Charlotte, turned by the code); left and right: the turn, then on the last frame (where the code leaves
+    them, nextFrame stops there) their loop sprite (leftloop, licornerightloop) as a nested clip playing on its own;
   - the clips the game plays (lib.Eye / Eye2, Tourelle, Blood, Puf, Ding, Pop, Bubble, PowerIcon) as Clip timelines;
     the leaves of the Tourelle take a random frame and rotation (frame script of gfx_fla.feuillebaseglobal_47): the
     instance is named `leaves_` for the game;
@@ -209,6 +210,42 @@ def flat_timeline_clip(name, sid_, filters=None, res=0.5, ctrl=None):
     return name
 
 
+def pose_with_loop(name, sid_, filters, res):
+    """a pose of Charlotte that ends on a loop sprite (left, right: the unicorn turns, then flies on): its frames up
+    to the loop drawn frame by frame, then the loop sprite (alone on the last frame of the pose, where the code leaves
+    the pose) as a nested clip that plays on its own like in Flash. Its frame-16 script goes back to frame
+    1 (frame 16 never shown: 15 frames) while the clips in it go on playing (the hair, 9 frames): LOOP_FRAMES pictures,
+    one whole period (the tail of the right one, 4 frames, would need 180: it flaps once out of step every 45 frames,
+    for 4 times fewer pictures)"""
+    sd = G.sprites[sid_]
+    last = sd.nframes
+    pl = [v for k, v in sd.frames[last - 1] if k == 'place' and v.get('char') in LOOPED_POSES]
+    assert len(pl) == 1, name
+    turn = snaps_playing(sid_, last - 1)
+    render_anim(name, [wrap(collect(s), filters) for s in turn], res)
+    inst = R.Instance(G, sid_)
+    inst.goto_and_stop(last)
+    lp = [e['inst'] for e in inst.display.values() if e['char'] == pl[0]['char']][0]
+    states = []
+    for i in range(LOOP_FRAMES):
+        states.append(R._snap(inst))
+        inst.tick()
+        if lp.frame == 16:
+            lp._goto(1)
+    loop = name + 'loop'
+    render_anim(loop, [wrap(collect(s), filters) for s in states], res)
+    E.clips[loop] = simple_def(loop, LOOP_FRAMES, res)
+    E.clips[name] = dict(n=last, r=res, layers=[
+        dict(k=0, a=name, t=list(range(1, last)) + [0]),
+        dict(k=2, a=loop, p=[0] * (last - 1) + [last], m0=m0_of(dict(matrix=R.IDENT), res)),
+    ])
+    if pl[0].get('name'):
+        E.clips[name]['layers'][1]['nm'] = pl[0]['name']
+
+
+LOOP_FRAMES = 45
+LOOPED_POSES = (fla('leftloop_61'), fla('licornerightloop_63'))
+
 # ---------------------------------------------------------------- Charlotte (lib.Charlotte)
 # (shown at 0.75 by Player: textures at 0.75 px per Flash pixel)
 CRES = 0.375
@@ -233,6 +270,8 @@ for i, (f0, v) in enumerate(sections):
         E.wrap_for = {BIG: filters}
         E.export(BIG, cname, code=('_smc',), res=CRES)
         E.wrap_for = {}
+    elif any(e.get('char') in LOOPED_POSES for fr in G.sprites[nested].frames for k, e in fr if k == 'place'):
+        pose_with_loop(cname, nested, filters, CRES)
     else:
         flat_timeline_clip(cname, nested, filters, res=CRES)
     p = [0] * csd.nframes
