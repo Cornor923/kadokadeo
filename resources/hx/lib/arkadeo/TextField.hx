@@ -59,6 +59,10 @@ class TextField extends DisplayObject {
 	public var selectable:Bool = true;
 	public var autoSize:String = "none";
 
+	// the lines of a field with wordWrap broken at its width like Flash (the width of the box less its 2 px gutters), for an
+	// embedded font: a setting of the game (Iceway), off by Flash.reset (the games made before wrote no text that needed it)
+	public static var wrapWords = false;
+
 	public static function init(source:Void->Dynamic) {
 		fontSource = source;
 		fonts = new Map();
@@ -280,6 +284,8 @@ class TextField extends DisplayObject {
 		node.removeChildren();
 		var d = font.def;
 		lines = str.split("\r\n").join("\n").split("\r").join("\n").split("\n");
+		if (wordWrap && wrapWords)
+			lines = wrapped(lines);
 		tw = 0;
 		for (l in lines)
 			tw = Math.max(tw, lineWidth(l));
@@ -362,5 +368,26 @@ class TextField extends DisplayObject {
 		var d = font.def.glow;
 		return g != null && d != null && !g.inner && !g.knockout && g.color == d.color && g.alpha == d.alpha && g.blurX == d.blurX && g.blurY == d.blurY
 			&& g.strength == d.strength;
+	}
+
+	// the lines broken between words where they get wider than the box (the space of a break is not drawn: it stands for the
+	// line break in the colour runs); a word wider than the box stays on its own line
+	function wrapped(src:Array<String>):Array<String> {
+		var max = boxW - 4;
+		var out = [];
+		for (para in src) {
+			var line:String = null;
+			for (w in para.split(" ")) {
+				if (line == null)
+					line = w;
+				else if (lineWidth(line + " " + w) > max) {
+					out.push(line);
+					line = w;
+				} else
+					line += " " + w;
+			}
+			out.push(line == null ? "" : line);
+		}
+		return out;
 	}
 }

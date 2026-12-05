@@ -43,6 +43,7 @@ class Flash {
 		BitmapData.gpuScaleMode = 1;
 		BitmapData.perlinFractal = false;
 		MovieClip.all = [];
+		TextField.wrapWords = false;
 		Clip.reset();
 	}
 
