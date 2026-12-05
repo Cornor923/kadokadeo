@@ -1,0 +1,18 @@
+{
+  "TutoStep_1": "Allons chercher Arthur.",
+  "TutoStep_2": "Clique sur une direction ou utilise le clavier",
+  "Home": "Enfin !",
+  "Oups": "Oups...",
+  "BoyCry": "Ouinnn, je suis perdu !",
+  "GirlFoundBrother": "Vite, a la maison maintenant !",
+  "level_cleared": "Niveau terminé",
+  "level_points": "Vous avez obtenu {_points} points",
+  "bonus_perfect_points": "+ Bonus Perfect : {_points} points",
+  "bonus_orientation_points": "+ Bonus Orientation : {_points} points",
+  "prochain_niveau": "Difficulté du prochain niveau : {_level}",
+  "level_intro_1": "Sauvez votre petit frère perdu sur la glace.",
+  "level_intro_2": "Allez le chercher puis ramenez-le à la maison.",
+  "level_intro_3": "Vous ne pouvez vous arreter seulement contre des objets !",
+  "level_intro_4": "Si vous êtes bloqué, cliquez sur le bouton reset !",
+  "intro_start": "Cliquez pour commencer la partie"
+}

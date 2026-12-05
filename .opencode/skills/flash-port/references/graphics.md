@@ -321,3 +321,16 @@ Look at the pages (and show them to the user) before saying the graphics are rig
   the hand of the clock turned by the code with its drop shadow): `Exporter.effects` (+ `shadows` for the drop shadows),
   applied by `arkadeo.Clip` (`bl`, `fl`); a nested clip the code colours (`mt.fx.Radiate` on the `_col` of the clock)
   needs its white silhouettes: `Exporter.white_for`.
+- A SimpleButton (Iceway: gfx.Button2, the reset button): `swfrender` reads no DefineButton2; the asset script reads its
+  records (`buttons` of `iceway_assets.py`: the states of each character, its matrix) and renders the up and over pictures
+  from them, the hit area measured for the game.
+- A vector shape the code stretches to a size it computes (the speech bubble of Iceway: 100 px wide, the height of its
+  text): rendered at each size the game can give it (1 to 4 lines), not one picture scaled.
+- Text fields set by the code whose placement carries filters (the titles of the screens of Iceway: glows and inner drop
+  shadows): the texts come from the catalogs of the languages, so the field is drawn at run time into an
+  `arkadeo.BitmapData` and passed through the filters of arkadeo in their order (`gfx/Screen.hx`: once, like the
+  `cacheAsBitmap` of the original screens).
+- A line thinner than a pixel (`lineStyle(0.3, c, .4)`): the Flash player draws it 1 px wide at its alpha (measured on the
+  screenshots of Iceway, the crossings darker); PIXI would draw 0.3 px.
+- The lines of a field with `wordWrap`: Flash measures them with the advances in twips (1/20 px): a text 0.01 px too wide
+  in pixels still fits (`glyph_anim` of `iceway_assets.py` rounds the advances), `arkadeo.TextField.wrapWords` breaks them.
