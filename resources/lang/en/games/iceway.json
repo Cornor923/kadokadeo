@@ -1,0 +1,18 @@
+{
+  "TutoStep_1": "Let's go find Ralph.",
+  "TutoStep_2": "Click on the arrows or use the keyboard",
+  "Home": "Finally!",
+  "Oups": "Oups...",
+  "BoyCry": "Waaaaah, I'm lost!",
+  "GirlFoundBrother": "Quick, find a way back home!",
+  "level_cleared": "Level complete!",
+  "level_points": "You have earned {_points} points",
+  "bonus_perfect_points": "+ Perfect Bonus: {_points} points",
+  "bonus_orientation_points": "+ Orientation Bonus: {_points} points",
+  "prochain_niveau": "Next level difficulty: {_level}",
+  "level_intro_1": "Save your little brother who's lost on the ice.",
+  "level_intro_2": "Go and find him, then take him home.",
+  "level_intro_3": "You can only stop against solid objects!",
+  "level_intro_4": "If you get stuck, click the reset button!",
+  "intro_start": "Click to start playing"
+}

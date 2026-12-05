@@ -239,6 +239,12 @@ brutalteenagecrisis.Game
 -js ./resources/js/games/rockfaller.js
 rockfaller.Game
 --next
+-js ./resources/js/games/greenwitch.js
+greenwitch.Game
+--next
+-js ./resources/js/games/charlottesquest.js
+charlottesquest.Game
+--next
 -js ./resources/js/games/fafi360.js
 fafi360.Game
 --next
@@ -247,3 +253,6 @@ nosushi.Game
 --next
 -js ./resources/js/games/trigo.js
 trigo.Game
+--next
+-js ./resources/js/games/iceway.js
+iceway.Game

@@ -266,6 +266,37 @@ Look at the pages (and show them to the user) before saying the graphics are rig
   picture (after the placement's colour and alpha, Flash's order; in the picture's own coordinates, so the glow scales with
   the layer's matrix) and gives an `add` layer (or a FLAT group of `add` entries) `bl: 'add'`, drawn ADD at run time
   (`punchin/Clip.hx`). Nested frozen sprites keep their inner effects composed in their picture.
+- A clip the code drives through a named nested clip whose placement carries filters (Charlotte's Quest: the `_smc` of
+  each pose of lib.Charlotte, an outline, a contrast colour matrix and a drop shadow over the unicorn and its moving parts):
+  a CLIP layer would drop them, and a glow baked in each part would draw outlines inside the picture. Draw the nested clip
+  frame by frame with its nested clips playing with it and the filters wrapped around the whole picture (a simple Clip
+  written by the asset script, `flat_timeline_clip` of `charlottesquest_assets.py`), or give an export the filters of its
+  placement with `Exporter.wrap_for = {sid: filters}` (every picture of that sprite's export drawn through them).
+- Variants of a symbol chosen by AS3 frame scripts of its parts that read a flag of their grandparent (Charlotte's Quest:
+  `if (MovieClip(parent.parent).bad_) gotoAndStop(2)`): no frame script runs in the FFDec sprite export (the variants come
+  out mixed): export each variant with its parts forced on their frame (`ctrl` by sid).
+- `SWF.inner_filters = True` draws the inner glows / drop shadows of the timelines (`Renderer.draw` passes it to
+  `apply_filter`).
+- `SWF.mask_shape_only = True`: a mask keeps what its shape covers whatever the alpha of its fill (Flash: a stencil). Off,
+  its alpha multiplies the masked items: the notes of Charlotte's Quest (lib.Billet, its mask filled at 40 %) came out pale,
+  their colour matrices working on a see-through picture. Compare a doubtful colour with FFDec
+  (`-format sprite:png -export sprite`), which applies the filters like Flash; Ruffle in a headless browser drew no
+  colour matrix.
+- Sharp on a page at 125 / 150 % or a high density screen (the canvas of an Arkadeo game is 600 x 500 at the resolution
+  of the page, and the site may show it wider): textures at 1 px per Flash pixel are enlarged there. Charlotte's Quest
+  draws its images finer than its defs say: `Exporter.phys = 1.5` (every `render` 1.5 times finer, the defs and
+  `Data.hx` unchanged) and `pack_multi.py` with `PACK_SCALE=1.5` (`meta.scale` of the sheets: PIXI gives the textures
+  their size divided by it, the game sees the same sizes). One scale for the whole spritesheet: the spritesheets of the
+  old versions (`resources/js/games/builds/atlas.mjs`, for the replays) take the scale of the first sheet for all the
+  frames. What was already finer keeps its pixels through its `res` (the bricks of Charlotte's Quest: res 4 / (K x 1.5),
+  still 4 px per Flash pixel). The sheets take about 2 times more memory: only for a game whose pictures are big on the
+  screen. (The `.tps` of `make_tps.py` does not carry the scale: such sheets are rebuilt with `pack_multi.py`.) On the
+  local Docker site, `/assets` goes through Vite, which only knows the files of `public/` it saw at its start: a new
+  sheet (`<game>-3.json`...) is a 404 until `kadokadeo_front` is restarted. Its pictures composed on the GPU (the rooms:
+  `arkadeo.BitmapData.gpuSmoothing` when `BitmapData.screenScale()` is above 1) are smoothed instead of blocky, at the
+  same cost. Drawing them at 2 px per Flash pixel with their filters, and the live filters too (PIXI 6 filters at 1
+  whatever the resolution of the page), was sharper but cost up to 6 times more per frame on an integrated GPU (the frames
+  per second measured without vsync: `--disable-gpu-vsync --disable-frame-rate-limit`, a capped 60 hides it).
 - A ColorMatrixFilter on a nested clip whose content moves (Puzzle-Manda: the bonuses 2 and 3 are bonus 1 recoloured,
   its stars turning at random inside): `Exporter.color_matrix = True` writes the matrix of each frame of the layer
   (`cms`, 0 = none) instead of dropping it, applied at run time by a PIXI ColorMatrixFilter (`puzzlemanda/Clip.hx`
@@ -290,3 +321,16 @@ Look at the pages (and show them to the user) before saying the graphics are rig
   the hand of the clock turned by the code with its drop shadow): `Exporter.effects` (+ `shadows` for the drop shadows),
   applied by `arkadeo.Clip` (`bl`, `fl`); a nested clip the code colours (`mt.fx.Radiate` on the `_col` of the clock)
   needs its white silhouettes: `Exporter.white_for`.
+- A SimpleButton (Iceway: gfx.Button2, the reset button): `swfrender` reads no DefineButton2; the asset script reads its
+  records (`buttons` of `iceway_assets.py`: the states of each character, its matrix) and renders the up and over pictures
+  from them, the hit area measured for the game.
+- A vector shape the code stretches to a size it computes (the speech bubble of Iceway: 100 px wide, the height of its
+  text): rendered at each size the game can give it (1 to 4 lines), not one picture scaled.
+- Text fields set by the code whose placement carries filters (the titles of the screens of Iceway: glows and inner drop
+  shadows): the texts come from the catalogs of the languages, so the field is drawn at run time into an
+  `arkadeo.BitmapData` and passed through the filters of arkadeo in their order (`gfx/Screen.hx`: once, like the
+  `cacheAsBitmap` of the original screens).
+- A line thinner than a pixel (`lineStyle(0.3, c, .4)`): the Flash player draws it 1 px wide at its alpha (measured on the
+  screenshots of Iceway, the crossings darker); PIXI would draw 0.3 px.
+- The lines of a field with `wordWrap`: Flash measures them with the advances in twips (1/20 px): a text 0.01 px too wide
+  in pixels still fits (`glyph_anim` of `iceway_assets.py` rounds the advances), `arkadeo.TextField.wrapWords` breaks them.
