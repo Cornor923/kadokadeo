@@ -3,7 +3,7 @@ package greenwitch;
 
 
 
-// (@:bitmap("assets/levels.png") class GfxLevels: the plans of the dungeons, read from Data.hx)
+// (@:bitmap("assets/levels.png") class GfxLevels: the plans of the dungeons, the pictures of maps/ read from Maps.hx)
 
 enum Renderer {
 	R_Crypt1;
@@ -51,9 +51,20 @@ class Level {
 	static var LEVELS : Map<Int,Array<FloorInfos>>;
 	static var __INIT = initXml();
 
-	
-	
+	// the maps the League draws from (names of Maps.ALL): a map can be added to it or taken out of it, a replay plays the
+	// map it recorded (EV_MAP)
+	public static var LEAGUE_POOL = ["league1", "league2", "league3"];
+	// the draw of the replays recorded before the map was (the 3 dungeons of the original levels.png): never changed
+	static final LEAGUE_LEGACY = ["league1", "league2", "league3"];
+	// the event of the replay at frame 0: the map played and its flips (1: left / right, 2: up / down)
+	static inline var EV_MAP = "map";
+
 	var game			: greenwitch.mode.Play;
+	// the name of the map in Maps.ALL, and how it was flipped
+	public var mapId(default, null)	: String;
+	public var flipX(default, null)	: Bool = false;
+	public var flipY(default, null)	: Bool = false;
+	var recordedFlips	: Null<Int>;
 	var lx				: Int;
 	var ly				: Int;
 	public var wid		: Int;
@@ -83,8 +94,10 @@ class Level {
 	var softCol			: Array<Array<Bool>>; // collisions ignorées par le PathFinder
 	var allowSight		: Array<Array<Bool>>; // collisions qui ne bloquent pas la vue
 	
-	public function new(x,y, w,h) {
+	public function new(x,y, w,h, ?mapId:String, ?recordedFlips:Int) {
 		game = greenwitch.mode.Play.ME;
+		this.mapId = mapId;
+		this.recordedFlips = recordedFlips;
 		pt0 = new Point(0,0);
 		lx = x;
 		ly = y;
@@ -131,13 +144,38 @@ class Level {
 	}
 	
 	
+	// a live game draws its map from LEAGUE_POOL and records it at frame 0; its replay plays that map, whatever the pool
+	// has become (a replay recorded before: the draw of LEAGUE_LEGACY, the same as the live game then)
 	public static function createLeagueLevel() {
 		var rseed = new Rand(0);
 		rseed.initSeed(Game.ME.seed);
-		var id = rseed.random(3);
-		var l = new Level(id*32, 32, 32, 32);
+		var replay = KadoKadeoManager.kkm.replay;
+		var recorded = replay.isPlayingReplay() ? recordedMap() : null;
+		var id:String, flips:Null<Int> = null;
+		if (recorded != null) {
+			id = recorded.m;
+			flips = recorded.f;
+		}
+		else if (replay.isPlayingReplay())
+			id = LEAGUE_LEGACY[rseed.random(LEAGUE_LEGACY.length)];
+		else
+			id = LEAGUE_POOL[rseed.random(LEAGUE_POOL.length)];
+		var map = Maps.ALL.get(id);
+		if (map == null)
+			throw "unknown map " + id;
+		var l = new Level(0, 32, map.wid, map.hei, id, flips);
 		l.renderer = R_Crypt1;
+		if (replay.isRecordingReplay())
+			replay.recordEvent({k: EV_MAP, m: id, f: (l.flipX ? 1 : 0) | (l.flipY ? 2 : 0)}, 0, kado.ReplayManager.PHASE_NONE);
 		return l;
+	}
+
+	// the map recorded by the live game of the replay being played (null: a replay recorded before)
+	static function recordedMap():Null<{m:String, f:Int}> {
+		for (e in KadoKadeoManager.kkm.replay.getReplayEvents())
+			if (e.event != null && e.event.k == EV_MAP)
+				return {m: e.event.m, f: e.event.f};
+		return null;
 	}
 
 	
@@ -175,14 +213,25 @@ class Level {
 	function parseSource() {
 		source = new BitmapData(wid, hei, false, 0xFFFFFF);
 		source.lock();
-		// (copyPixels of GfxLevels at (lx, ly): the plan of the League dungeon lx / 32 from Data.hx, the same pixels)
-		var plan = Data.LEAGUE_LEVELS[Std.int(lx/32)];
+		// (copyPixels of GfxLevels at (lx, ly): the plan of the map from Maps.hx, the same pixels)
+		var map = Maps.ALL.get(mapId);
+		if( map==null )
+			throw "unknown map "+mapId;
+		var plan = map.plan;
 		for(y in 0...hei)
 			for(x in 0...wid)
 				source.setPixel(x,y, plan[y*wid+x]);
 		#if !gw_debug
-		if( game.isLeague() )
-			Lib.flipBitmap(source, rseed.random(2)==0, rseed.random(2)==0);
+		if( game.isLeague() ) {
+			// (drawn in any case: the generator of the level goes on the same way; a replay flips like its live game)
+			flipX = rseed.random(2)==0;
+			flipY = rseed.random(2)==0;
+			if( recordedFlips!=null ) {
+				flipX = recordedFlips & 1 != 0;
+				flipY = recordedFlips & 2 != 0;
+			}
+			Lib.flipBitmap(source, flipX, flipY);
+		}
 		#end
 		
 		wallMap = new Array();
