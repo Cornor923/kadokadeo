@@ -70,7 +70,8 @@ class Game extends Sprite implements kado.GameInterface {
 		KadoKadeoManager.kkm.replay.init({
 			recordedKeys: new UInt16Array(0),
 			recordInputs: true,
-			recordEvents: false,
+			// (one event only: the map played, at frame 0, Level.createLeagueLevel)
+			recordEvents: true,
 			recordMousePosition: true,
 			recordedMouseButtons: buttons,
 		});
@@ -159,7 +160,9 @@ class Game extends Sprite implements kado.GameInterface {
 		#if debug
 		untyped js.Browser.window.__over = debugState();
 		#end
-		KadoKadeoManager.kkm.gameOver({});
+		// (the map played in the stats of the run: one ranking or one check per map later on)
+		var p = greenwitch.mode.Play.ME;
+		KadoKadeoManager.kkm.gameOver({map: p != null && p.currentLevel != null ? p.currentLevel.mapId : null});
 	}
 
 	// the mouse in the game area (canvas pixels, the replay records it: >= 0)
