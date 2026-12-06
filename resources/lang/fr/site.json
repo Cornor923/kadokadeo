@@ -441,6 +441,8 @@
     "crash_close": "Fermer ce message",
     "crash_copied": "Détails techniques copiés.",
     "crash_copy_failed": "Copie impossible. Veuillez copier manuellement.",
+    "webgl_unsupported_title": "Votre navigateur ne peut pas afficher les jeux : WebGL y est désactivé ou indisponible.",
+    "webgl_unsupported_text": "Vérifiez que l'accélération graphique (ou matérielle) est activée dans les paramètres de votre navigateur, puis fermez-le complètement et rouvrez-le. Si cela ne suffit pas, mettez à jour le pilote de votre carte graphique, ou désactivez les extensions qui bloquent WebGL.",
     "no_canvas": "Votre navigateur ne supporte pas Canvas. Veuillez installer un navigateur plus moderne afin de jouer.",
     "star_green": "Étoile verte",
     "star_orange": "Étoile orange",

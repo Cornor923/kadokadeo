@@ -10,7 +10,7 @@ const props = defineProps({
 const emit = defineEmits(['mounted'])
 
 const canvas = ref(null)
-const { mount, destroy, invalidate, crash, getInstance } = useGame(() => props.game)
+const { mount, destroy, invalidate, crash, webglUnsupported, getInstance } = useGame(() => props.game)
 const toastStore = useToastStore()
 const showTechnicalDetails = ref(false)
 const copyFeedback = ref('')
@@ -167,6 +167,12 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="relative w-full">
+    <KadoNotice v-if="webglUnsupported" variant="error" class="absolute top-2 right-2 left-2 z-20">
+      <div class="text-xs">
+        <p class="mx-2.5 my-4 font-bold text-kado-pink-400">{{ $t('games.webgl_unsupported_title') }}</p>
+        <p class="mx-2.5 my-4">{{ $t('games.webgl_unsupported_text') }}</p>
+      </div>
+    </KadoNotice>
     <KadoNotice v-if="crash" variant="error" class="absolute top-2 right-2 left-2 z-20">
       <div class="text-xs">
         <p class="mx-2.5 my-4 font-bold text-kado-pink-400">{{ $t('games.crash_title') }}</p>

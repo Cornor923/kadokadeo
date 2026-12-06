@@ -99,6 +99,9 @@ export function useGame(game) {
   let crashListenerAttached = false
 
   const crash = ref(null)
+  // the games draw with WebGL (PixiJS without its canvas fallback, pixi.js-legacy): a browser without it (graphics
+  // acceleration turned off, a graphics card it blocks, an extension...) can't make the game, the page says why
+  const webglUnsupported = ref(false)
 
   function onGameCrash(event) {
     crash.value = event?.detail ?? {
@@ -157,6 +160,12 @@ export function useGame(game) {
     }
 
     if (!canvas || !config.src || !config.global) {
+      return
+    }
+
+    // (checked once by PixiJS, the same check as when it makes its renderer)
+    webglUnsupported.value = !PIXI.utils.isWebGLSupported()
+    if (webglUnsupported.value) {
       return
     }
 
@@ -223,6 +232,7 @@ export function useGame(game) {
     invalidate,
     crash,
     clearCrash,
+    webglUnsupported,
     // the game (KadoKadeoManager), null until it is mounted: the replay page follows and drives its replay
     getInstance: () => gameInstance,
   }

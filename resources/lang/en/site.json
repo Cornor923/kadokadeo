@@ -441,6 +441,8 @@
     "crash_close": "Close this message",
     "crash_copied": "Technical details copied.",
     "crash_copy_failed": "Could not copy. Please copy manually.",
+    "webgl_unsupported_title": "Your browser cannot display the games: WebGL is turned off or unavailable in it.",
+    "webgl_unsupported_text": "Check that graphics (or hardware) acceleration is turned on in the settings of your browser, then close it completely and open it again. If that is not enough, update the driver of your graphics card, or turn off the extensions that block WebGL.",
     "no_canvas": "Your browser does not support Canvas. Please install a more modern browser to play.",
     "star_green": "Green star",
     "star_orange": "Orange star",
