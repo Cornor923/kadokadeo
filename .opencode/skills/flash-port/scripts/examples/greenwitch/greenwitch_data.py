@@ -16,11 +16,6 @@ def hx_string(v):
     return json.dumps(v, ensure_ascii=False)
 
 
-# the doors added to the League dungeons (not in the original levels.png): (dungeon, column, row) of each red square
-ADDED_DOORS = [(2, 12, 5), (2, 12, 6)]
-for d, x, y in ADDED_DOORS:
-    meta['league'][d][y * 32 + x] = 0xFF0000
-
 texts = '\n'.join('\t\t%s => %s,' % (hx_string(k), hx_string(v)) for k, v in meta['texts'].items())
 league = '\n'.join('\t\t[%s],' % ','.join('0x%06X' % v for v in plan) for plan in meta['league'])
 sounds = ', '.join(hx_string(s) for s in meta['sounds'])
