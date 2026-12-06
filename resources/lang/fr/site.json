@@ -785,6 +785,7 @@
     "counts_again": "Si vous rejouez, votre nouvelle partie comptera aussi pour votre clan.",
     "normal_run": "Si vous rejouez, ce sera une partie normale : elle ne comptera plus pour votre clan.",
     "closed": "Cette action de clan est terminée ou a expiré. Retournez sur la page de votre clan pour en lancer une nouvelle.",
+    "missing": "Cette action de clan n'existe plus : une autre l'a remplacée avant que vous l'ayez jouée, ou vous avez quitté le clan. Retournez sur la page de votre clan pour en lancer une nouvelle.",
     "loading_game": "Chargement du jeu ...",
     "points": "{score} pts",
     "improve": "Améliorez votre attaque contre le clan {clan} : votre score ne remplacera celui de l'attaque ({score}) que s'il est meilleur.",

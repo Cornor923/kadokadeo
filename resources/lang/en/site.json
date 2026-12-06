@@ -785,6 +785,7 @@
     "counts_again": "If you play again, your new game will also count for your clan.",
     "normal_run": "If you play again, it will be a normal game: it will no longer count for your clan.",
     "closed": "This clan action is over or has expired. Go back to your clan page to start a new one.",
+    "missing": "This clan action no longer exists: another one replaced it before you played it, or you left the clan. Go back to your clan page to start a new one.",
     "loading_game": "Loading the game ...",
     "points": "{score} pts",
     "improve": "Improve your attack against the clan {clan}: your score will replace the attack's ({score}) only if it is better.",
