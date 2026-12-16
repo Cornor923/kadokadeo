@@ -375,8 +375,11 @@ class Entity {
 		return cooldowns.exists(k) ? cooldowns.get(k) : 0;
 	}
 
+	// The wall of the square (gx, gy), read in the room that holds the square. The original read it in the room of the
+	// entity, where nothing past its edge was a wall: from the top row of a room going up, a wall in the bottom row of the
+	// next room was not seen; the edge of the screen pushed the player into it and the step was undone each time, stuck.
 	public inline function getCol(gx:Int, gy:Int) {
-		var r = getRoom();
+		var r = game.getRoom(Math.floor(gx / Room.CWID), Math.floor(gy / Room.CHEI));
 		if (r == null)
 			return true;
 		else {
