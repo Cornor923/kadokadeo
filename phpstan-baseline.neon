@@ -625,12 +625,6 @@ parameters:
 			path: app/Http/Controllers/Api/RunController.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>score" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Api/RunController.php
-
-		-
 			message: '#^Property App\\Models\\User\:\:\$unlocked_themes \(string\|null\) does not accept array\<mixed\>\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -1637,18 +1631,6 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: app/Services/ReportService.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: int\<4, max\>$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Services/RunService.php
-
-		-
-			message: '#^Match expression does not handle remaining values\: int\<0, 15\>\|int\<17, 23\>\|int\<25, 31\>\|int\<33, max\>$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Services/RunService.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'

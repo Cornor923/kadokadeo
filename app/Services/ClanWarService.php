@@ -366,10 +366,10 @@ class ClanWarService
         });
     }
 
-    // a run found cheated after it counted (RunService::flagAsCheat): its attack still waiting for a defense is
+    // a run found cheated or deleted after it counted (RunOutcome::markCheated / delete): its attack still waiting for a defense is
     // cancelled, its defense undone (the attack waits again for a defense, or is won by the attacker once its time is
     // over: resolveExpired). An attack already won stays (an admin decides)
-    public function revertCheatedRun(Run $run): void
+    public function revertRun(Run $run): void
     {
         DB::transaction(function () use ($run) {
             $cancelled = ClanAttack::query()->where('run_id', $run->id)->where('status', ClanAttackStatus::ACTIVE)->get();

@@ -23,7 +23,8 @@ use App\Models\Run;
 use App\Models\User;
 use App\Services\MessageService;
 use App\Services\ModerationService;
-use App\Services\RunService;
+use App\Services\RunOutcome;
+use App\Services\RunPayloadDecoder;
 use App\Settings\SiteSettings;
 use App\Support\Realtime;
 use App\Support\RealtimeOutbox;
@@ -73,7 +74,7 @@ class BroadcastTest extends TestCase
         $aesKey = random_bytes(16);
         $iv = random_bytes(16);
         $cipher = openssl_encrypt($json, 'aes-128-ctr', $aesKey, OPENSSL_RAW_DATA, $iv);
-        openssl_public_encrypt(base64_encode($aesKey), $encryptedKey, app(RunService::class)->getPublicKey());
+        openssl_public_encrypt(base64_encode($aesKey), $encryptedKey, app(RunPayloadDecoder::class)->getPublicKey());
 
         return [
             'payload' => base64_encode($iv.$cipher),
@@ -237,7 +238,7 @@ class BroadcastTest extends TestCase
 
         // taken out: the leaderboards, the stars of the player
         Event::fake([GameScoresChanged::class, UserRefresh::class]);
-        app(RunService::class)->flagAsCheat($record->fresh());
+        app(RunOutcome::class)->markCheated($record->fresh());
         Event::assertDispatched(GameScoresChanged::class);
         Event::assertDispatched(UserRefresh::class, fn (UserRefresh $e) => $e->broadcastOn()->name === "private-App.Models.User.{$record->user_id}");
     }

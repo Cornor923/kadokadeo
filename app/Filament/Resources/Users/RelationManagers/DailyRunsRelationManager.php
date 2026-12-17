@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Users\RelationManagers;
 
-use App\Filament\Resources\Runs\RunDeletionActions;
+use App\Filament\Resources\Runs\RunOutcomeActions;
 use App\Filament\Resources\Runs\RunResource;
 use App\Filament\Resources\Runs\RunVerificationTable;
 use App\Models\Run;
@@ -106,7 +106,7 @@ class DailyRunsRelationManager extends RelationManager
                     ->url(fn (Run $record) => RunResource::getUrl('view', ['record' => $record])),
                 RunVerificationTable::replayAction(),
                 RunVerificationTable::action(),
-                ...RunDeletionActions::recordActions(),
+                ...RunOutcomeActions::recordActions(),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query
                 ->whereNotNull('daily_game_id')

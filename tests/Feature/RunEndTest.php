@@ -13,7 +13,9 @@ use App\Models\Run;
 use App\Models\User;
 use App\Models\UserAchievementProgress;
 use App\Services\AchievementService;
-use App\Services\RunService;
+use App\Services\ClanRunService;
+use App\Services\RunOutcome;
+use App\Services\RunPayloadDecoder;
 use App\Settings\AntiCheatSettings;
 use App\Settings\ReplaySettings;
 use App\Settings\SiteSettings;
@@ -40,7 +42,7 @@ class RunEndTest extends TestCase
         $aesKey = random_bytes(16);
         $iv = random_bytes(16);
         $cipher = openssl_encrypt($json, 'aes-128-ctr', $aesKey, OPENSSL_RAW_DATA, $iv);
-        openssl_public_encrypt(base64_encode($aesKey), $encryptedKey, app(RunService::class)->getPublicKey());
+        openssl_public_encrypt(base64_encode($aesKey), $encryptedKey, app(RunPayloadDecoder::class)->getPublicKey());
 
         return [
             'payload' => base64_encode($iv.$cipher),
@@ -53,7 +55,7 @@ class RunEndTest extends TestCase
     {
         $response = $this->getJson('/api/runs/public-key')->assertOk();
 
-        $this->assertSame(app(RunService::class)->getPublicKey(), $response->json('data.public_key'));
+        $this->assertSame(app(RunPayloadDecoder::class)->getPublicKey(), $response->json('data.public_key'));
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
     }
 
@@ -748,8 +750,9 @@ class RunEndTest extends TestCase
         $period = Period::factory()->create();
         $runs = Run::factory()->count(2)->for($user)->for($game)->create(['period_id' => $period->id, 'score' => 25]);
 
-        // (two runs finished at once: each one sees no star yet)
-        $runs->each(fn (Run $run) => app(RunService::class)->rewardStars($run));
+        $runs->each(fn (Run $run) => $run->update(['score' => null, 'completed_at' => null]));
+
+        $runs->each(fn (Run $run) => app(RunOutcome::class)->finish($run, ['run_id' => $run->id, 'score' => 25, 'timestamp' => now()->timestamp]));
 
         $this->assertSame(2, GamePeriodStar::where('user_id', $user->id)->count());
         $stars = $user->stars()->where('period_id', $period->id)->sole();
@@ -1003,16 +1006,14 @@ class RunEndTest extends TestCase
             ->assertJsonPath('message', 'Bad request.');
         Exceptions::assertNothingReported();
 
-        $mock = $this->mock(RunService::class);
-        $mock->shouldReceive('decodeRun')->andReturn(['run_id' => $run->id]);
-        $mock->shouldReceive('confirmRun')->andThrow(new \RuntimeException('boom'));
+        $this->mock(RunOutcome::class)->shouldReceive('finish')->andThrow(new \RuntimeException('boom'));
         $this->postJson("/api/runs/{$run->id}/finish", $body)
             ->assertStatus(400)
             ->assertJsonPath('message', 'Bad request.');
         Exceptions::assertReported(fn (\RuntimeException $e) => $e->getMessage() === 'boom');
     }
 
-    public function test_an_error_of_the_stars_stops_nothing_once_the_run_is_saved(): void
+    public function test_an_error_of_the_clan_stops_nothing_once_the_run_is_saved(): void
     {
         Exceptions::fake();
         Queue::fake();
@@ -1026,12 +1027,9 @@ class RunEndTest extends TestCase
             'data' => [],
             'ac' => 0,
         ]);
-        $real = app(RunService::class);
-        $mock = $this->mock(RunService::class);
-        $mock->shouldReceive('decodeRun')->andReturnUsing(fn (...$args) => $real->decodeRun(...$args));
-        $mock->shouldReceive('confirmRun')->andReturnUsing(fn (...$args) => $real->confirmRun(...$args));
-        $mock->shouldReceive('forgetPromotionScores');
-        $mock->shouldReceive('rewardStars')->andThrow(new \RuntimeException('boom'));
+        $clanRuns = $this->mock(ClanRunService::class);
+        $clanRuns->shouldReceive('isClanRun')->andReturnFalse();
+        $clanRuns->shouldReceive('handleRunCompleted')->andThrow(new \RuntimeException('boom'));
         Sanctum::actingAs($run->user);
 
         $this->postJson("/api/runs/{$run->id}/finish", $body)->assertOk();

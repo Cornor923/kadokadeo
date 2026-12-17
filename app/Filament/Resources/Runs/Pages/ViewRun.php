@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Runs\Pages;
 
+use App\Filament\Resources\Runs\RunOutcomeActions;
 use App\Filament\Resources\Runs\RunResource;
 use App\Filament\Resources\Runs\RunVerificationTable;
 use Filament\Actions\EditAction;
@@ -16,6 +17,8 @@ class ViewRun extends ViewRecord
     {
         return [
             RunVerificationTable::action(),
+            RunOutcomeActions::markCheated(),
+            RunOutcomeActions::clearCheat(),
             EditAction::make(),
         ];
     }

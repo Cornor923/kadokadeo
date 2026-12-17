@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Achievements\Events\GameRunCompleted;
-use App\Enums\RunVerification;
 use App\Events\UserCountersChanged;
 use App\Exceptions\DailyRunClosedException;
 use App\Exceptions\RunAlreadyCompletedException;
@@ -13,8 +11,6 @@ use App\Http\Requests\RunRerollRequest;
 use App\Http\Requests\RunStartRequest;
 use App\Http\Resources\RunBeginResource;
 use App\Http\Resources\RunResource;
-use App\Jobs\EvaluateRunSuspicion;
-use App\Jobs\VerifyRunReplay;
 use App\Models\ClanAction;
 use App\Models\Game;
 use App\Models\GameBuild;
@@ -22,18 +18,14 @@ use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
 use App\Policies\GamePolicy;
-use App\Services\AchievementService;
 use App\Services\ClanRunService;
-use App\Services\DailyRankingService;
 use App\Services\GameService;
 use App\Services\LeagueService;
-use App\Services\ReplayVerifier;
-use App\Services\RunService;
-use App\Services\ScoreService;
+use App\Services\RunOutcome;
+use App\Services\RunPayloadDecoder;
 use App\Settings\ClanSettings;
 use App\Settings\SiteSettings;
 use App\Support\Realtime;
-use App\Support\ScoreBoards;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
@@ -134,7 +126,7 @@ class RunController extends Controller implements HasMiddleware
         $build = GameBuild::resolve($run->game, $request->validated('build'));
 
         $newRun = DB::transaction(function () use ($run, $user, $cost, $clanAction, $build, $gameService, $leagueService, $clanRunService) {
-            // (a run finished meanwhile, RunService::confirmRun holds the same lock: not replaced)
+            // (a run finished meanwhile, RunOutcome::finish holds the same lock: not replaced)
             $run = Run::query()->whereKey($run->id)->lockForUpdate()->firstOrFail();
             if ($run->completed_at !== null) {
                 throw new RunAlreadyCompletedException();
@@ -198,135 +190,37 @@ class RunController extends Controller implements HasMiddleware
         ]);
     }
 
-    public function end(RunEndRequest $request, Run $run, RunService $runService, ScoreService $scoreService, ReplayVerifier $replayVerifier, AchievementService $achievementService, ClanRunService $clanRunService, DailyRankingService $dailyRankingService)
+    public function end(RunEndRequest $request, Run $run, RunPayloadDecoder $decoder, RunOutcome $outcome)
     {
         // only the player of the run finishes it
         abort_unless((int) $run->user_id === (int) $request->user()->id, 404);
-        // a run sent again (offline retry, lost response) must not be rewarded twice (checked again under a lock by
-        // RunService::confirmRun, for two requests sent at once)
-        if ($run->completed_at !== null) {
-            throw new RunAlreadyCompletedException();
-        }
-        if ($run->dailyGame && $dailyRankingService->isClosed($run->dailyGame)) {
-            throw new DailyRunClosedException();
-        }
-
-        $user = $request->user();
-        $periodId = $run->period_id ?? Period::current()->first()?->id;
-        $payload = $request->validated('payload');
-        $key = $request->validated('key');
-        $sign = $request->validated('sign');
-
-        $previousBest = $scoreService->getUserBestScore($run->game, $user->id, $periodId);
-        $previousBestScore = ($previousBest?->score ?? 0);
 
         // a payload the server can't read (bad signature, old key, invalid data): refused, the fault of the client
         try {
-            $decoded = $runService->decodeRun($payload, $key, $sign);
+            $sent = $decoder->decode($request->validated('payload'), $request->validated('key'), $request->validated('sign'));
         } catch (\Throwable $e) {
             info(sprintf('RunController@end: user %d run end refused: %s', Auth::id(), $e->getMessage()));
             throw new BadRequestException($e->getMessage());
         }
 
         try {
-            $run = $runService->confirmRun($run, $decoded);
-        } catch (RunAlreadyCompletedException $e) {
+            return ['data' => $outcome->finish($run, $sent)];
+        } catch (RunAlreadyCompletedException|DailyRunClosedException $e) {
             throw $e;
         } catch (\Throwable $e) {
             // not expected: reported (a BadRequestException is not), the game still gets its 400
             report($e);
             throw new BadRequestException($e->getMessage());
         }
-
-        // from here the run is saved: a problem in what follows is reported and stops nothing else, above all not the
-        // verification of its replay (a run can't be sent again)
-        try {
-            $runService->rewardStars($run);
-        } catch (\Throwable $e) {
-            report($e);
-        }
-
-        // the score of an attack, a defense or a mission step of the clan of the player
-        try {
-            $clanResult = $clanRunService->handleRunCompleted($run);
-        } catch (\Throwable $e) {
-            report($e);
-            $clanResult = null;
-        }
-
-        // the score is sent by the game: the replay of a run that counts is played again on the server
-        if ($replayVerifier->shouldVerify($run, $previousBestScore)) {
-            $run->update(['verification' => RunVerification::PENDING]);
-            VerifyRunReplay::dispatch($run->id);
-        } elseif ($replayVerifier->shouldSampleForAnalysis($run)) {
-            // (and some others, for the analysis of their moves)
-            $run->update(['verification' => RunVerification::PENDING]);
-            VerifyRunReplay::dispatch($run->id)->onQueue(config('kado.replay_analysis.queue'));
-        }
-        // a run played with help (a script showing the moves...): in the queue of the suspicious runs of the admin
-        if (!$run->is_cheat) {
-            EvaluateRunSuspicion::dispatch($run->id);
-        }
-
-        // after the verification: its rules read the stats sent by the game, anything can be in them
-        $achievementUpdates = [];
-        if (!$run->is_cheat) {
-            try {
-                $achievementUpdates = $achievementService->handleGameRunCompleted(new GameRunCompleted(
-                    user: $user,
-                    game: $run->game,
-                    run: $run,
-                    stats: $run->score_details ?? [],
-                ));
-            } catch (\Throwable $e) {
-                report($e);
-            }
-        }
-        if ($replayVerifier->shouldVerifyAchievements($run, $achievementUpdates)) {
-            $run->update(['verification' => RunVerification::PENDING]);
-            VerifyRunReplay::dispatch($run->id)->onQueue(config('kado.replay_analysis.queue'));
-        }
-
-        // a new best score of the player: the promotions of the leagues may change (cached otherwise)
-        if (!$run->is_cheat && $run->score >= $previousBestScore) {
-            $runService->forgetPromotionScores($run);
-        }
-
-        $toBeatCount = $scoreService->countPlayersAbove($run->game, $periodId, $run->league_id, $run->score);
-        $previousStar = $run->game->getStarFromScore($previousBestScore);
-
-        // the pages showing the leaderboards: a new best of the player in the top 10 of his league, or a record of the game
-        // (realtime, App\Support\ScoreBoards); the top 10 of the daily game
-        if (!$run->is_cheat && $run->score > $previousBestScore) {
-            $worldBest = $scoreService->countPlayersAbove($run->game, null, null, $run->score) === 0;
-            if ($toBeatCount < 10 || $worldBest) {
-                ScoreBoards::changed($run, $worldBest, daily: false);
-            }
-        }
-        if (!$run->is_cheat && $run->daily_game_id
-            && Run::query()->where('daily_game_id', $run->daily_game_id)->where('is_cheat', false)->where('score', '>', $run->score)->count() < 10) {
-            ScoreBoards::dailyChanged($run->daily_game_id);
-        }
-
-        return [
-            'data' => [
-                'is_best' => !$run->is_cheat && $run->score > $previousBestScore,
-                'previous_star' => $previousStar,
-                'current_star' => $run->is_cheat ? $previousStar : $run->game->getStarFromScore($run->score),
-                'people_to_beat' => $toBeatCount,
-                'achievement_updates' => $achievementUpdates,
-                'clan' => $clanResult,
-            ],
-        ];
     }
 
     /**
      * The key changes with each deployment: a page opened before it asks for it again when a run cannot be sent.
      */
-    public function publicKey(RunService $runService)
+    public function publicKey(RunPayloadDecoder $decoder)
     {
         return response()
-            ->json(['data' => ['public_key' => $runService->getPublicKey()]])
+            ->json(['data' => ['public_key' => $decoder->getPublicKey()]])
             ->header('Cache-Control', 'no-store');
     }
 

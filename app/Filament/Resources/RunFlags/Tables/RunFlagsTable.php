@@ -8,7 +8,7 @@ use App\Filament\Resources\Runs\RunResource;
 use App\Filament\Resources\Runs\RunVerificationTable;
 use App\Filament\Resources\Users\Actions\ModerationActions;
 use App\Models\RunFlag;
-use App\Services\RunService;
+use App\Services\RunOutcome;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
@@ -147,8 +147,8 @@ class RunFlagsTable
             ->modalHeading('Confirmer la triche')
             ->modalDescription('La partie est marquée comme triche : retirée des classements, ses kadopoints de contrat et ce qu\'elle a apporté aux succès repris.')
             ->modalSubmitActionLabel('Confirmer')
-            ->action(function (RunFlag $record, RunService $runService): void {
-                $runService->flagAsCheat($record->run);
+            ->action(function (RunFlag $record, RunOutcome $outcome): void {
+                $outcome->markCheated($record->run);
                 $record->run->flags()->each(fn (RunFlag $flag) => self::review($flag, RunFlagStatus::CONFIRMED));
 
                 Notification::make()->title('Partie marquée comme triche.')->success()->send();

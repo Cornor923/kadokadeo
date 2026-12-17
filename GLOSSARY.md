@@ -45,6 +45,10 @@ _À éviter_ : record du site, meilleur score
 L'enregistrement d'une run, qui la rejoue à l'identique.
 _À éviter_ : rediffusion, vidéo
 
+**Issue d'une run** :
+Ce qu'une run terminée rapporte (contrat, étoiles, clan, succès, classements), et la reprise de tout cela si elle est trichée ou supprimée.
+_À éviter_ : résultat (seul), récompense
+
 **Build** :
 L'état du code d'un jeu à un moment donné ; une run est toujours rejouée par le build qui l'a jouée.
 _À éviter_ : version (réservé à la version du site)

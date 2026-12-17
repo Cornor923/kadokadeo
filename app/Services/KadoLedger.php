@@ -46,18 +46,20 @@ class KadoLedger
         return $price <= (int) User::query()->whereKey($this->id($user))->value('kado_points');
     }
 
-    // what a source gave the player, back to nothing: the sum of its rows taken back (called again, it takes nothing
-    // more). Returns what was taken
-    public function takeBack(User|int $user, Model $source, KadoPointReason $reason, ?int $periodId = null): int
+    // what a source gave the player brought to $owed (0: all of it taken back), with $up for what is given and $down for
+    // what is taken. Called again, it changes nothing more. Returns the change
+    public function settle(User|int $user, Model $source, int $owed, KadoPointReason $up, KadoPointReason $down, ?int $periodId = null): int
     {
-        return DB::transaction(function () use ($user, $source, $reason, $periodId) {
+        return DB::transaction(function () use ($user, $source, $owed, $up, $down, $periodId) {
             $this->lock($user);
-            $given = $this->net($user, $source);
-            if ($given > 0) {
-                $this->write($user, -$given, $reason, $source, $periodId);
+            $change = $owed - $this->net($user, $source);
+            if ($change > 0) {
+                $this->write($user, $change, $up, $source, $periodId);
+            } elseif ($change < 0) {
+                $this->write($user, $change, $down, $source, $periodId);
             }
 
-            return max(0, $given);
+            return $change;
         });
     }
 

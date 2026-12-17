@@ -87,18 +87,22 @@ class KadoLedgerTest extends TestCase
     }
 
     // a balance already spent: the points taken back go below 0
-    public function test_a_take_back_may_go_below_0_and_takes_nothing_more_when_called_again(): void
+    public function test_a_source_is_settled_to_what_it_owes_once(): void
     {
         $user = User::factory()->create(['kado_points' => 0]);
         $run = Run::factory()->create(['user_id' => $user->id]);
         $this->ledger->credit($user, 40, KadoPointReason::CONTRACT_COMPLETED, $run);
         $this->ledger->spend($user, 30, KadoPointReason::THEME_PURCHASE, ['theme', 'karbon']);
 
-        $this->assertSame(40, $this->ledger->takeBack($user, $run, KadoPointReason::CHEATED_RUN));
-        $this->assertSame(0, $this->ledger->takeBack($user, $run, KadoPointReason::CHEATED_RUN));
-
+        $settle = fn (int $owed) => $this->ledger->settle($user, $run, $owed, KadoPointReason::RESTORED_RUN, KadoPointReason::CHEATED_RUN);
+        $this->assertSame(-40, $settle(0));
+        $this->assertSame(0, $settle(0));
         $this->assertSame(-30, $user->fresh()->kado_points);
-        $this->assertSame(0, $this->ledger->net($user, $run));
         $this->assertSame(-40, $this->ledger->net($user, $run, [KadoPointReason::CHEATED_RUN]));
+
+        $this->assertSame(40, $settle(40));
+        $this->assertSame(0, $settle(40));
+        $this->assertSame(10, $user->fresh()->kado_points);
+        $this->assertSame(40, $this->ledger->net($user, $run, [KadoPointReason::RESTORED_RUN]));
     }
 }

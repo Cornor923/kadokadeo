@@ -37,7 +37,7 @@ function toBase64(bytes) {
   return btoa(binary)
 }
 
-// Same encryption as the game client (resources/hx/lib/kado/KadoEndRun.hx), decoded by App\Services\RunService:
+// Same encryption as the game client (resources/hx/lib/kado/KadoEndRun.hx), decoded by App\Services\RunPayloadDecoder:
 // AES-128-CTR payload (iv + cipher), AES key encrypted with the RSA public key, HMAC-SHA256 of the JSON with the AES key.
 async function encryptRun(request, publicKey) {
   const json = new TextEncoder().encode(JSON.stringify(request))

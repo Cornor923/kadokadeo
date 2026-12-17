@@ -13,9 +13,8 @@ use App\Models\RunFlag;
 use App\Models\User;
 use App\Models\UserAchievementProgress;
 use App\Services\AchievementService;
-use App\Services\ModerationService;
 use App\Services\ReplayVerifier;
-use App\Services\RunService;
+use App\Services\RunOutcome;
 use App\Settings\AntiCheatSettings;
 use App\Settings\SiteSettings;
 use App\Support\GameBuilds\GameBuildArchive;
@@ -145,7 +144,7 @@ class AchievementTakeBackTest extends TestCase
         $this->countedRun(self::HONEST);
         $forged = $this->countedRun(self::FORGED);
 
-        app(RunService::class)->flagAsCheat($forged);
+        app(RunOutcome::class)->markCheated($forged);
 
         $this->assertSame(0, $this->points());
         $this->assertSame(0, $this->progress('stones')->completed_level);
@@ -156,16 +155,16 @@ class AchievementTakeBackTest extends TestCase
         $forged = $this->countedRun(self::FORGED);
         $points = $this->points();
 
-        app(ModerationService::class)->deleteRun($forged);
+        app(RunOutcome::class)->delete($forged);
         $this->assertSame(0, $this->points());
 
-        app(ModerationService::class)->restoreRun($forged);
+        app(RunOutcome::class)->restore($forged);
         $this->assertSame($points, $this->points());
     }
 
     public function test_a_run_deleted_for_good_is_taken_back_too(): void
     {
-        app(ModerationService::class)->deleteRun($this->countedRun(self::FORGED), force: true);
+        app(RunOutcome::class)->delete($this->countedRun(self::FORGED), force: true);
 
         $this->assertSame(0, $this->points());
     }

@@ -68,7 +68,7 @@ class GameRunsRelationManagerTest extends TestCase
 
     /**
      * A player with two runs of a game in a period (35: stars 0 to 2 and a contract of 50 points, 15: star 0) and
-     * the first star of another game, rewarded like RunService::confirmRun / rewardStars do.
+     * the first star of another game, rewarded like RunOutcome::finish does.
      */
     private function playerWithStars(): array
     {
@@ -123,6 +123,40 @@ class GameRunsRelationManagerTest extends TestCase
         $this->assertModelMissing($best);
         $this->assertSame(50, $player->fresh()->kado_points);
         $this->assertStars($player, $game, [0], ['green_stars' => 2, 'orange_stars' => 0, 'red_stars' => 0, 'purple_stars' => 0]);
+    }
+
+    // the cheat goes through its actions (RunOutcome), never through the form: its contract points and its stars follow
+    public function test_the_admin_marks_a_run_cheated_and_clears_it_with_its_actions_only(): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        [$game, , $player, $best] = $this->playerWithStars();
+
+        $this->runsOf($game)
+            ->assertTableActionHidden('clearCheat', $best)
+            ->callTableAction('markCheated', $best)
+            ->assertHasNoTableActionErrors();
+
+        $this->assertTrue($best->fresh()->is_cheat);
+        $this->assertSame(50, $player->fresh()->kado_points);
+        $this->assertStars($player, $game, [0], ['green_stars' => 2, 'orange_stars' => 0, 'red_stars' => 0, 'purple_stars' => 0]);
+
+        $this->runsOf($game)
+            ->assertTableActionHidden('markCheated', $best)
+            ->callTableAction('clearCheat', $best)
+            ->assertHasNoTableActionErrors();
+
+        $this->assertFalse($best->fresh()->is_cheat);
+        $this->assertSame(100, $player->fresh()->kado_points);
+        $this->assertStars($player, $game, [0, 1, 2], ['green_stars' => 2, 'orange_stars' => 1, 'red_stars' => 1, 'purple_stars' => 0]);
+
+        // the form changes neither the score nor the cheat
+        $this->runsOf($game)
+            ->mountTableAction('edit', $best)
+            ->assertTableActionDataSet(['score' => 35])
+            ->setTableActionData(['score' => 999, 'is_cheat' => true])
+            ->callMountedTableAction()
+            ->assertHasNoTableActionErrors();
+        $this->assertSame([35, false], [$best->fresh()->score, $best->fresh()->is_cheat]);
     }
 
     // the runs deleted by « Supprimer les scores » keep their points: restored, they get no more

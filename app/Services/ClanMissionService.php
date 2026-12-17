@@ -206,9 +206,9 @@ class ClanMissionService
         });
     }
 
-    // a run found cheated after it completed a step (RunService::flagAsCheat): the step is to do again while its mission
+    // a run found cheated after it completed a step (RunOutcome::markCheated / delete): the step is to do again while its mission
     // goes on. A mission already completed keeps its points (an admin decides)
-    public function revertCheatedRun(Run $run): void
+    public function revertRun(Run $run): void
     {
         DB::transaction(function () use ($run) {
             $steps = ClanMissionStep::query()->where('run_id', $run->id)->whereNotNull('completed_at')->lockForUpdate()->get();

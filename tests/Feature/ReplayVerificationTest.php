@@ -10,7 +10,7 @@ use App\Models\Run;
 use App\Models\RunFlag;
 use App\Models\User;
 use App\Services\ReplayVerifier;
-use App\Services\RunService;
+use App\Services\RunOutcome;
 use App\Settings\AntiCheatSettings;
 use App\Support\GameBuilds\GameBuildArchive;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -76,7 +76,7 @@ class ReplayVerificationTest extends TestCase
         $this->assertTrue($run->is_cheat);
         $this->assertSame(0, $run->user->fresh()->kado_points);
 
-        app(RunService::class)->flagAsCheat($run);
+        app(RunOutcome::class)->markCheated($run);
         $this->assertSame(0, $run->user->fresh()->kado_points);
     }
 

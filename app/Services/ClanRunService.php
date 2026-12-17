@@ -389,11 +389,11 @@ class ClanRunService
         ];
     }
 
-    // a run found cheated after it counted for the clan (RunService::flagAsCheat)
-    public function revertCheatedRun(Run $run): void
+    // a run found cheated or deleted after it counted for the clan (RunOutcome::markCheated / delete)
+    public function revertRun(Run $run): void
     {
-        $this->warService->revertCheatedRun($run);
-        $this->missionService->revertCheatedRun($run);
+        $this->warService->revertRun($run);
+        $this->missionService->revertRun($run);
     }
 
     // the run of an attack, a defense or a mission step: its replay is verified like a run that counts

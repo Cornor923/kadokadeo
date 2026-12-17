@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Games\RelationManagers;
 
-use App\Filament\Resources\Runs\RunDeletionActions;
+use App\Filament\Resources\Runs\RunOutcomeActions;
 use App\Filament\Resources\Runs\RunResource;
 use App\Filament\Resources\Runs\RunVerificationTable;
 use App\Models\Run;
@@ -14,7 +14,6 @@ use Filament\Actions\CreateAction;
 use Filament\Actions\DissociateAction;
 use Filament\Actions\DissociateBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\TextInput;
@@ -65,14 +64,15 @@ class RunsRelationManager extends RelationManager
                 TextInput::make('seed')->label('Graine'),
                 TextInput::make('score')
                     ->label('Score')
-                    ->numeric(),
+                    ->numeric()
+                    // changed only by the game: the cheat and the deletion go through RunOutcomeActions
+                    ->disabledOn('edit'),
                 TextInput::make('score_details')->label('Détails du score'),
                 TextInput::make('play_time_seconds')
                     ->label('Temps de jeu (s)')
                     ->numeric(),
                 TextInput::make('replay')->label('Replay'),
                 DateTimePicker::make('completed_at')->label('Terminée le'),
-                Checkbox::make('is_cheat')->label('Triche'),
             ]);
     }
 
@@ -185,7 +185,7 @@ class RunsRelationManager extends RelationManager
                 RunVerificationTable::replayAction(),
                 RunVerificationTable::action(),
                 DissociateAction::make(),
-                ...RunDeletionActions::recordActions(),
+                ...RunOutcomeActions::recordActions(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
@@ -207,7 +207,7 @@ class RunsRelationManager extends RelationManager
                                 ->send();
                         }),
                     DissociateBulkAction::make(),
-                    ...RunDeletionActions::bulkActions(),
+                    ...RunOutcomeActions::bulkActions(),
                 ]),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query

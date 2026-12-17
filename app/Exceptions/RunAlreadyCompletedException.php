@@ -5,7 +5,7 @@ namespace App\Exceptions;
 use Illuminate\Http\JsonResponse;
 use RuntimeException;
 
-// a run sent again (offline retry, lost response, two requests at once) once it is finished (App\Services\RunService)
+// a run sent again (offline retry, lost response, two requests at once) once it is finished (App\Services\RunOutcome::finish)
 class RunAlreadyCompletedException extends RuntimeException
 {
     public function __construct()

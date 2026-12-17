@@ -11,7 +11,7 @@ use App\Services\GameService;
 use App\Services\LeagueService;
 use App\Services\PeriodService;
 use App\Services\PoidsPlumeService;
-use App\Services\RunService;
+use App\Services\RunPayloadDecoder;
 use App\Services\ScoreService;
 use App\Settings\SiteSettings;
 use App\Support\Realtime;
@@ -37,7 +37,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(RunService::class, fn () => new RunService(config('kado.security')));
+        $this->app->bind(RunPayloadDecoder::class, fn () => new RunPayloadDecoder(config('kado.security')));
         $this->app->bind(GameService::class, fn () => new GameService());
         $this->app->bind(ScoreService::class, fn () => new ScoreService());
         $this->app->bind(PeriodService::class, fn () => new PeriodService());

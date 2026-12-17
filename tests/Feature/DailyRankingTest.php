@@ -11,7 +11,7 @@ use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
 use App\Services\DailyRankingService;
-use App\Services\RunService;
+use App\Services\RunOutcome;
 use App\Settings\SiteSettings;
 use App\Support\ScoreBoards;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -170,7 +170,7 @@ class DailyRankingTest extends TestCase
         $this->dailyRun($dailyGame, $player, 800);
         app(DailyRankingService::class)->closePeriod($this->period);
 
-        app(RunService::class)->flagAsCheat($run);
+        app(RunOutcome::class)->markCheated($run);
         app(DailyRankingService::class)->closePeriod($this->period);
 
         $this->assertSame(100, (int) $cheater->fresh()->kado_points);
