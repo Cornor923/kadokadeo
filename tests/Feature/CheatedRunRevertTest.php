@@ -2,10 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Enums\ClanActionType;
 use App\Enums\ClanAttackStatus;
 use App\Models\Clan;
-use App\Models\ClanAction;
 use App\Models\ClanAttack;
 use App\Models\ClanMemberStat;
 use App\Models\ClanMission;
@@ -17,9 +15,7 @@ use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
 use App\Services\ClanMissionService;
-use App\Services\ReplayVerifier;
 use App\Services\RunOutcome;
-use App\Settings\AntiCheatSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\EnablesClans;
 use Tests\TestCase;
@@ -106,21 +102,5 @@ class CheatedRunRevertTest extends TestCase
         $this->assertNull($step->run_id);
         $this->assertSame(ClanMission::ACTIVE, $mission->fresh()->status);
         $this->assertSame(0, (int) ClanMemberStat::query()->where('user_id', $player->id)->value('mission_steps'));
-    }
-
-    public function test_a_run_of_the_clan_is_verified_even_below_the_best_of_the_player(): void
-    {
-        $this->setSettings(AntiCheatSettings::class, ['verifier_enabled' => true]);
-        $period = $this->period();
-        $player = User::factory()->create();
-        $clan = Clan::factory()->withLeader($player)->create();
-        $game = Game::factory()->create();
-        $run = Run::factory()->for($player)->for($game)->for($period)->create(['score' => 10]);
-        $verifier = app(ReplayVerifier::class);
-
-        $this->assertFalse($verifier->shouldVerify($run, 500));
-
-        ClanAction::query()->create(['user_id' => $player->id, 'clan_id' => $clan->id, 'game_id' => $game->id, 'type' => ClanActionType::MISSION, 'run_id' => $run->id]);
-        $this->assertTrue($verifier->shouldVerify($run, 500));
     }
 }

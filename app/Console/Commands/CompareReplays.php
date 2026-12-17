@@ -3,9 +3,9 @@
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\SelectsRunsWithReplay;
+use App\Contracts\ReplayVerifier;
 use App\Models\Game;
 use App\Models\Run;
-use App\Services\ReplayVerifier;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;

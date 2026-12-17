@@ -8,7 +8,6 @@ use App\Filament\Pages\ManageReplaySettings;
 use App\Filament\Pages\ManageSiteSettings;
 use App\Models\Game;
 use App\Models\User;
-use App\Services\ReplayVerifier;
 use App\Settings\AntiCheatSettings;
 use App\Settings\ReplaySettings;
 use App\Settings\SiteSettings;
@@ -35,7 +34,7 @@ class SettingsPagesTest extends TestCase
 
     public function test_the_analyzers_are_the_files_of_the_games(): void
     {
-        $keys = ReplayVerifier::analyzerKeys();
+        $keys = AntiCheatSettings::analyzerKeys();
 
         $this->assertContains('binary', $keys);
         $this->assertContains('kaskade2', $keys);

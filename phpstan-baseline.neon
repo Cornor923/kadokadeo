@@ -613,12 +613,6 @@ parameters:
 			path: app/Http/Controllers/Api/PeriodController.php
 
 		-
-			message: '#^Relation ''gameBuild'' is not found in App\\Models\\Run model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Api/RunController.php
-
-		-
 			message: '#^Property App\\Models\\User\:\:\$unlocked_themes \(string\|null\) does not accept array\<mixed\>\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -635,18 +629,6 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: app/Http/Controllers/Api/UserController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Run\:\:\$gameBuild\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/RunReplayController.php
-
-		-
-			message: '#^Relation ''gameBuild'' is not found in App\\Models\\Run model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RunReplayController.php
 
 		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\AchievementLevelResource\:\:\$description\.$#'
@@ -1369,12 +1351,6 @@ parameters:
 			path: app/Http/Resources/UserStarResource.php
 
 		-
-			message: '#^Relation ''gameBuild'' is not found in App\\Models\\Run model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Jobs/VerifyRunReplay.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1571,12 +1547,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Services/PoidsPlumeService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Run\:\:\$gameBuild\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/ReplayVerifier.php
 
 		-
 			message: '#^Call to an undefined method App\\Contracts\\Reportable&Illuminate\\Database\\Eloquent\\Model\:\:trashed\(\)\.$#'

@@ -2,10 +2,11 @@
 
 namespace App\Settings;
 
+use Illuminate\Support\Facades\File;
 use Spatie\LaravelSettings\Settings;
 
 // the anti cheat: what marks a run as cheated, the queue of the suspicious runs (App\Services\SuspicionService), the
-// replay verifier and its analyzers of the moves (App\Services\ReplayVerifier), changed from the admin panel
+// replay verifier and its analyzers of the moves (App\Contracts\ReplayVerifier), changed from the admin panel
 // (App\Filament\Pages\ManageAntiCheatSettings)
 class AntiCheatSettings extends Settings
 {
@@ -91,6 +92,27 @@ class AntiCheatSettings extends Settings
     public static function group(): string
     {
         return 'anticheat';
+    }
+
+    // the game has an analyzer of the moves (resources/js/replay-verifier/analyzers/<key>.mjs), turned on
+    public function hasAnalyzer(string $key): bool
+    {
+        return $this->analysis_enabled && in_array($key, self::analyzerKeys(), true);
+    }
+
+    /**
+     * The games with an analyzer of the moves, on or off.
+     *
+     * @return list<string>
+     */
+    public static function analyzerKeys(): array
+    {
+        return collect(File::glob(base_path('resources/js/replay-verifier/analyzers/*.mjs')))
+            ->map(fn (string $path) => basename($path, '.mjs'))
+            ->filter(fn (string $key) => preg_match('/^[a-z0-9]+$/', $key) === 1)
+            ->sort()
+            ->values()
+            ->all();
     }
 
     public function isUntrustedGame(string $key): bool

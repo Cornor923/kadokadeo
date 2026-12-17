@@ -2,12 +2,12 @@
 
 namespace App\Jobs;
 
+use App\Contracts\ReplayVerifier;
 use App\Enums\RunVerification;
 use App\Events\UserRefresh;
 use App\Models\ReplayVerification;
 use App\Models\Run;
 use App\Services\AchievementService;
-use App\Services\ReplayVerifier;
 use App\Services\RunOutcome;
 use App\Services\SuspicionService;
 use App\Settings\AntiCheatSettings;
@@ -37,7 +37,7 @@ class VerifyRunReplay implements ShouldQueue
 
     public function __construct(public string $runId)
     {
-        $this->timeout = ReplayVerifier::timeout() + 60;
+        $this->timeout = app(AntiCheatSettings::class)->verifier_timeout + 60;
     }
 
     public function handle(ReplayVerifier $verifier, RunOutcome $outcome, SuspicionService $suspicion, AchievementService $achievements): void

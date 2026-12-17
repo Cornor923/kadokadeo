@@ -40,7 +40,6 @@ class RunOutcome
     public function __construct(
         private readonly KadoLedger $ledger,
         private readonly Rankings $rankings,
-        private readonly ReplayVerifier $verifier,
         private readonly AchievementService $achievements,
         private readonly ClanRunService $clanRuns,
         private readonly DailyRankingService $dailyRanking,
@@ -73,9 +72,9 @@ class RunOutcome
         $clan = $this->isolated(fn () => $this->clanRuns->handleRunCompleted($run));
 
         // the score is sent by the game: the replay of a run that counts is played again on the server
-        if ($this->verifier->shouldVerify($run, $previousBestScore)) {
+        if ($this->shouldVerify($run, $previousBestScore)) {
             $this->verify($run);
-        } elseif ($this->verifier->shouldSampleForAnalysis($run)) {
+        } elseif ($this->shouldSampleForAnalysis($run)) {
             // (and some others, for the analysis of their moves)
             $this->verify($run, config('kado.replay_analysis.queue'));
         }
@@ -86,7 +85,7 @@ class RunOutcome
 
         // after the verification: its rules read the stats sent by the game, anything can be in them
         $achievementUpdates = $run->is_cheat ? [] : ($this->isolated(fn () => $this->countForAchievements($run)) ?? []);
-        if ($this->verifier->shouldVerifyAchievements($run, $achievementUpdates)) {
+        if ($this->shouldVerifyAchievements($run, $achievementUpdates)) {
             $this->verify($run, config('kado.replay_analysis.queue'));
         }
 
@@ -277,6 +276,42 @@ class RunOutcome
             run: $run,
             stats: $run->score_details ?? [],
         ));
+    }
+
+    // the runs that count: a personal best (the leaderboards), a contract (kadopoints), the daily game, or a run of the
+    // clan (an attack, a defense, a mission step: its score counts for the clan even below the best of the player)
+    private function shouldVerify(Run $run, int $previousBestScore): bool
+    {
+        if (!app(AntiCheatSettings::class)->verifier_enabled || $run->is_cheat) {
+            return false;
+        }
+
+        return $run->score > $previousBestScore
+            || ($run->contract_score > 0 && $run->score >= $run->contract_score)
+            || $run->daily_game_id !== null
+            || $this->clanRuns->isClanRun($run);
+    }
+
+    // a run not verified otherwise, verified anyway for the analysis of its moves (a share of them)
+    private function shouldSampleForAnalysis(Run $run): bool
+    {
+        $settings = app(AntiCheatSettings::class);
+
+        return $settings->verifier_enabled && !$run->is_cheat && $settings->analysis_sample_rate > 0
+            && $settings->hasAnalyzer($run->game->game_key) && mt_rand() / mt_getrandmax() < $settings->analysis_sample_rate;
+    }
+
+    /**
+     * A run that unlocked a level with a reward: the score of the game says nothing of the stats that gave it.
+     *
+     * @param  array<int, array<string, mixed>>  $achievementUpdates  (AchievementService)
+     */
+    private function shouldVerifyAchievements(Run $run, array $achievementUpdates): bool
+    {
+        $settings = app(AntiCheatSettings::class);
+
+        return $settings->verifier_enabled && $settings->verifier_achievements && !$run->is_cheat && $run->verification === null
+            && array_any($achievementUpdates, fn (array $update) => $update['rewarded_points'] > 0);
     }
 
     private function verify(Run $run, ?string $queue = null): void

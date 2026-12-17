@@ -3,12 +3,14 @@
 namespace App\Providers;
 
 use App\Achievements\AchievementRule;
+use App\Contracts\ReplayVerifier;
 use App\Events\AnnouncementUpdated;
 use App\Models\PersonalAccessToken;
 use App\Models\RunComment;
 use App\Services\AchievementService;
 use App\Services\GameService;
 use App\Services\LeagueService;
+use App\Services\NodeReplayVerifier;
 use App\Services\PeriodService;
 use App\Services\PoidsPlumeService;
 use App\Services\Rankings;
@@ -38,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(RunPayloadDecoder::class, fn () => new RunPayloadDecoder(config('kado.security')));
+        $this->app->bind(ReplayVerifier::class, NodeReplayVerifier::class);
         $this->app->bind(GameService::class, fn () => new GameService());
         $this->app->bind(PeriodService::class, fn () => new PeriodService());
         $this->app->bind(AchievementService::class, fn ($app) => new AchievementService(

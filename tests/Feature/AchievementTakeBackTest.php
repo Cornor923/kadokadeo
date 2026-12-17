@@ -13,11 +13,9 @@ use App\Models\RunFlag;
 use App\Models\User;
 use App\Models\UserAchievementProgress;
 use App\Services\AchievementService;
-use App\Services\ReplayVerifier;
 use App\Services\RunOutcome;
 use App\Settings\AntiCheatSettings;
 use App\Settings\SiteSettings;
-use App\Support\GameBuilds\GameBuildArchive;
 use Database\Seeders\AchievementsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -66,18 +64,7 @@ class AchievementTakeBackTest extends TestCase
 
     private function verifying(array $result): void
     {
-        $this->app->instance(ReplayVerifier::class, new class(app(GameBuildArchive::class), $result) extends ReplayVerifier
-        {
-            public function __construct(GameBuildArchive $archive, private array $result)
-            {
-                parent::__construct($archive);
-            }
-
-            public function verify(Run $run, array $input = [], bool $currentBundle = false): array
-            {
-                return $this->result;
-            }
-        });
+        $this->fakeReplayVerifier($result);
     }
 
     public function test_only_what_the_run_gave_is_taken_back(): void

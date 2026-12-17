@@ -9,7 +9,6 @@ use App\Models\ReplayVerification;
 use App\Models\Run;
 use App\Models\RunFlag;
 use App\Models\User;
-use App\Services\ReplayVerifier;
 use App\Services\RunOutcome;
 use App\Settings\AntiCheatSettings;
 use App\Support\GameBuilds\GameBuildArchive;
@@ -26,18 +25,7 @@ class ReplayVerificationTest extends TestCase
     // the verifier gives this result instead of playing the replay in Chrome
     private function fakeVerifier(array $result): void
     {
-        $this->app->instance(ReplayVerifier::class, new class(app(GameBuildArchive::class), $result) extends ReplayVerifier
-        {
-            public function __construct(GameBuildArchive $archive, private array $result)
-            {
-                parent::__construct($archive);
-            }
-
-            public function verify(Run $run, array $input = [], bool $currentBundle = false): array
-            {
-                return $this->result;
-            }
-        });
+        $this->fakeReplayVerifier($result);
     }
 
     // a finished run rewarded with 5 kadopoints by its contract
@@ -125,21 +113,6 @@ class ReplayVerificationTest extends TestCase
         $flag = RunFlag::where('run_id', $run->id)->sole();
         $this->assertSame(RunFlagRule::REPLAY_UNVERIFIABLE, $flag->rule);
         $this->assertSame('the game crashed', $flag->details['error']);
-    }
-
-    public function test_only_the_runs_that_count_are_verified_when_the_verifier_is_on(): void
-    {
-        $verifier = app(ReplayVerifier::class);
-        $run = Run::factory()->make(['score' => 50, 'contract_score' => 0]);
-
-        $this->setSettings(AntiCheatSettings::class, ['verifier_enabled' => false]);
-        $this->assertFalse($verifier->shouldVerify($run, 10));
-
-        $this->setSettings(AntiCheatSettings::class, ['verifier_enabled' => true]);
-        $this->assertTrue($verifier->shouldVerify($run, 10));
-        $this->assertFalse($verifier->shouldVerify($run, 80));
-        $run->contract_score = 40;
-        $this->assertTrue($verifier->shouldVerify($run, 80));
     }
 
     public function test_the_analysis_of_the_moves_is_kept_and_a_suspicious_one_flagged(): void

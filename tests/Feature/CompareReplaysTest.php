@@ -4,10 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Game;
 use App\Models\Run;
-use App\Services\ReplayVerifier;
-use App\Support\GameBuilds\GameBuildArchive;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Tests\Fakes\FakeReplayVerifier;
 use Tests\TestCase;
 use Tests\Unit\ReplayHeaderTest;
 
@@ -22,8 +21,7 @@ class CompareReplaysTest extends TestCase
     /** @var array<string, array<string, mixed>> */
     private array $played = [];
 
-    /** @var list<array{array<string, mixed>, bool}> */
-    private array $calls = [];
+    private FakeReplayVerifier $verifier;
 
     protected function setUp(): void
     {
@@ -31,26 +29,19 @@ class CompareReplaysTest extends TestCase
         $this->game = Game::factory()->create(['name' => 'Compare Test']);
         File::ensureDirectoryExists(public_path('gamesdata'));
         File::put($this->bundle(), 'version 1');
-        $this->app->instance(ReplayVerifier::class, new class(app(GameBuildArchive::class), $this->played, $this->calls) extends ReplayVerifier
-        {
-            public function __construct(GameBuildArchive $archive, private array &$played, private array &$calls)
-            {
-                parent::__construct($archive);
-            }
-
-            public function verify(Run $run, array $input = [], bool $currentBundle = false): array
-            {
-                $this->calls[] = [$input, $currentBundle];
-
-                return $this->played[$run->id] ?? ['ok' => true, 'score' => $run->score, 'frames' => 100, 'stats' => $run->score_details];
-            }
-        });
+        $this->verifier = $this->fakeReplayVerifier(fn (Run $run) => $this->played[$run->id] ?? ['ok' => true, 'score' => $run->score, 'frames' => 100, 'stats' => $run->score_details]);
     }
 
     protected function tearDown(): void
     {
         File::delete([$this->bundle(), storage_path('app/replay-compare/'.self::KEY.'.json'), storage_path('app/replay-compare/'.self::KEY.'.compare.json')]);
         parent::tearDown();
+    }
+
+    // the input and the bundle of each replay played: list<array{array<string, mixed>, bool}>
+    private function calls(): array
+    {
+        return array_map(fn (array $call) => [$call['input'], $call['currentBundle']], $this->verifier->calls);
     }
 
     private function bundle(): string
@@ -81,7 +72,7 @@ class CompareReplaysTest extends TestCase
 
         $this->compare(['--baseline' => true])->assertSuccessful();
 
-        $this->assertSame([[['stats' => true, 'analysis' => null], true]], $this->calls);
+        $this->assertSame([[['stats' => true, 'analysis' => null], true]], $this->calls());
     }
 
     public function test_the_reference_says_what_the_database_has(): void
@@ -156,11 +147,11 @@ class CompareReplaysTest extends TestCase
     {
         $this->finishedRun();
         $this->compare(['--baseline' => true])->assertSuccessful();
-        $this->calls = [];
+        $this->verifier->calls = [];
 
         $this->compare(['--pseudo' => true])->assertSuccessful();
 
-        $this->assertTrue($this->calls[0][0]['pseudoLanguage']);
+        $this->assertTrue($this->calls()[0][0]['pseudoLanguage']);
     }
 
     public function test_a_comparison_is_in_french_by_default(): void
@@ -169,7 +160,7 @@ class CompareReplaysTest extends TestCase
 
         $this->compare(['--baseline' => true])->assertSuccessful();
 
-        $this->assertArrayNotHasKey('pseudoLanguage', $this->calls[0][0]);
+        $this->assertArrayNotHasKey('pseudoLanguage', $this->calls()[0][0]);
     }
 
     public function test_the_reference_is_never_in_the_pseudo_language(): void
@@ -178,6 +169,6 @@ class CompareReplaysTest extends TestCase
 
         $this->compare(['--baseline' => true, '--pseudo' => true])->assertFailed();
 
-        $this->assertSame([], $this->calls);
+        $this->assertSame([], $this->calls());
     }
 }

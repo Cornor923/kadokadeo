@@ -360,7 +360,7 @@ class ClanRunService
     }
 
     // the run of an attack, a defense or a mission step: its replay is verified like a run that counts
-    // (ReplayVerifier::shouldVerify)
+    // (RunOutcome::shouldVerify)
     public function isClanRun(Run $run): bool
     {
         return ClanAction::query()->where('run_id', $run->id)->exists();

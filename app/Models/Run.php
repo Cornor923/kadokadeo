@@ -76,7 +76,8 @@ class Run extends Model
     }
 
     // the version of the game the run was played with (its replay is played by the same version)
-    public function gameBuild()
+    /** @return BelongsTo<GameBuild, $this> */
+    public function gameBuild(): BelongsTo
     {
         return $this->belongsTo(GameBuild::class);
     }

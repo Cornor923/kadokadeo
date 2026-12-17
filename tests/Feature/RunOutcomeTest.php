@@ -3,10 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\AntiCheatBit;
+use App\Enums\ClanActionType;
 use App\Enums\ClanAttackStatus;
 use App\Enums\KadoPointReason;
+use App\Enums\RunVerification;
 use App\Events\DailyScoresChanged;
+use App\Jobs\VerifyRunReplay;
 use App\Models\Clan;
+use App\Models\ClanAction;
 use App\Models\ClanAttack;
 use App\Models\DailyGame;
 use App\Models\Game;
@@ -16,8 +20,10 @@ use App\Models\Run;
 use App\Models\User;
 use App\Models\UserPoint;
 use App\Services\RunOutcome;
+use App\Settings\AntiCheatSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
 use Tests\Concerns\EnablesClans;
 use Tests\TestCase;
 
@@ -152,5 +158,48 @@ class RunOutcomeTest extends TestCase
         $this->outcome->finish($run, ['run_id' => $run->id, 'score' => 50, 'timestamp' => now()->timestamp]);
 
         Event::assertDispatched(DailyScoresChanged::class);
+    }
+
+    // the score is sent by the game: the replay of a run that counts is played again on the server (VerifyRunReplay)
+    private function verified(int $score, int $contractScore = 0, ?\Closure $before = null): bool
+    {
+        $run = Run::factory()->for($this->player)->for($this->game)->for($this->period)
+            ->create(['score' => null, 'completed_at' => null, 'contract_score' => $contractScore, 'contract_points' => 1]);
+        if ($before) {
+            $before($run);
+        }
+        $this->outcome->finish($run, ['run_id' => $run->id, 'score' => $score, 'timestamp' => now()->timestamp]);
+
+        return $run->fresh()->verification === RunVerification::PENDING;
+    }
+
+    public function test_only_the_runs_that_count_are_verified_when_the_verifier_is_on(): void
+    {
+        Queue::fake();
+        Run::factory()->for($this->player)->for($this->game)->for($this->period)->create(['score' => 80]);
+
+        $this->setSettings(AntiCheatSettings::class, ['verifier_enabled' => false]);
+        $this->assertFalse($this->verified(100));
+
+        $this->setSettings(AntiCheatSettings::class, ['verifier_enabled' => true]);
+        // a best of the player (100 now), a contract
+        $this->assertTrue($this->verified(120));
+        $this->assertFalse($this->verified(50));
+        $this->assertTrue($this->verified(50, contractScore: 40));
+        Queue::assertPushed(VerifyRunReplay::class, 2);
+    }
+
+    // its score counts for the clan even below the best of the player
+    public function test_a_run_of_the_clan_is_verified_even_below_the_best_of_the_player(): void
+    {
+        Queue::fake();
+        $this->setSettings(AntiCheatSettings::class, ['verifier_enabled' => true]);
+        Run::factory()->for($this->player)->for($this->game)->for($this->period)->create(['score' => 500]);
+        $clan = Clan::factory()->withLeader($this->player)->create();
+
+        $this->assertFalse($this->verified(10));
+        $this->assertTrue($this->verified(10, before: fn (Run $run) => ClanAction::query()->create([
+            'user_id' => $this->player->id, 'clan_id' => $clan->id, 'game_id' => $this->game->id, 'type' => ClanActionType::MISSION, 'run_id' => $run->id,
+        ])));
     }
 }

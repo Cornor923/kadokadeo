@@ -25,13 +25,13 @@ un auto-joueur externe se voit à sa précision (Toy Maniak : clics au même pix
 ## La chaîne (lire avant d'écrire)
 
 1. Fin de partie : `App\Http\Controllers\Api\RunController::end` envoie `VerifyRunReplay` si
-   `ReplayVerifier::shouldVerify` (meilleur score perso, contrat réussi, partie du jour) ou, pour les jeux qui ont un
+   `RunOutcome::shouldVerify` (meilleur score perso, contrat réussi, partie du jour) ou, pour les jeux qui ont un
    analyseur, `shouldSampleForAnalysis` (`AntiCheatSettings::$analysis_sample_rate`, file `kado.replay_analysis.queue`).
    Tout est coupé si le vérificateur est désactivé (`AntiCheatSettings::$verifier_enabled`, admin « Paramètres >
    Anti-triche »).
-2. `App\Jobs\VerifyRunReplay` → `App\Services\ReplayVerifier::verify` → `resources/js/replay-verifier/verify.mjs`
+2. `App\Jobs\VerifyRunReplay` → `App\Contracts\ReplayVerifier::verify` (`App\Services\NodeReplayVerifier`) → `resources/js/replay-verifier/verify.mjs`
    (Node 22 + Chrome headless) avec `analysis` = `AntiCheatSettings::analysisConfig('<key>')` quand
-   `analyzers/<key>.mjs` existe (`ReplayVerifier::hasAnalyzer`).
+   `analyzers/<key>.mjs` existe (`AntiCheatSettings::hasAnalyzer`).
 3. `verify.mjs` importe `/__analyzers/<key>.mjs`, appelle `create({ kk, config })`, puis `beforeFrame(frame)` avant
    chaque `kk.updatePhysics`, puis `finish({ score, frames })` après l'écran de fin.
 4. Le résultat va dans `replay_verifications.analysis` (admin « Paramètres > Vérificateur de replays », colonne
