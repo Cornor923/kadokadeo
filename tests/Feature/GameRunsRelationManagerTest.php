@@ -99,7 +99,7 @@ class GameRunsRelationManagerTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         [$game, $period, $player, $best] = $this->playerWithStars();
-        cache()->put("promotion_scores_{$game->id}_{$period->id}", 'cached');
+        cache()->put("promotions_{$game->id}_{$period->id}", 'cached');
 
         $this->runsOf($game)->callTableAction('delete', $best)->assertHasNoTableActionErrors();
 
@@ -107,7 +107,7 @@ class GameRunsRelationManagerTest extends TestCase
         $this->assertSame(50, $player->fresh()->kado_points);
         $this->assertDatabaseHas('user_points', ['user_id' => $player->id, 'delta' => -50, 'reason' => 'deleted run', 'source_id' => $best->id]);
         $this->assertStars($player, $game, [0], ['green_stars' => 2, 'orange_stars' => 0, 'red_stars' => 0, 'purple_stars' => 0]);
-        $this->assertFalse(cache()->has("promotion_scores_{$game->id}_{$period->id}"));
+        $this->assertFalse(cache()->has("promotions_{$game->id}_{$period->id}"));
 
         $this->runsOf($game)->filterTable('trashed', true)->callTableAction('restore', $best)->assertHasNoTableActionErrors();
 

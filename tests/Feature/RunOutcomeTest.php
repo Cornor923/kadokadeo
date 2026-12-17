@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Enums\AntiCheatBit;
 use App\Enums\ClanAttackStatus;
 use App\Enums\KadoPointReason;
+use App\Events\DailyScoresChanged;
 use App\Models\Clan;
 use App\Models\ClanAttack;
+use App\Models\DailyGame;
 use App\Models\Game;
 use App\Models\GamePeriodStar;
 use App\Models\Period;
@@ -15,6 +17,7 @@ use App\Models\User;
 use App\Models\UserPoint;
 use App\Services\RunOutcome;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Tests\Concerns\EnablesClans;
 use Tests\TestCase;
 
@@ -134,5 +137,20 @@ class RunOutcomeTest extends TestCase
 
         $this->assertSame(50, $this->player->fresh()->kado_points);
         $this->assertSame([KadoPointReason::CONTRACT_COMPLETED->value], UserPoint::query()->pluck('reason')->all());
+    }
+
+    // the top 10 of the daily game ranks the players by their best run: 10 runs of one player above it leave it 2nd
+    public function test_a_daily_run_in_the_top_10_of_the_players_tells_the_daily_scores(): void
+    {
+        $daily = DailyGame::query()->create(['day' => now()->toDateString(), 'game_id' => $this->game->id, 'seed' => 's', 'contract_score' => 0, 'contract_points' => 0]);
+        $other = User::factory()->create();
+        Run::factory()->count(10)->for($other)->for($this->game)->for($this->period)->create(['daily_game_id' => $daily->id, 'score' => 100]);
+        $run = Run::factory()->for($this->player)->for($this->game)->for($this->period)
+            ->create(['daily_game_id' => $daily->id, 'score' => null, 'completed_at' => null]);
+        Event::fake([DailyScoresChanged::class]);
+
+        $this->outcome->finish($run, ['run_id' => $run->id, 'score' => 50, 'timestamp' => now()->timestamp]);
+
+        Event::assertDispatched(DailyScoresChanged::class);
     }
 }

@@ -9,11 +9,11 @@ use App\Models\LeagueMembership;
 use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
-use App\Services\ScoreService;
+use App\Services\Rankings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class ScoreServiceTest extends TestCase
+class RankingsTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -86,16 +86,16 @@ class ScoreServiceTest extends TestCase
 
     public function test_ranking_v1_interpolates_between_the_four_score_thresholds(): void
     {
-        $service = app(ScoreService::class);
+        $service = app(Rankings::class);
         $thresholds = [100, 200, 300];
 
         foreach ([0 => 0, 50 => 500, 100 => 1000, 150 => 1050, 200 => 1100, 250 => 1125, 300 => 1150, 400 => 1325, 500 => 1500, 600 => 1500] as $score => $points) {
-            $this->assertSame($points, $service->calculateScoreOn1500($score, $thresholds, 500));
+            $this->assertSame($points, $service->scoreV1($score, $thresholds, 500));
         }
 
-        $this->assertSame(0, $service->calculateScoreOn1500(400, $thresholds));
-        $this->assertSame(0, $service->calculateScoreOn1500(400, $thresholds, 300));
-        $this->assertSame(0, $service->calculateScoreOn1500(400, [], 500));
+        $this->assertSame(0, $service->scoreV1(400, $thresholds));
+        $this->assertSame(0, $service->scoreV1(400, $thresholds, 300));
+        $this->assertSame(0, $service->scoreV1(400, [], 500));
     }
 
     public function test_leaderboard_uses_each_players_best_run_only(): void
@@ -120,7 +120,7 @@ class ScoreServiceTest extends TestCase
             'completed_at' => now()->subMinute(),
         ]);
 
-        $leaderboard = app(ScoreService::class)->getLeaderBoard($game)->get();
+        $leaderboard = app(Rankings::class)->leaderboard($game)->get();
 
         $this->assertCount(2, $leaderboard);
         $this->assertSame([$bestRun->id, $secondPlayerRun->id], $leaderboard->pluck('id')->all());
@@ -158,8 +158,8 @@ class ScoreServiceTest extends TestCase
             'completed_at' => now()->subMinute(),
         ]);
 
-        $leaderboardA = app(ScoreService::class)->getLeaderBoard($game, null, $leagueA->id)->get();
-        $leaderboardB = app(ScoreService::class)->getLeaderBoard($game, null, $leagueB->id)->get();
+        $leaderboardA = app(Rankings::class)->leaderboard($game, null, $leagueA->id)->get();
+        $leaderboardB = app(Rankings::class)->leaderboard($game, null, $leagueB->id)->get();
 
         $this->assertCount(2, $leaderboardA);
         $this->assertCount(2, $leaderboardB);
@@ -196,7 +196,7 @@ class ScoreServiceTest extends TestCase
             'completed_at' => now()->subMinute(),
         ]);
 
-        $bestRuns = app(ScoreService::class)->getUserBestRuns($playerB, $period->id);
+        $bestRuns = app(Rankings::class)->bestRunsOf($playerB, $period->id);
 
         $this->assertCount(1, $bestRuns);
         $this->assertSame($secondPlayerRun->id, $bestRuns->first()->id);
@@ -233,7 +233,7 @@ class ScoreServiceTest extends TestCase
             'completed_at' => now()->subMinute(),
         ]);
 
-        $bestRuns = app(ScoreService::class)->getUserBestRuns($playerB, $period->id);
+        $bestRuns = app(Rankings::class)->bestRunsOf($playerB, $period->id);
 
         $this->assertCount(1, $bestRuns);
         $this->assertSame($bestLeagueBRun->id, $bestRuns->first()->id);
@@ -272,9 +272,9 @@ class ScoreServiceTest extends TestCase
             'completed_at' => now()->subMinute(),
         ]);
 
-        $scoreService = app(ScoreService::class);
+        $scoreService = app(Rankings::class);
 
-        $this->assertSame(1, $scoreService->getUserPositionOnDailyGame($dailyGame, $playerA->id));
-        $this->assertSame(2, $scoreService->getUserPositionOnDailyGame($dailyGame, $playerB->id));
+        $this->assertSame(1, $scoreService->dailyPosition($dailyGame->id, $playerA->id));
+        $this->assertSame(2, $scoreService->dailyPosition($dailyGame->id, $playerB->id));
     }
 }

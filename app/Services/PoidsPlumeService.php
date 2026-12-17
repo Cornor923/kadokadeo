@@ -18,7 +18,7 @@ class PoidsPlumeService
 
     public function __construct(
         private readonly LeagueService $leagueService,
-        private readonly ScoreService $scoreService,
+        private readonly Rankings $rankings,
     ) {}
 
     public function closePeriod(Period $period): void
@@ -155,7 +155,7 @@ class PoidsPlumeService
         $feathersByUser = [];
 
         foreach (Game::query()->get() as $game) {
-            $winnerRun = $this->scoreService->getLeaderBoard($game, $period->id, $paradiseLeagueId)->first();
+            $winnerRun = $this->rankings->leaderboard($game, $period->id, $paradiseLeagueId)->first();
 
             if ($winnerRun) {
                 $feathersByUser[$winnerRun->user_id][] = $game->id;

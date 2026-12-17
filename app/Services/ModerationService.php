@@ -99,7 +99,7 @@ class ModerationService
 
     private function deleteScoresAfter(User $user, ?Closure $before = null): int
     {
-        [$deleted, $promotionCaches] = DB::transaction(function () use ($user, $before) {
+        [$deleted, $boards] = DB::transaction(function () use ($user, $before) {
             if ($before) {
                 $before();
             }
@@ -110,7 +110,6 @@ class ModerationService
                 ->select('game_id', 'period_id')
                 ->distinct()
                 ->get();
-            $promotionCaches = $boards->map(fn ($run) => $this->promotionScoresKey($run));
             $boards->each(fn (Run $run) => Realtime::send(new GameScoresChanged($run->game_id, $run->period_id, null)));
             $user->runs()->whereNotNull('daily_game_id')->distinct()->pluck('daily_game_id')
                 ->each(fn (int $dailyGameId) => ScoreBoards::dailyChanged($dailyGameId));
@@ -119,18 +118,11 @@ class ModerationService
             $user->gamePeriodStars()->delete();
             $user->stars()->delete();
 
-            return [$deleted, $promotionCaches];
+            return [$deleted, $boards];
         });
 
-        $promotionCaches->each(fn (string $key) => cache()->forget($key));
+        $boards->each(fn (Run $run) => app(Rankings::class)->forgetPromotions($run->game_id, $run->period_id));
 
         return $deleted;
-    }
-
-    // the leaderboard used to compute the league promotions of the game in the period of the run (cached by
-    // ScoreService, forgotten like RunOutcome::forgetPromotionScores)
-    private function promotionScoresKey(Run $run): string
-    {
-        return "promotion_scores_{$run->game_id}_{$run->period_id}";
     }
 }

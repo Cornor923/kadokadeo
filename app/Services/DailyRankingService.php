@@ -31,7 +31,7 @@ class DailyRankingService
 
     private const CURRENT_STANDINGS_SECONDS = 60;
 
-    public function __construct(private readonly ScoreService $scoreService) {}
+    public function __construct(private readonly Rankings $rankings) {}
 
     public static function pointsForPosition(int $position): int
     {
@@ -100,7 +100,7 @@ class DailyRankingService
             return collect();
         }
 
-        $positionsByUser = $this->scoreService->rankedDailyRuns($dailyGameIds)
+        $positionsByUser = $this->rankings->rankedDailyRuns($dailyGameIds)
             ->where('rank_position', '<=', self::TOP)
             ->get(['user_id', 'rank_position'])
             ->groupBy('user_id');

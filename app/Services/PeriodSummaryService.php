@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  */
 class PeriodSummaryService
 {
-    public function __construct(private readonly ScoreService $scoreService) {}
+    public function __construct(private readonly Rankings $rankings) {}
 
     // the finished periods: their end is past (the current one, still played, has no summary yet)
     public function finishedPeriods()
@@ -69,7 +69,7 @@ class PeriodSummaryService
         $feathersReward = $feathers?->reward ?: null;
         $dailyRankingReward = $dailyRanking?->reward ?: null;
 
-        $rankings = EloquentCollection::make($this->scoreService->getUserBestRuns($user, $period->id))->load('game');
+        $rankings = EloquentCollection::make($this->rankings->bestRunsOf($user, $period->id))->load('game');
 
         return [
             'period' => [

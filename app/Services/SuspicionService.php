@@ -101,10 +101,9 @@ class SuspicionService
             return;
         }
         $record = Run::query()
+            ->counted()
             ->where('game_id', $run->game_id)
             ->whereKeyNot($run->getKey())
-            ->whereNotNull('completed_at')
-            ->where('is_cheat', false)
             ->max('score');
         if ($record !== null && $run->score > $record) {
             $this->flag($run, RunFlagRule::WORLD_RECORD, 2, ['previous_record' => (int) $record, 'score' => $run->score]);
@@ -115,9 +114,8 @@ class SuspicionService
     private function hasEnoughRuns(int $gameId): bool
     {
         return Cache::remember("suspicion:game-enough-runs:{$gameId}", 3600, fn () => Run::query()
+            ->counted()
             ->where('game_id', $gameId)
-            ->whereNotNull('completed_at')
-            ->where('is_cheat', false)
             ->count() >= $this->settings->suspicion_game_min_runs);
     }
 

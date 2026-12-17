@@ -12,6 +12,7 @@ use App\Models\Run;
 use App\Models\User;
 use App\Services\LeagueService;
 use App\Services\PoidsPlumeService;
+use App\Services\Rankings;
 use App\Settings\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -187,15 +188,18 @@ class LeagueSystemTest extends TestCase
         $period = Period::factory()->create();
         $game = Game::factory()->create(['name' => 'Lone Promotion']);
 
-        $this->assertFalse($leagueService->canBePromotedAlone($game, $period, $beginner));
-        $this->assertFalse($leagueService->canBePromotedAlone($game, $period, $leagueService->getParadiseLeague()));
+        $rankings = app(Rankings::class);
+        $this->assertFalse($rankings->leagueOpenAlone($game, $period->id, $beginner));
+        $this->assertFalse($rankings->leagueOpenAlone($game, $period->id, $leagueService->getParadiseLeague()));
 
         LeagueMembership::factory()->for(User::factory()->create())->for($period)->for($game)->for($confirmed, 'league')->create();
 
-        $this->assertTrue($leagueService->canBePromotedAlone($game, $period, $beginner));
+        $this->assertTrue($rankings->leagueOpenAlone($game, $period->id, $beginner));
     }
 
-    public function test_promotion_game_ids_match_the_period_close(): void
+    // the promotions shown during the period are those of its close (Rankings::promotions): the first players, with
+    // the stars of their league
+    public function test_the_promotions_shown_are_those_of_the_close(): void
     {
         $leagueService = app(LeagueService::class);
         $beginner = $leagueService->getBeginnerLeague();

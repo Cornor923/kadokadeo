@@ -9,7 +9,6 @@ use App\Models\League;
 use App\Models\LeagueMembership;
 use App\Models\LeaguePromotion;
 use App\Models\Period;
-use App\Models\Run;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -17,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 
 class LeagueService
 {
-    public function __construct(private readonly ScoreService $scoreService, private readonly AchievementService $achievementService) {}
+    public function __construct(private readonly Rankings $rankings, private readonly AchievementService $achievementService) {}
 
     public function getBeginnerLeague(): League
     {
@@ -103,28 +102,9 @@ class LeagueService
         return $this->storeHighestMembership($user->id, $game->id, $period->id, $league);
     }
 
-    public function getPromotionSlots(League $league, int $activePlayersCount): int
-    {
-        return $league->getPromotionSlots($activePlayersCount);
-    }
-
     /**
-     * Nobody played in the league during the period: the first player is promoted alone (with the stars),
-     * unless the next league is empty too (see promoteEligiblePlayers).
-     */
-    public function canBePromotedAlone(Game $game, Period $period, League $league): bool
-    {
-        $nextLeague = League::query()->where('level', $league->level + 1)->first();
-        if (!$nextLeague || $this->getPromotionSlots($league, 1) <= 0) {
-            return false;
-        }
-
-        return LeagueMembership::query()->where('game_id', $game->id)->where('period_id', $period->id)->where('league_id', $nextLeague->id)->exists();
-    }
-
-    /**
-     * Games where the user would be promoted if the period ended now. Read from the promotion cache of each game
-     * the user played during the period (ScoreService::getLeagueScoresForPromotion).
+     * Games where the user would be promoted if the period ended now (Rankings::promotions, cached, of each game the
+     * user played during the period).
      *
      * @param  Collection<int, Game>|null  $games  games already loaded (the others are ignored)
      * @return int[]
@@ -141,8 +121,8 @@ class LeagueService
             : Game::query()->whereIn('id', $playedGameIds)->get();
 
         return $games
-            ->filter(fn (Game $game) => $this->scoreService->getLeagueScoresForPromotion($game, $periodId)
-                ->contains(fn (array $leagueScore) => in_array($user->id, $leagueScore['promoted_user_ids'] ?? [], true)))
+            ->filter(fn (Game $game) => $this->rankings->promotions($game, $periodId)
+                ->contains(fn (array $league) => collect($league['promoted'])->contains('user_id', $user->id)))
             ->pluck('id')
             ->values()
             ->all();
@@ -181,41 +161,24 @@ class LeagueService
             });
     }
 
+    // the promotions the pages showed (Rankings::promotions), read again at the close
     private function promoteEligiblePlayers(Period $period, Period $nextPeriod): void
     {
-        $leagues = League::query()->ordered()->get()->keyBy('level');
-        $games = Game::query()->get();
+        $leagues = League::query()->get()->keyBy('id');
+        $leaguesByLevel = $leagues->keyBy('level');
 
-        foreach ($games as $game) {
-            foreach ($leagues as $league) {
-                $nextLeague = $leagues->get($league->level + 1);
-                if (!$nextLeague) {
-                    continue;
-                }
+        foreach (Game::query()->get() as $game) {
+            $promotions = $this->rankings->promotions($game, $period->id, fresh: true)->sortBy(fn (array $promotions, int $leagueId) => $leagues->get($leagueId)->level);
+            foreach ($promotions as $leagueId => $leaguePromotions) {
+                $league = $leagues->get($leagueId);
+                $nextLeague = $leaguesByLevel->get($league->level + 1);
+                foreach ($leaguePromotions['promoted'] as $promoted) {
+                    $promotion = $this->createPromotion($period, $nextPeriod, $game, $league, $nextLeague, $promoted, $leaguePromotions);
 
-                $leaderBoard = $this->scoreService->getLeaderBoard($game, $period->id, $league->id);
-                $activePlayersCount = (clone $leaderBoard)->count();
-                $promotionSlots = $this->getPromotionSlots($league, $activePlayersCount);
-                if ($activePlayersCount === 1) {
-                    $hasNextLeaguePlayers = LeagueMembership::query()->where('game_id', $game->id)->where('period_id', $period->id)->where('league_id', $nextLeague->id)->exists();
-                    if (!$hasNextLeaguePlayers) {
-                        continue;
-                    }
-                }
-
-                if ($promotionSlots <= 0) {
-                    continue;
-                }
-
-                $promotedRuns = $leaderBoard->take($promotionSlots)->get()
-                    ->filter(fn (Run $run) => $this->hasRequiredStarsForPromotion($game, $league, $run));
-                foreach ($promotedRuns as $run) {
-                    $promotion = $this->createPromotion($period, $nextPeriod, $game, $league, $nextLeague, $run, $promotionSlots, $activePlayersCount);
-
-                    $this->storeHighestMembership($run->user_id, $game->id, $nextPeriod->id, $nextLeague);
+                    $this->storeHighestMembership($promoted['user_id'], $game->id, $nextPeriod->id, $nextLeague);
                     $this->rewardPromotion($promotion);
                     $this->achievementService->handleLeagueChanged(new LeagueChanged(
-                        user: $run->user,
+                        user: $promotion->user,
                         game: $game,
                         period: $nextPeriod,
                         fromLeague: $league,
@@ -229,12 +192,12 @@ class LeagueService
 
     // only the close creates the promotions (unique on period, game, user): no firstOrCreate, it makes a savepoint
     // (createOrFirst) kept with its lock until the end of the transaction of the close
-    private function createPromotion(Period $period, Period $nextPeriod, Game $game, League $fromLeague, League $toLeague, Run $run, int $promotionSlots, int $activePlayersCount): LeaguePromotion
+    private function createPromotion(Period $period, Period $nextPeriod, Game $game, League $fromLeague, League $toLeague, array $promoted, array $leaguePromotions): LeaguePromotion
     {
         $attributes = [
             'period_id' => $period->id,
             'game_id' => $game->id,
-            'user_id' => $run->user_id,
+            'user_id' => $promoted['user_id'],
         ];
 
         return LeaguePromotion::query()->where($attributes)->first() ?? LeaguePromotion::query()->create([
@@ -242,12 +205,12 @@ class LeagueService
             'next_period_id' => $nextPeriod->id,
             'from_league_id' => $fromLeague->id,
             'to_league_id' => $toLeague->id,
-            'run_id' => $run->id,
-            'rank_position' => $run->rank_position,
-            'score' => $run->score,
-            'play_time_seconds' => $run->play_time_seconds,
-            'promotion_slots' => $promotionSlots,
-            'active_players_count' => $activePlayersCount,
+            'run_id' => $promoted['run_id'],
+            'rank_position' => $promoted['rank_position'],
+            'score' => $promoted['score'],
+            'play_time_seconds' => $promoted['play_time_seconds'],
+            'promotion_slots' => $leaguePromotions['promotion_slots'],
+            'active_players_count' => $leaguePromotions['active_players_count'],
             'promotion_reward' => $fromLeague->promotion_reward ?? 0,
         ]);
     }
@@ -262,15 +225,6 @@ class LeagueService
 
         $promotion->user_point_id = $userPoint->id;
         $promotion->save();
-    }
-
-    private function hasRequiredStarsForPromotion(Game $game, League $league, Run $run): bool
-    {
-        if (is_null($league->promotion_min_stars)) {
-            return true;
-        }
-
-        return $game->getStarFromScore($run->score) >= $league->promotion_min_stars;
     }
 
     private function storeHighestMembership(int $userId, int $gameId, int $periodId, League $league): LeagueMembership

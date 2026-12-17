@@ -39,7 +39,7 @@ class RunOutcome
 
     public function __construct(
         private readonly KadoLedger $ledger,
-        private readonly ScoreService $scores,
+        private readonly Rankings $rankings,
         private readonly ReplayVerifier $verifier,
         private readonly AchievementService $achievements,
         private readonly ClanRunService $clanRuns,
@@ -64,7 +64,7 @@ class RunOutcome
 
         // (a run begun during the close of a period has none: the leaderboards of the current one)
         $periodId = $run->period_id ?? Period::current()->first()?->id;
-        $previousBestScore = $this->scores->getUserBestScore($run->game, $run->user_id, $periodId)->score ?? 0;
+        $previousBestScore = $this->rankings->bestRun($run->game, $run->user_id, $periodId)->score ?? 0;
 
         $run = $this->save($run, $sent);
 
@@ -93,19 +93,18 @@ class RunOutcome
         $isBest = !$run->is_cheat && $run->score > $previousBestScore;
         // a new best score of the player: the promotions of the leagues may change (cached otherwise)
         if (!$run->is_cheat && $run->score >= $previousBestScore) {
-            $this->forgetPromotionScores($run);
+            $this->rankings->runChanged($run);
         }
-        $toBeat = $this->scores->countPlayersAbove($run->game, $periodId, $run->league_id, $run->score);
+        $toBeat = $this->rankings->playersAbove($run->game, $periodId, $run->league_id, $run->score);
         // the pages showing the leaderboards: a new best of the player in the top 10 of his league, or a record of the
         // game (realtime, App\Support\ScoreBoards); the top 10 of the daily game
         if ($isBest) {
-            $worldBest = $this->scores->countPlayersAbove($run->game, null, null, $run->score) === 0;
+            $worldBest = $this->rankings->playersAbove($run->game, null, null, $run->score) === 0;
             if ($toBeat < 10 || $worldBest) {
                 ScoreBoards::changed($run, $worldBest, daily: false);
             }
         }
-        if (!$run->is_cheat && $run->daily_game_id
-            && Run::query()->where('daily_game_id', $run->daily_game_id)->where('is_cheat', false)->where('score', '>', $run->score)->count() < 10) {
+        if (!$run->is_cheat && $run->daily_game_id && ($this->rankings->dailyPosition($run->daily_game_id, $run->user_id) ?? PHP_INT_MAX) <= 10) {
             ScoreBoards::dailyChanged($run->daily_game_id);
         }
 
@@ -196,15 +195,6 @@ class RunOutcome
         $this->leaderboardsChanged($run);
 
         return true;
-    }
-
-    // the promotions of the leagues of the game in the period of the run (ScoreService::getLeagueScoresForPromotion):
-    // they only change with a new best score of a player, or a run taken out of the leaderboards
-    public function forgetPromotionScores(Run $run): void
-    {
-        if ($run->period_id) {
-            cache()->forget("promotion_scores_{$run->game_id}_{$run->period_id}");
-        }
     }
 
     // the run saved with what its game sent, once: the run is locked, a second request sent meanwhile waits, then finds
@@ -341,11 +331,10 @@ class RunOutcome
         }
 
         $best = Run::query()
+            ->counted()
             ->where('period_id', $run->period_id)
             ->where('game_id', $run->game_id)
             ->where('user_id', $run->user_id)
-            ->whereNotNull('score')
-            ->where('is_cheat', false)
             ->max('score');
         $gainedStar = $best === null ? -1 : Game::query()->findOrFail($run->game_id)->getStarFromScore((int) $best);
 
@@ -371,7 +360,7 @@ class RunOutcome
     // a run in or out of the leaderboards: the promotions computed again, the pages showing them, the stars of the player
     private function leaderboardsChanged(Run $run): void
     {
-        $this->forgetPromotionScores($run);
+        $this->rankings->runChanged($run);
         ScoreBoards::changed($run);
         Realtime::send(new UserRefresh($run->user_id));
     }

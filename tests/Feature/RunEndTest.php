@@ -765,7 +765,7 @@ class RunEndTest extends TestCase
         $game = Game::factory()->create();
         $period = Period::factory()->create();
         Run::factory()->for($user)->for($game)->create(['period_id' => $period->id, 'score' => 100]);
-        $key = "promotion_scores_{$game->id}_{$period->id}";
+        $key = "promotions_{$game->id}_{$period->id}";
         $finish = function (int $score) use ($user, $game, $period) {
             $run = Run::factory()->for($user)->for($game)->create(['period_id' => $period->id, 'score' => null, 'completed_at' => null]);
             Sanctum::actingAs($user);

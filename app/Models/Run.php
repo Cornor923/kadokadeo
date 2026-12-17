@@ -40,6 +40,13 @@ class Run extends Model
         'comments_count' => 'integer',
     ];
 
+    // a run that counts in the leaderboards and the records: finished with a score and not cheated (the deleted ones are
+    // left out by SoftDeletes; App\Services\Rankings for the queries on the table)
+    public function scopeCounted(Builder $query): void
+    {
+        $query->whereNotNull($query->qualifyColumn('score'))->where($query->qualifyColumn('is_cheat'), false);
+    }
+
     /** @return BelongsTo<Game, $this> */
     public function game(): BelongsTo
     {

@@ -1561,39 +1561,9 @@ parameters:
 			path: app/Services/LeagueService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Run\:\:\$rank_position\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/LeagueService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 3
-			path: app/Services/LeagueService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/LeagueService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/LeagueService.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\Run\)\: bool given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/LeagueService.php
-
-		-
-			message: '#^Parameter \#6 \$run of method App\\Services\\LeagueService\:\:createPromotion\(\) expects App\\Models\\Run, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
 			path: app/Services/LeagueService.php
 
 		-
@@ -1631,18 +1601,6 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: app/Services/ReportService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/ScoreService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>stars" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/ScoreService.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>hash" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
