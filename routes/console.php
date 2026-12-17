@@ -20,7 +20,8 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command(ResetDailyGames::class)->daily()->withoutOverlapping(60);
 Schedule::command(PrepareDailyGame::class)->daily()->withoutOverlapping(60);
 // Schedule::command(CleanOldRuns::class)->twiceDailyAt(6, 18);
-Schedule::command(PrepareNewPeriod::class)->weeklyOn(1)->withoutOverlapping(120);
+// every hour: a period is closed once it is over, and a close stopped before its end is done again (PeriodClosure)
+Schedule::command(PrepareNewPeriod::class)->hourly()->withoutOverlapping(120);
 // the clan attacks not repelled within 12 hours give their points (they are also resolved when the clan pages are read)
 Schedule::command(ResolveClanAttacks::class)->everyFiveMinutes()->withoutOverlapping(10);
 // the clan missions not finished in time are failed (also when the missions are read): the members are told at once

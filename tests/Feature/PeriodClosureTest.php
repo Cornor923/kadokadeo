@@ -1,0 +1,92 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Events\PeriodStarted;
+use App\Models\Period;
+use App\Models\User;
+use App\Services\ClanPeriodService;
+use App\Services\DailyRankingService;
+use App\Services\PeriodClosure;
+use App\Services\PoidsPlumeService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
+use Laravel\Sanctum\Sanctum;
+use Tests\Concerns\EnablesClans;
+use Tests\TestCase;
+
+// the close of a period (PeriodClosure): by the command every hour, and by the debug tool
+class PeriodClosureTest extends TestCase
+{
+    use EnablesClans, RefreshDatabase;
+
+    // a period of two weeks from a Monday, its end at the end of the second Sunday
+    private function periodEndingAt(string $sunday): Period
+    {
+        $end = now()->parse($sunday)->endOfDay();
+
+        return Period::factory()->create(['start_at' => $end->copy()->subDays(Period::DAYS_PER_PERIOD)->startOfDay(), 'end_at' => $end]);
+    }
+
+    public function test_the_hourly_command_closes_a_period_only_once_it_is_over(): void
+    {
+        $period = $this->periodEndingAt('2026-12-20');
+
+        $this->travelTo('2026-12-20 23:00:00');
+        $this->artisan('kado:prepare-new-period')->assertSuccessful();
+        $this->assertSame(1, Period::query()->count());
+
+        $this->travelTo('2026-12-21 00:00:05');
+        $this->artisan('kado:prepare-new-period')->assertSuccessful();
+        $next = Period::current()->firstOrFail();
+        $this->assertSame(['2026-12-21 00:00:00', '2027-01-03 23:59:59'], [$next->start_at->toDateTimeString(), $next->end_at->toDateTimeString()]);
+        $this->assertTrue(app(PeriodClosure::class)->isClosed($period->fresh()));
+
+        // the next hour: nothing more
+        $this->travelTo('2026-12-21 01:00:05');
+        $this->artisan('kado:prepare-new-period')->assertSuccessful();
+        $this->assertSame(2, Period::query()->count());
+    }
+
+    // a reward that failed is given at the next hour, the others are not given again
+    public function test_a_reward_that_failed_is_given_again_at_the_next_hour(): void
+    {
+        $period = $this->periodEndingAt('2026-12-20');
+        $this->travelTo('2026-12-21 00:00:05');
+        Exceptions::fake();
+        $this->mock(PoidsPlumeService::class)->shouldReceive('closePeriod')->once();
+        $this->mock(DailyRankingService::class)->shouldReceive('closePeriod')->once();
+        $clans = $this->mock(ClanPeriodService::class);
+        $clans->shouldReceive('closePeriod')->once()->andThrow(new \RuntimeException('close failed'));
+
+        $this->artisan('kado:prepare-new-period')->assertFailed();
+
+        Exceptions::assertReported(fn (\RuntimeException $e) => $e->getMessage() === 'close failed');
+        $this->assertSame(['leagues', 'poids_plume', 'daily_ranking'], array_keys($period->fresh()->closed_steps));
+
+        $clans->shouldReceive('closePeriod')->once();
+        $this->travelTo('2026-12-21 01:00:05');
+        $this->artisan('kado:prepare-new-period')->assertSuccessful();
+
+        $this->assertTrue(app(PeriodClosure::class)->isClosed($period->fresh()));
+        $this->assertSame(2, Period::query()->count());
+    }
+
+    // the debug tool closes now, the same way: the next period current once the leagues are closed, the pages told
+    public function test_the_debug_tool_closes_the_period_like_the_command(): void
+    {
+        config(['kado.debug_tools' => true]);
+        $period = Period::factory()->create(['start_at' => now()->subDay(), 'end_at' => now()->addDays(12)]);
+        Sanctum::actingAs(User::factory()->create(['is_admin' => true]));
+        Event::fake([PeriodStarted::class]);
+
+        $this->postJson('/api/debug/clans/end-period')->assertOk();
+
+        $this->assertTrue($period->fresh()->isOver());
+        $this->assertTrue(app(PeriodClosure::class)->isClosed($period->fresh()));
+        $this->travel(1)->seconds();
+        $this->assertNotSame($period->id, Period::current()->firstOrFail()->id);
+        Event::assertDispatched(PeriodStarted::class);
+    }
+}

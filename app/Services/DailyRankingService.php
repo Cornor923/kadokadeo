@@ -51,7 +51,7 @@ class DailyRankingService
     // the period of the day of this game is over: its ranking is frozen, or about to be
     public function isClosed(DailyGame $dailyGame): bool
     {
-        return (bool) $this->periodOfDay($dailyGame->day)?->end_at->isPast();
+        return (bool) $this->periodOfDay($dailyGame->day)?->isOver();
     }
 
     /**

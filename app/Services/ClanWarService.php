@@ -277,7 +277,7 @@ class ClanWarService
 
         $period = $run->period ?? $this->clanService->currentPeriod();
         // the period ended during the run: the tournament started again
-        if (!$period || $period->end_at->isPast()) {
+        if (!$period || $period->isOver()) {
             return 'too_late';
         }
 

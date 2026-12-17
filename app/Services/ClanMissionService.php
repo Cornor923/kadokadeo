@@ -48,7 +48,7 @@ class ClanMissionService
             ->where('status', ClanMission::ACTIVE)
             ->first();
 
-        if (!$mission && $period->end_at->isFuture()) {
+        if (!$mission && !$period->isOver()) {
             $mission = $this->generateMission($clan, $period);
         }
 
@@ -253,7 +253,7 @@ class ClanMissionService
     private function missionEnded(ClanMission $mission): void
     {
         ClanUpdated::send([$mission->clan_id], [ClanUpdated::MISSIONS, ClanUpdated::HISTORY]);
-        if ($mission->period?->end_at?->isFuture()) {
+        if ($mission->period && !$mission->period->isOver()) {
             Realtime::send(ClanToast::missionAvailable($mission->clan_id));
         }
     }

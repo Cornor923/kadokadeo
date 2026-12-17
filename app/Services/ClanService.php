@@ -501,7 +501,7 @@ class ClanService
             return $score;
         }
 
-        if ($period->end_at->isFuture()) {
+        if (!$period->isOver()) {
             $settings = app(ClanSettings::class);
             foreach (ClanBonusType::cases() as $type) {
                 for ($i = 0; $i < $settings->startingBonuses($type); $i++) {

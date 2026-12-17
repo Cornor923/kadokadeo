@@ -33,7 +33,7 @@ class PeriodSummaryService
 
     public function isFinished(Period $period): bool
     {
-        return $period->end_at->isPast();
+        return $period->isOver();
     }
 
     public function summary(User $user, Period $period): array
