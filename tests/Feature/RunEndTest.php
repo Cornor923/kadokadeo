@@ -12,6 +12,7 @@ use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
 use App\Models\UserAchievementProgress;
+use App\Models\UserStar;
 use App\Services\AchievementService;
 use App\Services\ClanRunService;
 use App\Services\RunOutcome;
@@ -1035,6 +1036,31 @@ class RunEndTest extends TestCase
         $this->postJson("/api/runs/{$run->id}/finish", $body)->assertOk();
 
         Exceptions::assertReported(fn (\RuntimeException $e) => $e->getMessage() === 'boom');
+        Queue::assertPushed(VerifyRunReplay::class, fn ($job) => $job->runId === $run->id);
+    }
+
+    public function test_an_error_of_the_stars_stops_nothing_once_the_run_is_saved(): void
+    {
+        Exceptions::fake();
+        Queue::fake();
+        $this->setSettings(AntiCheatSettings::class, ['verifier_enabled' => true]);
+        $game = Game::factory()->create(['stars' => [10, 20, 30, 40]]);
+        $run = Run::factory()->for($game)->for(Period::factory())->create(['score' => null, 'completed_at' => null]);
+        $body = $this->encryptRun([
+            'run_id' => $run->id,
+            'score' => 25,
+            'timestamp' => now()->timestamp,
+            'replay' => null,
+            'data' => [],
+            'ac' => 0,
+        ]);
+        UserStar::creating(fn () => throw new \RuntimeException('boom'));
+        Sanctum::actingAs($run->user);
+
+        $this->postJson("/api/runs/{$run->id}/finish", $body)->assertOk();
+
+        Exceptions::assertReported(fn (\RuntimeException $e) => $e->getMessage() === 'boom');
+        $this->assertSame(25, $run->fresh()->score);
         Queue::assertPushed(VerifyRunReplay::class, fn ($job) => $job->runId === $run->id);
     }
 
