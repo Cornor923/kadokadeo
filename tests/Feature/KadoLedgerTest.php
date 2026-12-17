@@ -77,6 +77,7 @@ class KadoLedgerTest extends TestCase
             $this->fail('The purchase was accepted.');
         } catch (NotEnoughKadoPointsException $e) {
             $this->assertSame([100, 99], [$e->price, $e->balance]);
+            $this->assertSame("Il vous faut 100 points Kado, vous n'en avez que 99.", $e->getMessage());
         }
 
         $this->assertSame(99, $user->fresh()->kado_points);

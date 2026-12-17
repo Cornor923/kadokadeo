@@ -6,6 +6,9 @@
     "banned_multi_account": "Votre compte a été banni pour multicompte.",
     "unknown_preferences": "Préférence inconnue : :keys."
   },
+  "kado_points": {
+    "not_enough": "Il vous faut :price points Kado, vous n'en avez que :balance."
+  },
   "themes": {
     "not_found": "Thème introuvable.",
     "already_owned": "Vous possédez déjà ce thème.",

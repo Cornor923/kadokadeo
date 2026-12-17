@@ -55,7 +55,7 @@ class ClanController extends Controller implements HasMiddleware
     public function index(Request $request)
     {
         $validated = $request->validate([
-            'ranking' => ['sometimes', Rule::in(['war', 'missions'])],
+            'ranking' => ['sometimes', Rule::in(array_keys(ClanTournament::RANKINGS))],
             'q' => ['sometimes', 'nullable', 'string', 'max:32'],
         ]);
         $period = $this->clanService->currentPeriod();

@@ -61,7 +61,7 @@ class PlayRights
             null => $this->take($user, 'kado_games') || app(SiteSettings::class)->games_per_day <= 0,
         };
         if (!$paid) {
-            throw new NoPlayLeftException(__($action ? 'server.runs.no_clan_games_left' : 'server.runs.no_games_left'));
+            throw new NoPlayLeftException($action ? __('server.runs.no_clan_games_left') : __('server.runs.no_games_left'));
         }
     }
 
