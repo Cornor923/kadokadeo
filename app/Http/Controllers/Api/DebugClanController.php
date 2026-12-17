@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Services\ClanMissionService;
 use App\Services\ClanRunService;
 use App\Services\ClanService;
+use App\Services\ClanTournament;
 use App\Services\ClanWarService;
 use App\Services\GameService;
 use App\Services\PeriodClosure;
@@ -47,6 +48,7 @@ class DebugClanController extends Controller implements HasMiddleware
         private readonly ClanWarService $warService,
         private readonly ClanMissionService $missionService,
         private readonly GameService $gameService,
+        private readonly ClanTournament $tournament,
     ) {}
 
     // what the page needs: the clans, the attacks in progress, the mission of the clan of the player
@@ -67,7 +69,7 @@ class DebugClanController extends Controller implements HasMiddleware
                         'name' => $clan->name,
                         'leader' => $clan->leader?->display_name,
                         'members_count' => $clan->members_count,
-                        'war_score' => $period ? $this->clanService->warScore($clan, $period) : 0,
+                        'war_score' => $period ? $this->tournament->warScore($clan, $period) : 0,
                     ]),
                 'games' => Game::query()->where('is_active', true)->where('is_arkadeo', false)->orderBy('name')->get(['id', 'name']),
                 'attacks' => ClanAttack::query()->active()->with('game', 'attackerClan', 'defenderClan', 'attackerUser')->latest('id')->get()

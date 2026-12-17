@@ -27,6 +27,7 @@ use App\Services\ClanMissionService;
 use App\Services\ClanPeriodService;
 use App\Services\ClanRunService;
 use App\Services\ClanService;
+use App\Services\ClanTournament;
 use App\Services\ClanWarService;
 use App\Settings\ClanSettings;
 use App\Settings\SiteSettings;
@@ -218,7 +219,7 @@ class ClanTest extends TestCase
         $this->assertSame(1, app(ClanWarService::class)->resolveExpired());
 
         $attack->refresh();
-        $points = app(ClanService::class)->attackPoints(0, 3);
+        $points = app(ClanTournament::class)->attackPoints(0, 3);
         $this->assertSame(ClanAttackStatus::WON, $attack->status);
         $this->assertSame($points, $attack->points);
         $this->assertSame($points, ClanPeriodScore::query()->where('clan_id', $clanA->id)->value('war_score'));
@@ -623,15 +624,15 @@ class ClanTest extends TestCase
     // 10 points against a clan with as many points or more, one less by palier of 10 points below, shown before attacking
     public function test_the_points_of_an_attack(): void
     {
-        $clanService = app(ClanService::class);
-        $this->assertSame(10, $clanService->attackPoints(0, 0));
-        $this->assertSame(10, $clanService->attackPoints(0, 100));
-        $this->assertSame(10, $clanService->attackPoints(100, 100));
-        $this->assertSame(9, $clanService->attackPoints(100, 99));
-        $this->assertSame(9, $clanService->attackPoints(100, 90));
-        $this->assertSame(8, $clanService->attackPoints(100, 89));
-        $this->assertSame(8, $clanService->attackPoints(100, 80));
-        $this->assertSame(1, $clanService->attackPoints(100, 0));
+        $tournament = app(ClanTournament::class);
+        $this->assertSame(10, $tournament->attackPoints(0, 0));
+        $this->assertSame(10, $tournament->attackPoints(0, 100));
+        $this->assertSame(10, $tournament->attackPoints(100, 100));
+        $this->assertSame(9, $tournament->attackPoints(100, 99));
+        $this->assertSame(9, $tournament->attackPoints(100, 90));
+        $this->assertSame(8, $tournament->attackPoints(100, 89));
+        $this->assertSame(8, $tournament->attackPoints(100, 80));
+        $this->assertSame(1, $tournament->attackPoints(100, 0));
 
         $period = $this->period();
         $attacker = User::factory()->create();
@@ -640,7 +641,7 @@ class ClanTest extends TestCase
         ClanPeriodScore::query()->create(['clan_id' => $clanB->id, 'period_id' => $period->id, 'war_score' => 30]);
 
         Sanctum::actingAs($attacker);
-        $this->getJson("/api/clans/{$clanB->id}")->assertOk()->assertJsonPath('data.viewer.attack_points', $clanService->attackPoints(0, 30));
+        $this->getJson("/api/clans/{$clanB->id}")->assertOk()->assertJsonPath('data.viewer.attack_points', $tournament->attackPoints(0, 30));
     }
 
     public function test_clans_too_far_apart_are_protected(): void
@@ -1494,7 +1495,7 @@ class ClanTest extends TestCase
     {
         $period = $this->period();
         [$before, $after] = Clan::factory()->count(2)->withLeader()->create();
-        app(ClanService::class)->periodScore($before, $period);
+        app(ClanTournament::class)->score($before, $period);
         $this->actingAs(User::factory()->create(['is_admin' => true]));
 
         Livewire::test(ManageClanSettings::class)
@@ -1506,7 +1507,7 @@ class ClanTest extends TestCase
             ->call('save')
             ->assertHasNoErrors();
 
-        app(ClanService::class)->periodScore($after, $period);
+        app(ClanTournament::class)->score($after, $period);
         $types = fn (Clan $clan) => ClanBonus::query()->where('clan_id', $clan->id)->pluck('type')->map->value->sort()->values()->all();
         $this->assertSame(['ban_game', 'force_game'], $types($before));
         $this->assertSame(['double_points', 'force_game', 'more_time', 'more_time'], $types($after));

@@ -11,7 +11,6 @@ use App\Exceptions\ClanException;
 use App\Models\Clan;
 use App\Models\ClanAction;
 use App\Models\ClanAttack;
-use App\Models\ClanPeriodScore;
 use App\Models\ClanWar;
 use App\Models\Game;
 use App\Models\Period;
@@ -38,6 +37,7 @@ class ClanWarService
         private readonly ClanService $clanService,
         private readonly MessageService $messageService,
         private readonly PlayRights $playRights,
+        private readonly ClanTournament $tournament,
     ) {}
 
     // ---------------------------------------------------------------- wars
@@ -133,9 +133,9 @@ class ClanWarService
         if (!$game->is_active) {
             throw new ClanException(__('server.clans.war.game_unavailable'));
         }
-        $attackerScore = $this->clanService->warScore($clan, $period);
-        $defenderScore = $this->clanService->warScore($defender, $period);
-        if ($this->clanService->isProtected($attackerScore, $defenderScore)) {
+        $attackerScore = $this->tournament->warScore($clan, $period);
+        $defenderScore = $this->tournament->warScore($defender, $period);
+        if ($this->tournament->isProtected($attackerScore, $defenderScore)) {
             throw new ClanException(__('server.clans.war.protected'));
         }
 
@@ -296,7 +296,7 @@ class ClanWarService
                 'status' => ClanAttackStatus::ACTIVE,
                 'expires_at' => now()->addHours(app(ClanSettings::class)->attack_hours),
             ]);
-            $this->clanService->memberStat($action->clan_id, $action->user_id, $period->id)->increment('attacks');
+            $this->tournament->attackLaunched($attack);
             $this->attackChanged($attack);
         });
 
@@ -333,7 +333,7 @@ class ClanWarService
             $attack = ClanAttack::query()->lockForUpdate()->findOrFail($action->clan_attack_id);
             $score = $run->score;
 
-            $this->clanService->memberStat($action->clan_id, $action->user_id, $attack->period_id)->increment('defenses');
+            $this->tournament->defenseTried($action->clan_id, $action->user_id, $attack->period_id);
 
             if ($attack->status !== ClanAttackStatus::ACTIVE || $attack->expires_at->isPast()) {
                 return 'too_late';
@@ -342,11 +342,7 @@ class ClanWarService
                 return 'failed';
             }
 
-            $period = $attack->period;
-            $saved = $this->clanService->attackPoints(
-                $this->clanService->periodScore($attack->attackerClan, $period)->war_score,
-                $this->clanService->periodScore($attack->defenderClan, $period)->war_score,
-            );
+            $saved = $this->tournament->attackRepelled($attack, $action->user_id);
             $attack->update([
                 'status' => ClanAttackStatus::REPELLED,
                 'defender_user_id' => $action->user_id,
@@ -355,10 +351,6 @@ class ClanWarService
                 'points' => $saved,
                 'resolved_at' => now(),
             ]);
-            $this->clanService->periodScore($attack->defenderClan, $period)->increment('defenses_won');
-            $stat = $this->clanService->memberStat($action->clan_id, $action->user_id, $period->id);
-            $stat->increment('defenses_won');
-            $stat->increment('performance', $saved);
             $this->attackChanged($attack);
             $defender = User::query()->find($action->user_id);
             if ($defender && $attack->game) {
@@ -387,10 +379,7 @@ class ClanWarService
                 ->lockForUpdate()
                 ->get();
             foreach ($defended as $attack) {
-                $this->undoDefenseStats($this->clanService->periodScore($attack->defenderClan, $attack->period), 'defenses_won', 1);
-                $stat = $this->clanService->memberStat($attack->defender_clan_id, $attack->defender_user_id, $attack->period_id);
-                $this->undoDefenseStats($stat, 'defenses_won', 1);
-                $this->undoDefenseStats($stat, 'performance', (int) $attack->points);
+                $this->tournament->repelUndone($attack);
                 $attack->update([
                     'status' => ClanAttackStatus::ACTIVE,
                     'defender_user_id' => null,
@@ -401,14 +390,6 @@ class ClanWarService
                 $this->attackChanged($attack);
             }
         });
-    }
-
-    // (never below 0)
-    private function undoDefenseStats($row, string $column, int $amount): void
-    {
-        if ($amount > 0) {
-            $row->newQuery()->whereKey($row->getKey())->where($column, '>=', $amount)->decrement($column, $amount);
-        }
     }
 
     // the attacks of a closed period still waiting for a defense count for nothing: the scores start again from 0
@@ -426,11 +407,14 @@ class ClanWarService
         ClanWar::query()->where('created_at', '<=', $period->end_at)->delete();
     }
 
-    // the attacks not repelled in time are won
-    public function resolveExpired(): int
+    // the attacks not repelled in time are won: all of them (every 5 minutes, kado:clans:resolve-attacks), or those of a
+    // clan before a page shows it
+    public function resolveExpired(?Clan $clan = null): int
     {
         $count = 0;
-        $attackIds = ClanAttack::query()->active()->where('expires_at', '<=', now())->pluck('id');
+        $attackIds = ClanAttack::query()->active()->where('expires_at', '<=', now())
+            ->when($clan, fn ($query) => $query->where(fn ($q) => $q->where('attacker_clan_id', $clan->id)->orWhere('defender_clan_id', $clan->id)))
+            ->pluck('id');
         foreach ($attackIds as $attackId) {
             DB::transaction(function () use ($attackId, &$count) {
                 $attack = ClanAttack::query()->lockForUpdate()->find($attackId);
@@ -438,26 +422,8 @@ class ClanWarService
                     return;
                 }
 
-                $period = $attack->period;
-                // both scores locked (in the order of their ids: two attacks between the same clans resolved together),
-                // then read again: the points and the score of the defender computed from the true scores
-                $scoreIds = [
-                    $this->clanService->periodScore($attack->attackerClan, $period)->id,
-                    $this->clanService->periodScore($attack->defenderClan, $period)->id,
-                ];
-                $scores = ClanPeriodScore::query()->whereKey($scoreIds)->orderBy('id')->lockForUpdate()->get()->keyBy('clan_id');
-                $attackerScore = $scores->get($attack->attacker_clan_id);
-                $defenderScore = $scores->get($attack->defender_clan_id);
-                $points = $this->clanService->attackPoints($attackerScore->war_score, $defenderScore->war_score);
-
+                $points = $this->tournament->attackWon($attack);
                 $attack->update(['status' => ClanAttackStatus::WON, 'points' => $points, 'resolved_at' => now()]);
-                $attackerScore->increment('war_score', $points);
-                $attackerScore->increment('attacks_won');
-                $defenderScore->update(['war_score' => max(0, $defenderScore->war_score - $points)]);
-                $defenderScore->increment('attacks_lost');
-                $stat = $this->clanService->memberStat($attack->attacker_clan_id, $attack->attacker_user_id, $period->id);
-                $stat->increment('attacks_won');
-                $stat->increment('performance', $points);
                 $this->attackChanged($attack);
                 $count++;
             });

@@ -165,6 +165,10 @@ La demande d'un joueur pour rejoindre un clan, payée en points Kado et rembours
 La compétition des clans sur une période, avec deux classements : celui des attaques et celui des missions.
 _À éviter_ : guerre des clans
 
+**Performance** :
+Les points qu'un membre a rapportés ou sauvés à son clan dans le tournoi : les points de ses attaques gagnées et ceux des attaques qu'il a repoussées.
+_À éviter_ : contribution, score du membre
+
 **Attaque** :
 Une run d'un membre contre un autre clan, que ce clan doit battre sur le même jeu avant un délai pour ne pas perdre de points.
 _À éviter_ : assaut, défi

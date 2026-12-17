@@ -79,12 +79,6 @@ parameters:
 			path: app/Filament/Resources/Clans/RelationManagers/MembersRelationManager.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$leader_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Resources/Clans/RelationManagers/MembersRelationManager.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\ClanMission\:\:\$steps\.$#'
 			identifier: property.notFound
 			count: 3
@@ -1441,12 +1435,6 @@ parameters:
 			path: app/Services/ClanMissionService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\ClanMission\:\:\$clan\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/ClanMissionService.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\ClanMissionStep\:\:\$mission\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1521,12 +1509,6 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$application of method App\\Services\\ClanService\:\:closeApplication\(\) expects App\\Models\\ClanApplication, Illuminate\\Database\\Eloquent\\Model given\.$#'
 			identifier: argument.type
-			count: 1
-			path: app/Services/ClanService.php
-
-		-
-			message: '#^Relation ''periodScores'' is not found in App\\Models\\Clan model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Services/ClanService.php
 

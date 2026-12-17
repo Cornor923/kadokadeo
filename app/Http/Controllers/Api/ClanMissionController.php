@@ -12,6 +12,7 @@ use App\Models\Game;
 use App\Services\ClanMissionPaliers;
 use App\Services\ClanMissionService;
 use App\Services\ClanService;
+use App\Services\ClanTournament;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -30,6 +31,7 @@ class ClanMissionController extends Controller implements HasMiddleware
     public function __construct(
         private readonly ClanService $clanService,
         private readonly ClanMissionService $missionService,
+        private readonly ClanTournament $tournament,
     ) {}
 
     // the missions of a clan: anyone can see them, its members also see the reservations of the steps and the options of
@@ -46,7 +48,7 @@ class ClanMissionController extends Controller implements HasMiddleware
             : ClanMission::query()->where('clan_id', $clan->id)->where('period_id', $period->id)
                 ->where('status', ClanMission::ACTIVE)->where('expires_at', '>', now())->first();
         // (another clan looking does not create its score of the period and its options either)
-        $score = $isMember ? $this->clanService->periodScore($clan, $period) : $this->clanService->existingPeriodScore($clan, $period);
+        $score = $isMember ? $this->tournament->score($clan, $period) : $this->tournament->existingScore($clan, $period);
         // the "Jeux caca" and the "Jeux cool", in the order they were added
         $lists = $isMember ? $this->missionService->gameLists($clan, $period) : ['banned' => collect(), 'forced' => collect()];
         $listGames = Game::query()->whereIn('id', $lists['banned']->concat($lists['forced']))->get(['id', 'name'])->keyBy('id');

@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\ClanBonusType;
 use App\Enums\ClanCombatRole;
 use App\Enums\ClanRole;
 use App\Enums\KadoPointReason;
@@ -12,10 +11,7 @@ use App\Exceptions\NotEnoughKadoPointsException;
 use App\Models\Clan;
 use App\Models\ClanAction;
 use App\Models\ClanApplication;
-use App\Models\ClanBonus;
 use App\Models\ClanMember;
-use App\Models\ClanMemberStat;
-use App\Models\ClanPeriodScore;
 use App\Models\Period;
 use App\Models\User;
 use App\Settings\ClanSettings;
@@ -23,7 +19,6 @@ use App\Support\Realtime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -78,12 +73,7 @@ class ClanService
     // none outside the clan, even for a leader_id left on it
     public function roleOf(User $user, Clan $clan): ?ClanRole
     {
-        $member = ClanMember::query()->where('clan_id', $clan->id)->where('user_id', $user->id)->first();
-        if (!$member) {
-            return null;
-        }
-
-        return $clan->leader_id === $user->id ? ClanRole::LEADER : $member->role;
+        return ClanMember::query()->where('clan_id', $clan->id)->where('user_id', $user->id)->first()?->roleIn($clan);
     }
 
     // what only the leader can do: disband the clan, give the leadership
@@ -485,35 +475,6 @@ class ClanService
         $clan->delete();
     }
 
-    // ---------------------------------------------------------------- scores
-
-    // what the pages show, without creating it (0 everywhere when the clan did not play yet)
-    public function existingPeriodScore(Clan $clan, Period $period): ?ClanPeriodScore
-    {
-        return ClanPeriodScore::query()->where('clan_id', $clan->id)->where('period_id', $period->id)->first();
-    }
-
-    // created the first time the clan plays in the period, with the options given to every clan (ClanSettings::$starting_bonuses)
-    public function periodScore(Clan $clan, Period $period): ClanPeriodScore
-    {
-        $score = ClanPeriodScore::query()->firstOrCreate(['clan_id' => $clan->id, 'period_id' => $period->id]);
-        if (!$score->wasRecentlyCreated) {
-            return $score;
-        }
-
-        if (!$period->isOver()) {
-            $settings = app(ClanSettings::class);
-            foreach (ClanBonusType::cases() as $type) {
-                for ($i = 0; $i < $settings->startingBonuses($type); $i++) {
-                    ClanBonus::query()->create(['clan_id' => $clan->id, 'period_id' => $period->id, 'type' => $type]);
-                }
-            }
-        }
-
-        // (the default values of the columns)
-        return $score->refresh();
-    }
-
     // the clan runs he asked for but did not begin: a new one replaces them (he chose another game, left the page...)
     public function forgetUnplayedActions(User $user): void
     {
@@ -522,103 +483,5 @@ class ClanService
             ->whereNull('run_id')
             ->whereNull('completed_at')
             ->delete();
-    }
-
-    public function warScore(Clan $clan, Period $period): int
-    {
-        return (int) (ClanPeriodScore::query()->where('clan_id', $clan->id)->where('period_id', $period->id)->value('war_score') ?? 0);
-    }
-
-    public function memberStat(int $clanId, int $userId, int $periodId): ClanMemberStat
-    {
-        $stat = ClanMemberStat::query()->firstOrCreate(['clan_id' => $clanId, 'user_id' => $userId, 'period_id' => $periodId]);
-
-        return $stat->wasRecentlyCreated ? $stat->refresh() : $stat;
-    }
-
-    // max points against a clan with as many points or more, one less by palier (protection_range / max points) the
-    // defender has below the attacker, at least 1
-    public function attackPoints(int $attackerScore, int $defenderScore): int
-    {
-        $settings = app(ClanSettings::class);
-        $max = $settings->attack_max_points;
-        $palier = max(1, $settings->protection_range / max(1, $max));
-        $below = max(0, $attackerScore - $defenderScore);
-
-        return max(1, $max - (int) ceil($below / $palier));
-    }
-
-    public function isProtected(int $attackerScore, int $defenderScore): bool
-    {
-        return abs($attackerScore - $defenderScore) > app(ClanSettings::class)->protection_range;
-    }
-
-    /**
-     * The clans with their scores of the period (0 without any), best first.
-     *
-     * @param  'war'|'missions'  $ranking
-     */
-    public function rankingQuery(Period $period, string $ranking = 'war'): Builder
-    {
-        $column = $ranking === 'missions' ? 'mission_score' : 'war_score';
-
-        return Clan::query()
-            ->leftJoin('clan_period_scores', function ($join) use ($period) {
-                $join->on('clan_period_scores.clan_id', '=', 'clans.id')
-                    ->where('clan_period_scores.period_id', '=', $period->id);
-            })
-            ->select('clans.*')
-            ->selectRaw('COALESCE(clan_period_scores.war_score, 0) as war_score')
-            ->selectRaw('COALESCE(clan_period_scores.mission_score, 0) as mission_score')
-            ->selectRaw('COALESCE(clan_period_scores.attacks_won, 0) as attacks_won')
-            ->selectRaw('COALESCE(clan_period_scores.defenses_won, 0) as defenses_won')
-            ->selectRaw('COALESCE(clan_period_scores.missions_completed, 0) as missions_completed')
-            ->orderByRaw("COALESCE(clan_period_scores.{$column}, 0) desc")
-            ->orderBy('clans.id');
-    }
-
-    // the ranks of these clans in the whole ranking, in one query: the position in the same order as rankingQuery
-    /**
-     * @param  array<int, int>  $clanIds
-     * @param  'war'|'missions'  $ranking
-     * @return Collection<int, int> by clan id
-     */
-    public function ranksOf(array $clanIds, Period $period, string $ranking = 'war')
-    {
-        $column = $ranking === 'missions' ? 'mission_score' : 'war_score';
-        $ranked = Clan::query()
-            ->leftJoin('clan_period_scores', function ($join) use ($period) {
-                $join->on('clan_period_scores.clan_id', '=', 'clans.id')
-                    ->where('clan_period_scores.period_id', '=', $period->id);
-            })
-            ->select('clans.id')
-            ->selectRaw("ROW_NUMBER() OVER (ORDER BY COALESCE(clan_period_scores.{$column}, 0) DESC, clans.id) as position");
-
-        return DB::query()->fromSub($ranked, 'ranked')->whereIn('id', $clanIds)->pluck('position', 'id')->map(fn ($rank) => (int) $rank);
-    }
-
-    public function rankOf(Clan $clan, Period $period, string $ranking = 'war'): int
-    {
-        $column = $ranking === 'missions' ? 'mission_score' : 'war_score';
-        $score = (int) (ClanPeriodScore::query()->where('clan_id', $clan->id)->where('period_id', $period->id)->value($column) ?? 0);
-
-        // same order as rankingQuery: score, then the oldest clan first
-        $better = ClanPeriodScore::query()
-            ->where('period_id', $period->id)
-            ->where(function ($query) use ($column, $score, $clan) {
-                $query->where($column, '>', $score)
-                    ->orWhere(fn ($q) => $q->where($column, $score)->where('clan_id', '<', $clan->id));
-            })
-            ->count();
-
-        // the clans without any score of the period are ranked after, by id
-        if ($score === 0) {
-            $better += Clan::query()
-                ->where('id', '<', $clan->id)
-                ->whereDoesntHave('periodScores', fn ($q) => $q->where('period_id', $period->id))
-                ->count();
-        }
-
-        return $better + 1;
     }
 }

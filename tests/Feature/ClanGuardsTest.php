@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Services\ClanMissionService;
 use App\Services\ClanRunService;
 use App\Services\ClanService;
+use App\Services\ClanTournament;
 use App\Services\ClanWarService;
 use App\Settings\ClanSettings;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -89,14 +90,14 @@ class ClanGuardsTest extends TestCase
                 'defender_clan_id' => $defender->id, 'score' => 100, 'status' => ClanAttackStatus::ACTIVE, 'expires_at' => now()->subMinute(),
             ]);
         }
-        $service = app(ClanService::class);
+        $tournament = app(ClanTournament::class);
 
         $this->assertSame(2, app(ClanWarService::class)->resolveExpired());
         $this->assertSame(0, app(ClanWarService::class)->resolveExpired());
 
         // the second attack counts with the scores left by the first one
-        $firstPoints = $service->attackPoints(0, 15);
-        $secondPoints = $service->attackPoints($firstPoints, 15 - $firstPoints);
+        $firstPoints = $tournament->attackPoints(0, 15);
+        $secondPoints = $tournament->attackPoints($firstPoints, 15 - $firstPoints);
         $this->assertSame([$firstPoints, $secondPoints], ClanAttack::query()->orderBy('id')->pluck('points')->all());
         $scores = ClanPeriodScore::query()->get()->keyBy('clan_id');
         $this->assertSame($firstPoints + $secondPoints, $scores[$attackers->id]->war_score);
@@ -209,7 +210,7 @@ class ClanGuardsTest extends TestCase
         ClanPeriodScore::query()->create(['clan_id' => $best->id, 'period_id' => $period->id, 'war_score' => 42, 'mission_score' => 1]);
         ClanPeriodScore::query()->create(['clan_id' => $second->id, 'period_id' => $period->id, 'war_score' => 5]);
         ClanPeriodScore::query()->create(['clan_id' => $pirates->id, 'period_id' => $period->id, 'mission_score' => 7]);
-        $service = app(ClanService::class);
+        $tournament = app(ClanTournament::class);
 
         Sanctum::actingAs(User::factory()->create());
         $this->getJson('/api/clans?q=PIRATES')->assertOk()
@@ -221,9 +222,11 @@ class ClanGuardsTest extends TestCase
         $this->getJson('/api/clans?q=pirates&ranking=missions')->assertOk()
             ->assertJsonPath('data.0.rank', 1)
             ->assertJsonPath('data.1.rank', 3);
-        foreach ([$pirates, $best, $idle, $second] as $clan) {
-            foreach (['war', 'missions'] as $ranking) {
-                $this->assertSame($service->rankOf($clan, $period, $ranking), $service->ranksOf([$clan->id], $period, $ranking)->get($clan->id));
+        // the page of a clan gives its rank in the order of the whole ranking
+        foreach (['war', 'missions'] as $ranking) {
+            $order = $tournament->ranking($period, $ranking)->pluck('clans.id')->all();
+            foreach ([$pirates, $best, $idle, $second] as $clan) {
+                $this->assertSame(array_search($clan->id, $order) + 1, $tournament->rankOf($clan, $period, $ranking));
             }
         }
         $this->getJson('/api/clans?q='.urlencode('P%s'))->assertOk()->assertJsonCount(0, 'data');

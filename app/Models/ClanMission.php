@@ -31,7 +31,8 @@ class ClanMission extends Model
         'completed_at' => 'datetime',
     ];
 
-    public function clan()
+    /** @return BelongsTo<Clan, $this> */
+    public function clan(): BelongsTo
     {
         return $this->belongsTo(Clan::class);
     }
