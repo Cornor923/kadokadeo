@@ -10,6 +10,7 @@ use App\Services\DailyRankingService;
 use App\Services\PeriodClosure;
 use App\Services\PoidsPlumeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Laravel\Sanctum\Sanctum;
@@ -45,6 +46,35 @@ class PeriodClosureTest extends TestCase
 
         // the next hour: nothing more
         $this->travelTo('2026-12-21 01:00:05');
+        $this->artisan('kado:prepare-new-period')->assertSuccessful();
+        $this->assertSame(2, Period::query()->count());
+    }
+
+    // a period whose end was moved (the admin): the next one starts after it, and ends on the Sunday as always
+    public function test_the_next_period_never_starts_before_the_end_of_the_closed_one(): void
+    {
+        $period = $this->periodEndingAt('2026-12-20');
+        $period->update(['end_at' => '2026-12-23 23:59:59']);
+
+        $this->travelTo('2026-12-24 00:00:05');
+        $this->artisan('kado:prepare-new-period')->assertSuccessful();
+
+        $next = Period::current()->firstOrFail();
+        $this->assertSame(['2026-12-24 00:00:00', '2027-01-03 23:59:59'], [$next->start_at->toDateTimeString(), $next->end_at->toDateTimeString()]);
+    }
+
+    // one run by hand while the schedule closes: it does nothing
+    public function test_two_closes_never_run_at_once(): void
+    {
+        $this->periodEndingAt('2026-12-20');
+        $this->travelTo('2026-12-21 00:00:05');
+        $lock = Cache::lock('kado:prepare-new-period', 60);
+        $lock->get();
+
+        $this->artisan('kado:prepare-new-period')->assertSuccessful();
+        $this->assertSame(1, Period::query()->count());
+
+        $lock->release();
         $this->artisan('kado:prepare-new-period')->assertSuccessful();
         $this->assertSame(2, Period::query()->count());
     }

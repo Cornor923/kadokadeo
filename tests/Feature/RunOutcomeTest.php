@@ -19,6 +19,7 @@ use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
 use App\Models\UserPoint;
+use App\Services\AchievementService;
 use App\Services\RunOutcome;
 use App\Settings\AntiCheatSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -130,6 +131,24 @@ class RunOutcomeTest extends TestCase
         $this->assertSame(ClanAttackStatus::CANCELLED, $attack->fresh()->status);
         $this->assertSame([50, -50, 50], UserPoint::query()->orderBy('id')->pluck('delta')->all());
         $this->assertSame(KadoPointReason::RESTORED_RUN->value, UserPoint::query()->latest('id')->value('reason'));
+    }
+
+    // a cheat cleared on a deleted run: it counts again (points, achievements) once restored only
+    public function test_a_cheat_cleared_on_a_deleted_run_gives_back_nothing_until_it_is_restored(): void
+    {
+        $run = $this->finished();
+        $this->outcome->markCheated($run);
+        $this->outcome->delete($run->fresh());
+        $achievements = $this->spy(AchievementService::class);
+        $outcome = app(RunOutcome::class);
+
+        $this->assertTrue($outcome->clearCheat(Run::withTrashed()->findOrFail($run->id)));
+        $this->assertSame([0, []], [$this->player->fresh()->kado_points, $this->stars()]);
+        $achievements->shouldNotHaveReceived('handleGameRunCompleted');
+
+        $outcome->restore(Run::withTrashed()->findOrFail($run->id));
+        $this->assertSame([50, [0, 1]], [$this->player->fresh()->kado_points, $this->stars()]);
+        $achievements->shouldHaveReceived('handleGameRunCompleted')->once();
     }
 
     // cheated from its end (a hard detection of the game): never paid, its contract is paid once cleared

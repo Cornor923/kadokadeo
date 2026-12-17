@@ -15,6 +15,7 @@ use App\Models\UserAchievementProgress;
 use App\Models\UserStar;
 use App\Services\AchievementService;
 use App\Services\ClanRunService;
+use App\Services\Rankings;
 use App\Services\RunOutcome;
 use App\Services\RunPayloadDecoder;
 use App\Settings\AntiCheatSettings;
@@ -141,6 +142,9 @@ class RunEndTest extends TestCase
 
         $this->assertSame(150, $run->fresh()->score);
         $this->assertSame(5, $user->fresh()->kado_points);
+
+        // whatever it sends: the game forgets it only on a 409
+        $this->postJson("/api/runs/{$run->id}/finish", [...$body, 'sign' => base64_encode('forged')])->assertStatus(409);
     }
 
     // what the game sends at its game over (xianxiang.Game.gameOver), read by the rules of its achievements
@@ -986,8 +990,8 @@ class RunEndTest extends TestCase
         $this->postJson("/api/runs/games/{$run->game_id}")->assertForbidden();
     }
 
-    // a payload the server can't read is the fault of the client (400, not reported); an error after it is reported, the
-    // game still gets its 400
+    // a payload the server can't read is the fault of the client (400, not reported); one that can't be saved is reported,
+    // the game still gets its 400. Another error is a 500: the game sends the run again later
     public function test_the_unexpected_errors_of_the_end_of_a_run_are_reported(): void
     {
         Exceptions::fake();
@@ -1007,7 +1011,13 @@ class RunEndTest extends TestCase
             ->assertJsonPath('message', 'Bad request.');
         Exceptions::assertNothingReported();
 
-        $this->mock(RunOutcome::class)->shouldReceive('finish')->andThrow(new \RuntimeException('boom'));
+        $this->mock(Rankings::class)->shouldReceive('bestRun')->andThrow(new \RuntimeException('down'));
+        $this->postJson("/api/runs/{$run->id}/finish", $body)->assertStatus(500);
+        Exceptions::assertReported(fn (\RuntimeException $e) => $e->getMessage() === 'down');
+        $this->assertNull($run->fresh()->completed_at);
+        $this->forgetMock(Rankings::class);
+
+        Run::saving(fn () => throw new \RuntimeException('boom'));
         $this->postJson("/api/runs/{$run->id}/finish", $body)
             ->assertStatus(400)
             ->assertJsonPath('message', 'Bad request.');

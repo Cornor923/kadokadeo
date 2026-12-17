@@ -9,6 +9,7 @@ use App\Enums\RunVerification;
 use App\Events\UserRefresh;
 use App\Exceptions\DailyRunClosedException;
 use App\Exceptions\RunAlreadyCompletedException;
+use App\Exceptions\RunNotSavedException;
 use App\Jobs\EvaluateRunSuspicion;
 use App\Jobs\VerifyRunReplay;
 use App\Models\Game;
@@ -54,18 +55,19 @@ class RunOutcome
      */
     public function finish(Run $run, array $sent): array
     {
-        if ($run->completed_at !== null) {
-            throw new RunAlreadyCompletedException();
-        }
-        if ($run->dailyGame && $this->dailyRanking->isClosed($run->dailyGame)) {
-            throw new DailyRunClosedException();
-        }
+        $this->assertFinishable($run);
 
         // (a run begun during the close of a period has none: the leaderboards of the current one)
         $periodId = $run->period_id ?? Period::current()->first()?->id;
         $previousBestScore = $this->rankings->bestRun($run->game, $run->user_id, $periodId)->score ?? 0;
 
-        $run = $this->save($run, $sent);
+        try {
+            $run = $this->save($run, $sent);
+        } catch (RunAlreadyCompletedException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            throw new RunNotSavedException($e);
+        }
 
         $this->isolated(fn () => $this->grantStars($run));
         // the score of an attack, a defense or a mission step of the clan of the player
@@ -119,6 +121,18 @@ class RunOutcome
         ];
     }
 
+    // a run that can still be finished: refused when it was sent again (RunAlreadyCompletedException), or when it is a
+    // daily run whose period is over (DailyRunClosedException). The page checks it before reading what the game sent
+    public function assertFinishable(Run $run): void
+    {
+        if ($run->completed_at !== null) {
+            throw new RunAlreadyCompletedException();
+        }
+        if ($run->dailyGame && $this->dailyRanking->isClosed($run->dailyGame)) {
+            throw new DailyRunClosedException();
+        }
+    }
+
     // a run found cheated after it counted (App\Jobs\VerifyRunReplay, the admin): out of the leaderboards, all it gave
     // taken back. Called again, it takes nothing more
     public function markCheated(Run $run): void
@@ -146,7 +160,10 @@ class RunOutcome
             $this->settleContract($run, KadoPointReason::CHEATED_RUN);
             $this->recomputeStars($run);
         });
-        $this->isolated(fn () => $this->countForAchievements($run));
+        // (a deleted run counts again once restored)
+        if (!$run->trashed()) {
+            $this->isolated(fn () => $this->countForAchievements($run));
+        }
         $this->leaderboardsChanged($run);
 
         return true;

@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Exceptions\DailyRunClosedException;
 use App\Exceptions\RunAlreadyCompletedException;
+use App\Exceptions\RunNotSavedException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RunEndRequest;
 use App\Http\Requests\RunRerollRequest;
@@ -163,6 +163,8 @@ class RunController extends Controller implements HasMiddleware
     {
         // only the player of the run finishes it
         abort_unless((int) $run->user_id === (int) $request->user()->id, 404);
+        // a run sent again or too late is refused whatever it sends: the game forgets it (409)
+        $outcome->assertFinishable($run);
 
         // a payload the server can't read (bad signature, old key, invalid data): refused, the fault of the client
         try {
@@ -172,13 +174,12 @@ class RunController extends Controller implements HasMiddleware
             throw new BadRequestException($e->getMessage());
         }
 
+        // what it sent can't be saved: not expected, reported (a BadRequestException is not), the game still gets its
+        // 400. Another error is a 500, which the game sends again later
         try {
             return ['data' => $outcome->finish($run, $sent)];
-        } catch (RunAlreadyCompletedException|DailyRunClosedException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            // not expected: reported (a BadRequestException is not), the game still gets its 400
-            report($e);
+        } catch (RunNotSavedException $e) {
+            report($e->getPrevious());
             throw new BadRequestException($e->getMessage());
         }
     }

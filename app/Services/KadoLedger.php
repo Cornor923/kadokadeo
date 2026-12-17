@@ -78,7 +78,8 @@ class KadoLedger
 
     private function write(User|int $user, int $delta, KadoPointReason $reason, Model|array $source, ?int $periodId, bool $mustAfford = false): ?UserPoint
     {
-        if ($delta === 0) {
+        // (a free purchase is still refused below 0 points)
+        if ($delta === 0 && !$mustAfford) {
             return null;
         }
         [$type, $id] = $this->source($source);
@@ -87,6 +88,9 @@ class KadoLedger
             $balance = $this->lock($user);
             if ($mustAfford && $balance < -$delta) {
                 throw new NotEnoughKadoPointsException(-$delta, $balance);
+            }
+            if ($delta === 0) {
+                return null;
             }
             if ($delta > 0 && $reason->isOnce()) {
                 $paid = UserPoint::query()

@@ -118,6 +118,10 @@ class ClanService
                 throw new ClanException(__('server.clans.already_in_a_clan'));
             }
             $price = app(ClanSettings::class)->creation_price;
+            // (before the name: the price is the first refusal)
+            if (!$this->ledger->canAfford($user, $price)) {
+                throw new ClanException(__('server.clans.creation_price', ['price' => $this->formatPrice($price)]));
+            }
             $clan = $this->createClanRow([
                 'name' => $name,
                 'description' => $description,

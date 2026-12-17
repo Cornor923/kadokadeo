@@ -85,6 +85,12 @@ class KadoLedgerTest extends TestCase
 
         $this->ledger->spend($user, 99, KadoPointReason::THEME_PURCHASE, ['theme', 'karbon']);
         $this->assertSame(0, $user->fresh()->kado_points);
+
+        // free: refused below 0 only, nothing written
+        $this->assertNull($this->ledger->spend($user, 0, KadoPointReason::THEME_PURCHASE, ['theme', 'kado']));
+        $this->ledger->debit($user, 5, KadoPointReason::ADMIN_ADJUSTMENT, ['admin', 1]);
+        $this->expectException(NotEnoughKadoPointsException::class);
+        $this->ledger->spend($user, 0, KadoPointReason::THEME_PURCHASE, ['theme', 'kado']);
     }
 
     // a balance already spent: the points taken back go below 0

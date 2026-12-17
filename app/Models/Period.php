@@ -28,12 +28,17 @@ class Period extends Model
         return $query->where('start_at', '<', now())->where('end_at', '>', now())->orderBy('end_at');
     }
 
-    // the period after this moment: from the Monday of its week (today on a Monday) to the Sunday of the next week
-    public static function boundsFrom(CarbonInterface $moment): array
+    // the period after this moment: from the Monday of its week (today on a Monday) to the Sunday of the next week, but
+    // never before the end of $after (a period whose end was moved: their days would be counted by both closes)
+    public static function boundsFrom(CarbonInterface $moment, ?self $after = null): array
     {
         $start = $moment->isMonday() ? $moment->copy()->startOfDay() : $moment->copy()->previous(CarbonInterface::MONDAY)->startOfDay();
+        $end = $start->copy()->addDays(self::DAYS_PER_PERIOD)->endOfDay();
+        if ($after && $start->lte($after->end_at)) {
+            $start = $after->end_at->copy()->addSecond();
+        }
 
-        return [$start, $start->copy()->addDays(self::DAYS_PER_PERIOD)->endOfDay()];
+        return [$start, $end];
     }
 
     // its end is past: its leaderboards are final, its close is due (PeriodClosure)
