@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\KadoPointReason;
+use App\Exceptions\NotEnoughKadoPointsException;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\KadoLedger;
 use App\Settings\SiteSettings;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -38,31 +41,26 @@ class ThemeController extends Controller implements HasMiddleware
         ];
     }
 
-    public function buy(Request $request, string $theme)
+    public function buy(Request $request, string $theme, KadoLedger $ledger)
     {
         abort_unless(array_key_exists($theme, config('kado.themes')), 404, __('server.themes.not_found'));
         $price = app(SiteSettings::class)->themePrice($theme);
 
-        DB::transaction(function () use ($request, $theme, $price) {
+        DB::transaction(function () use ($request, $theme, $price, $ledger) {
             $user = User::query()->lockForUpdate()->findOrFail($request->user()->id);
             if ($user->hasTheme($theme)) {
                 abort(422, __('server.themes.already_owned'));
             }
-            if ($user->kado_points < $price) {
+            try {
+                $ledger->spend($user, $price, KadoPointReason::THEME_PURCHASE, ['theme', $theme]);
+            } catch (NotEnoughKadoPointsException) {
                 abort(422, __('server.themes.not_enough_points'));
             }
 
-            $user->kado_points -= $price;
             $user->unlocked_themes = [...($user->unlocked_themes ?? []), $theme];
             // used right away
             $user->theme = $theme;
             $user->save();
-            $user->userPoints()->create([
-                'delta' => -$price,
-                'reason' => 'theme purchase',
-                'source_type' => 'theme',
-                'source_id' => $theme,
-            ]);
         });
 
         return response()->noContent();

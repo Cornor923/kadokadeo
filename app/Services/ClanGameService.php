@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Enums\KadoPointReason;
 use App\Events\ClanUpdated;
 use App\Events\UserCountersChanged;
 use App\Exceptions\ClanException;
+use App\Exceptions\NotEnoughKadoPointsException;
 use App\Models\Clan;
 use App\Models\ClanGameTransfer;
 use App\Models\User;
@@ -17,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 // clan, whose leader and right hands distribute them to the members. The free games of the day can't be given.
 class ClanGameService
 {
-    public function __construct(private readonly ClanService $clanService) {}
+    public function __construct(private readonly ClanService $clanService, private readonly KadoLedger $ledger) {}
 
     /**
      * @return array<int, int> [games => Kado points]
@@ -32,20 +34,12 @@ class ClanGameService
         $price = $this->packs()[$count] ?? throw new ClanException(__('server.clans.games.unknown_pack'));
 
         DB::transaction(function () use ($user, $count, $price) {
-            $user = User::query()->lockForUpdate()->findOrFail($user->id);
-            if ($user->kado_points < $price) {
+            try {
+                $this->ledger->spend($user, $price, KadoPointReason::CLAN_GAMES_PURCHASE, ['clan_games', $count]);
+            } catch (NotEnoughKadoPointsException) {
                 throw new ClanException(__('server.clans.games.not_enough_points'));
             }
-
-            $user->kado_points -= $price;
-            $user->clan_games += $count;
-            $user->save();
-            $user->userPoints()->create([
-                'delta' => -$price,
-                'reason' => 'clan games purchase',
-                'source_type' => 'clan_games',
-                'source_id' => $count,
-            ]);
+            $user->increment('clan_games', $count);
         });
     }
 

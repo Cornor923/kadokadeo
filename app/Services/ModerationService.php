@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Achievements\Events\GameRunCompleted;
 use App\Enums\BanReason;
+use App\Enums\KadoPointReason;
 use App\Events\GameScoresChanged;
 use App\Events\UserCountersChanged;
 use App\Events\UserRefresh;
@@ -12,7 +13,6 @@ use App\Models\GamePeriodStar;
 use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
-use App\Models\UserPoint;
 use App\Models\UserStar;
 use App\Support\Realtime;
 use App\Support\ScoreBoards;
@@ -93,9 +93,10 @@ class ModerationService
 
         DB::transaction(function () use ($run) {
             $run->restore();
-            $takenBack = (int) $this->contractPoints($run)->whereIn('reason', ['deleted run', 'restored run'])->sum('delta');
+            $ledger = app(KadoLedger::class);
+            $takenBack = $ledger->net($run->user_id, $run, [KadoPointReason::DELETED_RUN, KadoPointReason::RESTORED_RUN]);
             if ($takenBack < 0) {
-                $this->giveContractPoints($run, -$takenBack, 'restored run');
+                $ledger->credit($run->user_id, -$takenBack, KadoPointReason::RESTORED_RUN, $run, $run->period_id);
             }
             $this->recomputeStars($run);
             // (counted once: nothing happens for a run deleted by deleteScores, it was not taken back)
@@ -125,19 +126,13 @@ class ModerationService
             throw new InvalidArgumentException('The delta must not be 0.');
         }
 
-        return DB::transaction(function () use ($user, $delta, $admin) {
-            User::query()->whereKey($user->id)->increment('kado_points', $delta);
-            Realtime::send(new UserCountersChanged($user->id));
-            $user->userPoints()->create([
-                'period_id' => Period::current()->value('id'),
-                'delta' => $delta,
-                'reason' => 'admin adjustment',
-                'source_type' => User::class,
-                'source_id' => $admin->id,
-            ]);
+        $ledger = app(KadoLedger::class);
+        $periodId = Period::current()->value('id');
+        $delta > 0
+            ? $ledger->credit($user->id, $delta, KadoPointReason::ADMIN_ADJUSTMENT, $admin, $periodId)
+            : $ledger->debit($user->id, -$delta, KadoPointReason::ADMIN_ADJUSTMENT, $admin, $periodId);
 
-            return (int) User::query()->whereKey($user->id)->value('kado_points');
-        });
+        return (int) User::query()->whereKey($user->id)->value('kado_points');
     }
 
     /**
@@ -210,34 +205,10 @@ class ModerationService
         }
     }
 
-    // the user_points rows of a run: its contract points (RunService::confirmRun), taken back (flagAsCheat, deleteRun)
-    // or given back (restoreRun)
-    private function contractPoints(Run $run)
-    {
-        return UserPoint::query()->where('source_type', Run::class)->where('source_id', $run->id);
-    }
-
     // the contract points of the run taken back (what is left of them: called again, it takes nothing more)
     private function takeBackContractPoints(Run $run): void
     {
-        $reward = (int) $this->contractPoints($run)->sum('delta');
-        if ($reward > 0) {
-            $this->giveContractPoints($run, -$reward, 'deleted run');
-        }
-    }
-
-    private function giveContractPoints(Run $run, int $delta, string $reason): void
-    {
-        User::query()->whereKey($run->user_id)->increment('kado_points', $delta);
-        Realtime::send(new UserCountersChanged($run->user_id));
-        UserPoint::query()->create([
-            'user_id' => $run->user_id,
-            'period_id' => $run->period_id,
-            'delta' => $delta,
-            'reason' => $reason,
-            'source_type' => Run::class,
-            'source_id' => $run->id,
-        ]);
+        app(KadoLedger::class)->takeBack($run->user_id, $run, KadoPointReason::DELETED_RUN, $run->period_id);
     }
 
     // the stars of the player in the game and period of the run, from the best score of the runs left

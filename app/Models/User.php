@@ -64,11 +64,12 @@ class User extends Authenticatable implements FilamentUser
         ];
     }
 
-    // his Kado points and games changed through the model: his menus at once (the writes by query call Realtime themselves)
+    // his games changed through the model: his menus at once (the writes by query call Realtime themselves; the Kado
+    // points only change through App\Services\KadoLedger, which tells them)
     protected static function booted(): void
     {
         static::updated(function (User $user) {
-            if ($user->wasChanged(UserCountersChanged::COUNTERS)) {
+            if ($user->wasChanged(array_diff(UserCountersChanged::COUNTERS, ['kado_points']))) {
                 Realtime::send(new UserCountersChanged($user->id));
             }
         });

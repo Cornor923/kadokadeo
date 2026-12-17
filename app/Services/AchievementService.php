@@ -8,10 +8,10 @@ use App\Achievements\Events\GameRunCompleted;
 use App\Achievements\Events\LeagueChanged;
 use App\Enums\AchievementCategory;
 use App\Enums\AchievementProgressScope;
+use App\Enums\KadoPointReason;
 use App\Http\Resources\AchievementLevelResource;
 use App\Models\Achievement;
 use App\Models\AchievementEvent;
-use App\Models\AchievementLevel;
 use App\Models\Game;
 use App\Models\Run;
 use App\Models\User;
@@ -200,14 +200,7 @@ class AchievementService
             ->where('level', '<=', $beforeLevel)
             ->where('reward', '>', 0);
         foreach ($rewards as $level) {
-            $user->decrement('kado_points', $level->reward);
-            $user->userPoints()->create([
-                'period_id' => $run->period_id,
-                'delta' => -$level->reward,
-                'reason' => 'achievement taken back',
-                'source_type' => AchievementLevel::class,
-                'source_id' => $level->id,
-            ]);
+            app(KadoLedger::class)->debit($user, $level->reward, KadoPointReason::ACHIEVEMENT_TAKEN_BACK, $level, $run->period_id);
         }
     }
 
@@ -401,16 +394,7 @@ class AchievementService
             ->where('level', '<=', $afterLevel);
 
         foreach ($levels as $level) {
-            if ($level->reward > 0) {
-                $user->increment('kado_points', $level->reward);
-                $user->userPoints()->create([
-                    'period_id' => $periodId,
-                    'delta' => $level->reward,
-                    'reason' => 'achievement',
-                    'source_type' => AchievementLevel::class,
-                    'source_id' => $level->id,
-                ]);
-            }
+            app(KadoLedger::class)->credit($user, $level->reward, KadoPointReason::ACHIEVEMENT, $level, $periodId);
         }
     }
 

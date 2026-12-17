@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Enums\ClanBonusType;
 use App\Enums\ClanCombatRole;
 use App\Enums\ClanRole;
+use App\Enums\KadoPointReason;
 use App\Events\ClanUpdated;
 use App\Exceptions\ClanException;
+use App\Exceptions\NotEnoughKadoPointsException;
 use App\Models\Clan;
 use App\Models\ClanAction;
 use App\Models\ClanApplication;
@@ -19,6 +21,7 @@ use App\Models\User;
 use App\Settings\ClanSettings;
 use App\Support\Realtime;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +32,7 @@ use Illuminate\Validation\ValidationException;
 // missions and the options start again from 0 on the first day of the next period (the clans and their members stay).
 class ClanService
 {
-    public function __construct(private readonly NotificationService $notifications) {}
+    public function __construct(private readonly NotificationService $notifications, private readonly KadoLedger $ledger) {}
 
     public function currentPeriod(): ?Period
     {
@@ -125,17 +128,13 @@ class ClanService
                 throw new ClanException(__('server.clans.already_in_a_clan'));
             }
             $price = app(ClanSettings::class)->creation_price;
-            if ($user->kado_points < $price) {
-                throw new ClanException(__('server.clans.creation_price', ['price' => $this->formatPrice($price)]));
-            }
-
             $clan = $this->createClanRow([
                 'name' => $name,
                 'description' => $description,
                 'leader_id' => $user->id,
             ]);
             $clan->members()->create(['user_id' => $user->id]);
-            $this->spend($user, $price, 'clan creation', Clan::class, $clan->id);
+            $this->spend($user, $price, KadoPointReason::CLAN_CREATION, $clan, __('server.clans.creation_price', ['price' => $this->formatPrice($price)]));
             $this->closeApplications(ClanApplication::query()->where('user_id', $user->id), ClanApplication::CANCELLED);
 
             return $clan;
@@ -184,17 +183,13 @@ class ClanService
                 throw new ClanException(__('server.clans.application_already_sent'));
             }
             $price = app(ClanSettings::class)->application_price;
-            if ($user->kado_points < $price) {
-                throw new ClanException(__('server.clans.application_price', ['price' => $this->formatPrice($price)]));
-            }
-
             $application = $clan->applications()->create([
                 'user_id' => $user->id,
                 'message' => $message,
                 'status' => ClanApplication::PENDING,
                 'cost' => $price,
             ]);
-            $this->spend($user, $price, 'clan application', ClanApplication::class, $application->id);
+            $this->spend($user, $price, KadoPointReason::CLAN_APPLICATION, $application, __('server.clans.application_price', ['price' => $this->formatPrice($price)]));
             // (sent once committed)
             $this->notifications->clanApplied($application);
             Realtime::send(new ClanUpdated($clan->id, [ClanUpdated::MEMBERS]));
@@ -305,31 +300,18 @@ class ClanService
             return;
         }
 
-        $user = User::query()->findOrFail($application->user_id);
-        $user->increment('kado_points', $application->cost);
-        $user->userPoints()->create([
-            'delta' => $application->cost,
-            'reason' => 'clan application refund',
-            'source_type' => ClanApplication::class,
-            'source_id' => $application->id,
-        ]);
+        $this->ledger->credit($application->user_id, $application->cost, KadoPointReason::CLAN_APPLICATION_REFUND, $application);
         $application->update(['refunded_at' => now()]);
     }
 
-    // Kado points taken from a player locked by the caller
-    private function spend(User $user, int $price, string $reason, string $sourceType, int $sourceId): void
+    // Kado points paid by the player: the whole transaction refused with $message when he does not have them
+    private function spend(User $user, int $price, KadoPointReason $reason, Model $source, string $message): void
     {
-        if ($price <= 0) {
-            return;
+        try {
+            $this->ledger->spend($user, $price, $reason, $source);
+        } catch (NotEnoughKadoPointsException) {
+            throw new ClanException($message);
         }
-
-        $user->decrement('kado_points', $price);
-        $user->userPoints()->create([
-            'delta' => -$price,
-            'reason' => $reason,
-            'source_type' => $sourceType,
-            'source_id' => $sourceId,
-        ]);
     }
 
     // the last member leaving disbands the clan; the leader must give the leadership to someone else first

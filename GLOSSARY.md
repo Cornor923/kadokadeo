@@ -227,6 +227,10 @@ _À éviter_ : clans de guerre (pour le classement des attaques)
 La monnaie du site, gagnée par les contrats, les classements et les succès, dépensée pour les clans et les thèmes.
 _À éviter_ : kadopoints, Kado (seul), points (seul)
 
+**Historique des points Kado** :
+Chaque gain et chaque dépense de points Kado d'un joueur, avec sa raison et sa source.
+_À éviter_ : transactions, mouvements
+
 **Thème** :
 Une apparence du site ; le thème KadoKado est offert, les autres (Karbon) s'achètent une fois en points Kado.
 _À éviter_ : skin, mode sombre

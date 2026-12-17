@@ -1471,12 +1471,6 @@ parameters:
 			path: app/Services/ClanMissionService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\ClanMemberStat\:\:\$user\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/ClanPeriodService.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\ClanAction\:\:\$attack\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1573,12 +1567,6 @@ parameters:
 			path: app/Services/LeagueService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\LeaguePromotion\:\:\$user\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/LeagueService.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Run\:\:\$rank_position\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1631,12 +1619,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Services/PeriodService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\PoidsPlumeResult\:\:\$user\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/PoidsPlumeService.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'

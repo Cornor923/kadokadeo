@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\KadoPointReason;
 use App\Models\Game;
 use App\Models\Period;
 use App\Models\PoidsPlumeResult;
@@ -53,16 +54,8 @@ class PoidsPlumeService
                     continue;
                 }
 
-                $user = $result->user;
-                $user->increment('kado_points', $result->reward);
-
-                $userPoint = $user->userPoints()->create([
-                    'period_id' => $period->id,
-                    'delta' => $result->reward,
-                    'reason' => $rewards['players'][$userId]['is_jackpot_winner'] ? 'poids plume jackpot' : 'poids plume shared pool',
-                    'source_type' => PoidsPlumeResult::class,
-                    'source_id' => $result->id,
-                ]);
+                $reason = $rewards['players'][$userId]['is_jackpot_winner'] ? KadoPointReason::POIDS_PLUME_JACKPOT : KadoPointReason::POIDS_PLUME_SHARED_POOL;
+                $userPoint = app(KadoLedger::class)->credit($result->user_id, $result->reward, $reason, $result, $period->id);
 
                 $result->user_point_id = $userPoint->id;
                 $result->save();

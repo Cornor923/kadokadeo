@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
+use App\Enums\KadoPointReason;
 use App\Models\Clan;
 use App\Models\ClanMember;
-use App\Models\ClanMemberStat;
 use App\Models\ClanMission;
 use App\Models\ClanPeriodScore;
 use App\Models\Period;
@@ -88,15 +88,7 @@ class ClanPeriodService
                 continue;
             }
 
-            $user = $stat->user;
-            $user->increment('kado_points', $share);
-            $userPoint = $user->userPoints()->create([
-                'period_id' => $period->id,
-                'delta' => $share,
-                'reason' => 'clan ranking',
-                'source_type' => ClanMemberStat::class,
-                'source_id' => $stat->id,
-            ]);
+            $userPoint = app(KadoLedger::class)->credit($stat->user_id, $share, KadoPointReason::CLAN_RANKING, $stat, $period->id);
             $stat->update(['reward' => $share, 'user_point_id' => $userPoint->id]);
         }
 

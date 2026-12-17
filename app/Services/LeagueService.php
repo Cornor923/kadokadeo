@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Achievements\Events\LeagueChanged;
+use App\Enums\KadoPointReason;
 use App\Models\Game;
 use App\Models\League;
 use App\Models\LeagueMembership;
@@ -257,16 +258,7 @@ class LeagueService
             return;
         }
 
-        $user = $promotion->user;
-        $user->increment('kado_points', $promotion->promotion_reward);
-
-        $userPoint = $user->userPoints()->create([
-            'period_id' => $promotion->period_id,
-            'delta' => $promotion->promotion_reward,
-            'reason' => 'league promotion',
-            'source_type' => LeaguePromotion::class,
-            'source_id' => $promotion->id,
-        ]);
+        $userPoint = app(KadoLedger::class)->credit($promotion->user_id, $promotion->promotion_reward, KadoPointReason::LEAGUE_PROMOTION, $promotion, $promotion->period_id);
 
         $promotion->user_point_id = $userPoint->id;
         $promotion->save();

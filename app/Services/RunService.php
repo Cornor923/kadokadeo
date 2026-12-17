@@ -3,11 +3,11 @@
 namespace App\Services;
 
 use App\Enums\AntiCheatBit;
+use App\Enums\KadoPointReason;
 use App\Events\UserRefresh;
 use App\Exceptions\RunAlreadyCompletedException;
 use App\Models\GamePeriodStar;
 use App\Models\Run;
-use App\Models\UserPoint;
 use App\Settings\AntiCheatSettings;
 use App\Settings\ReplaySettings;
 use App\Support\Realtime;
@@ -117,15 +117,7 @@ class RunService
             $run->replay_frames = $header?->frames;
             $run->save();
             if (!$run->is_cheat && $run->contract_score > 0 && $run->score >= $run->contract_score) {
-                $user = $run->user;
-                $user->increment('kado_points', $run->contract_points);
-                $user->userPoints()->create([
-                    'period_id' => $run->period_id,
-                    'delta' => $run->contract_points,
-                    'reason' => 'contract completed',
-                    'source_type' => Run::class,
-                    'source_id' => $run->id,
-                ]);
+                app(KadoLedger::class)->credit($run->user_id, $run->contract_points, KadoPointReason::CONTRACT_COMPLETED, $run, $run->period_id);
             }
 
             return $run;
@@ -148,18 +140,7 @@ class RunService
     {
         DB::transaction(function () use ($run) {
             $run->update(['is_cheat' => true]);
-            $reward = (int) UserPoint::where('source_type', Run::class)->where('source_id', $run->id)->sum('delta');
-            if ($reward > 0) {
-                $user = $run->user;
-                $user->decrement('kado_points', $reward);
-                $user->userPoints()->create([
-                    'period_id' => $run->period_id,
-                    'delta' => -$reward,
-                    'reason' => 'cheated run',
-                    'source_type' => Run::class,
-                    'source_id' => $run->id,
-                ]);
-            }
+            app(KadoLedger::class)->takeBack($run->user_id, $run, KadoPointReason::CHEATED_RUN, $run->period_id);
         });
         // its stars (those of the best run left of the player), and what it did for the clan
         app(ModerationService::class)->recomputeStars($run);
