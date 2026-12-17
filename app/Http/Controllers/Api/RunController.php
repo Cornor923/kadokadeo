@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Events\UserCountersChanged;
 use App\Exceptions\DailyRunClosedException;
 use App\Exceptions\RunAlreadyCompletedException;
 use App\Http\Controllers\Controller;
@@ -21,11 +20,10 @@ use App\Policies\GamePolicy;
 use App\Services\ClanRunService;
 use App\Services\GameService;
 use App\Services\LeagueService;
+use App\Services\PlayRights;
 use App\Services\RunOutcome;
 use App\Services\RunPayloadDecoder;
 use App\Settings\ClanSettings;
-use App\Settings\SiteSettings;
-use App\Support\Realtime;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
@@ -47,7 +45,7 @@ class RunController extends Controller implements HasMiddleware
         ];
     }
 
-    public function begin(RunStartRequest $request, GameService $gameService, LeagueService $leagueService, ClanRunService $clanRunService, Game $game)
+    public function begin(RunStartRequest $request, GameService $gameService, LeagueService $leagueService, ClanRunService $clanRunService, PlayRights $playRights, Game $game)
     {
         // a game that can't be opened (turned off, no bundle) can't be played either
         Gate::authorize('view', $game);
@@ -62,8 +60,6 @@ class RunController extends Controller implements HasMiddleware
         $clanAction = $isDaily || !app(ClanSettings::class)->enabled
             ? null
             : $clanRunService->pageAction($user, $game->id, $request->filled('clan_action') ? (int) $request->validated('clan_action') : null);
-        $cost = $clanRunService->runCost($clanAction);
-
         if ($dailyGame) {
             $score = $dailyGame->contract_score;
             $points = $dailyGame->contract_points;
@@ -76,7 +72,7 @@ class RunController extends Controller implements HasMiddleware
 
         $build = GameBuild::resolve($game, $request->validated('build'));
         // the games are taken back if the run is not created
-        $run = DB::transaction(function () use ($build, $clanRunService, $leagueService, $game, $user, $isDaily, $dailyGame, $clanAction, $cost, $score, $points, $seed) {
+        $run = DB::transaction(function () use ($build, $clanRunService, $playRights, $leagueService, $game, $user, $isDaily, $dailyGame, $clanAction, $score, $points, $seed) {
             // the daily game: refused when the game is not the one of the day, or when it was already played today (outside
             // the production it can be played again, 0fe63e9c). The message is shown in the game. The player is locked
             // until their run is created: two daily runs begun at once would both find none played (the check is done again
@@ -88,7 +84,7 @@ class RunController extends Controller implements HasMiddleware
                     abort(403, $dailyGate->message());
                 }
             }
-            $this->takeCost($cost, $user, $clanRunService);
+            $playRights->charge($user, $clanAction);
 
             // (the daily game of this game, checked by GamePolicy::playDaily)
             $run = $this->createRun($user, $game, $seed, $score, $points, $build, $leagueService, $dailyGame?->id);
@@ -108,7 +104,7 @@ class RunController extends Controller implements HasMiddleware
     // "Changer de partie": the run begun is deleted and replaced by a new one (new seed), paid like a run begun (a game of
     // the day, a clan game for an attack or a defense, free for a mission step). The clan run goes on with the new run.
     // Not for the daily game (the same seed for every player, one run a day).
-    public function reroll(RunRerollRequest $request, Run $run, GameService $gameService, LeagueService $leagueService, ClanRunService $clanRunService)
+    public function reroll(RunRerollRequest $request, Run $run, GameService $gameService, LeagueService $leagueService, ClanRunService $clanRunService, PlayRights $playRights)
     {
         if ($run->completed_at !== null) {
             throw new RunAlreadyCompletedException();
@@ -122,17 +118,16 @@ class RunController extends Controller implements HasMiddleware
         $clanAction = app(ClanSettings::class)->enabled
             ? ClanAction::query()->where('run_id', $run->id)->whereNull('completed_at')->first()
             : null;
-        $cost = $clanRunService->runCost($clanAction);
         $build = GameBuild::resolve($run->game, $request->validated('build'));
 
-        $newRun = DB::transaction(function () use ($run, $user, $cost, $clanAction, $build, $gameService, $leagueService, $clanRunService) {
+        $newRun = DB::transaction(function () use ($run, $user, $clanAction, $build, $gameService, $leagueService, $clanRunService, $playRights) {
             // (a run finished meanwhile, RunOutcome::finish holds the same lock: not replaced)
             $run = Run::query()->whereKey($run->id)->lockForUpdate()->firstOrFail();
             if ($run->completed_at !== null) {
                 throw new RunAlreadyCompletedException();
             }
             // refused before anything is deleted: the run begun goes on
-            $this->takeCost($cost, $user, $clanRunService);
+            $playRights->charge($user, $clanAction);
 
             // (run_flags, replay_verifications, comments, views: cascade; leagues and clans: set null)
             $run->forceDelete();
@@ -145,32 +140,6 @@ class RunController extends Controller implements HasMiddleware
         });
 
         return (new RunBeginResource($newRun))->withClan($clanAction ? $clanRunService->goal($clanAction, $user->refresh()) : null);
-    }
-
-    // what a run costs, taken (or refused) before it is created: a game of the day, or a clan game for an attack or a
-    // defense (a mission step is free)
-    private function takeCost(string $cost, User $user, ClanRunService $clanRunService): void
-    {
-        if ($cost === ClanRunService::COST_GAME) {
-            Gate::forUser($user)->authorize('create', Run::class);
-            // (checked on the player loaded by the auth: taken in one query, two runs begun at once can't both take the
-            // last game)
-            abort_unless($this->useGame($user), 403, __('server.runs.no_games_left'));
-        } elseif ($cost === ClanRunService::COST_CLAN && !$clanRunService->useClanGame($user)) {
-            abort(403, __('server.runs.no_clan_games_left'));
-        }
-    }
-
-    // one of the games of the day of the player, only while they have one left. Unlimited games: the counter goes down to 0
-    // and the runs go on
-    private function useGame(User $user): bool
-    {
-        $used = User::query()->whereKey($user->id)->where('kado_games', '>', 0)->decrement('kado_games') > 0;
-        if ($used) {
-            Realtime::send(new UserCountersChanged($user->id));
-        }
-
-        return $used || app(SiteSettings::class)->games_per_day <= 0;
     }
 
     private function createRun(User $user, Game $game, string $seed, int $contractScore, int $contractPoints, ?GameBuild $build, LeagueService $leagueService, ?int $dailyGameId = null): Run

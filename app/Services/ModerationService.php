@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Enums\BanReason;
 use App\Enums\KadoPointReason;
 use App\Events\GameScoresChanged;
-use App\Events\UserCountersChanged;
 use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
@@ -18,8 +17,6 @@ use InvalidArgumentException;
 class ModerationService
 {
     // the counters of a player the admin adjusts (UserForm shows them read-only)
-    public const GAME_COUNTERS = ['kado_games', 'clan_games', 'clan_attack_games'];
-
     /**
      * Soft-deletes every run of the user (they can be restored from the admin) and removes the stars they earned.
      * Returns the number of deleted runs.
@@ -69,32 +66,6 @@ class ModerationService
             : $ledger->debit($user->id, -$delta, KadoPointReason::ADMIN_ADJUSTMENT, $admin, $periodId);
 
         return (int) User::query()->whereKey($user->id)->value('kado_points');
-    }
-
-    /**
-     * Games given (or taken back) by an admin, added to the counters of the moment (GAME_COUNTERS => delta).
-     * A counter never goes below 0: nothing is changed then and false is returned.
-     */
-    public function adjustGames(User $user, array $deltas): bool
-    {
-        $deltas = array_filter(array_intersect_key(array_map('intval', $deltas), array_flip(self::GAME_COUNTERS)));
-        if (!$deltas) {
-            return true;
-        }
-
-        $query = User::query()->whereKey($user->id);
-        foreach ($deltas as $column => $delta) {
-            if ($delta < 0) {
-                $query->where($column, '>=', -$delta);
-            }
-        }
-
-        $changed = $query->toBase()->incrementEach($deltas, ['updated_at' => now()]) > 0;
-        if ($changed) {
-            Realtime::send(new UserCountersChanged($user->id));
-        }
-
-        return $changed;
     }
 
     private function deleteScoresAfter(User $user, ?Closure $before = null): int

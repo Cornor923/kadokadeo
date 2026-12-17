@@ -14,7 +14,7 @@ class Clan extends Model
 
     protected $casts = [
         'is_recruiting' => 'boolean',
-        // the paid clan games given by the members, to distribute (App\Services\ClanGameService)
+        // the paid clan games given by the members, to distribute (App\Services\PlayRights)
         'clan_games' => 'integer',
     ];
 

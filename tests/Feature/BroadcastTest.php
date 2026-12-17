@@ -23,6 +23,7 @@ use App\Models\Run;
 use App\Models\User;
 use App\Services\MessageService;
 use App\Services\ModerationService;
+use App\Services\PlayRights;
 use App\Services\RunOutcome;
 use App\Services\RunPayloadDecoder;
 use App\Settings\SiteSettings;
@@ -256,7 +257,7 @@ class BroadcastTest extends TestCase
         $this->assertSame(2, $event->broadcastWith()['clan_games']);
 
         app(ModerationService::class)->adjustKadoPoints($user, 10, $admin);
-        app(ModerationService::class)->adjustGames($user, ['kado_games' => 2]);
+        app(PlayRights::class)->adjust($user, ['kado_games' => 2]);
         Event::assertDispatchedTimes(UserCountersChanged::class, 3);
 
         // nothing for the other columns

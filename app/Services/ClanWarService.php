@@ -34,7 +34,11 @@ class ClanWarService
     // the wars a clan can declare at the same time
     public const MAX_WARS = 3;
 
-    public function __construct(private readonly ClanService $clanService, private readonly MessageService $messageService) {}
+    public function __construct(
+        private readonly ClanService $clanService,
+        private readonly MessageService $messageService,
+        private readonly PlayRights $playRights,
+    ) {}
 
     // ---------------------------------------------------------------- wars
 
@@ -97,11 +101,10 @@ class ClanWarService
             ->get();
     }
 
-    // an attack game of the day or a paid clan game (used when the run begins, ClanRunService::useClanGame)
+    // an attack game of the day or a paid clan game (taken when the run begins, PlayRights::charge)
     private function assertClanGame(User $user): void
     {
-        $user = $user->fresh();
-        if ($user->clan_attack_games <= 0 && $user->clan_games <= 0) {
+        if (!$this->playRights->canPlayClanRun($user)) {
             throw new ClanException(__('server.clans.war.no_attack_games'));
         }
     }

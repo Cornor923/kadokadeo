@@ -2,11 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Events\UserRefresh;
-use App\Models\User;
-use App\Settings\ClanSettings;
-use App\Settings\SiteSettings;
-use App\Support\Realtime;
+use App\Services\PlayRights;
 use Illuminate\Console\Command;
 
 class ResetDailyGames extends Command
@@ -25,19 +21,9 @@ class ResetDailyGames extends Command
      */
     protected $description = 'Reset daily games for all users';
 
-    /**
-     * Execute the console command.
-     */
-    public function handle(ClanSettings $clanSettings)
+    public function handle(PlayRights $playRights): void
     {
-        User::query()->update([
-            'kado_games' => app(SiteSettings::class)->games_per_day,
-            // the attacks and the defenses of the clans have their own games
-            'clan_attack_games' => $clanSettings->attack_games_per_day,
-        ]);
-
-        // every player (one event for all): his games of the day
-        Realtime::send(new UserRefresh());
+        $playRights->grantDaily();
 
         $this->info('Daily games have been reset successfully.');
     }

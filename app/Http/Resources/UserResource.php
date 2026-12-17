@@ -23,7 +23,7 @@ class UserResource extends JsonResource
             'kado_games' => $this->kado_games,
             // the free games of the attacks and defenses of the clans left today
             'clan_attack_games' => $this->clan_attack_games,
-            // the paid clan games of the player (App\Services\ClanGameService)
+            // the paid clan games of the player (App\Services\PlayRights)
             'clan_games' => $this->clan_games,
             'theme' => $this->theme ?? 'base',
             // only for the user themself (the profiles of the other players use this resource too): the button of the
