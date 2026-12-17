@@ -78,3 +78,21 @@
 - Keep `CLAUDE.md` as the companion high-level map; this file is the short, high-signal checklist.
 - For Flash-to-Haxe porting or replay/scale/determinism tasks, check `.opencode/skills/*/SKILL.md` before changing game code.
 - Porting a KadoKado Flash game (or redoing / fixing a port): start with `.opencode/skills/flash-port/SKILL.md` (method, tools in `scripts/`, K-Slash walkthrough). The `scale` skill is legacy: new ports scale the root container x2.
+
+## Agent skills
+
+### Language
+
+French wherever English is not needed: ADRs, `GLOSSARY.md`, issues, PRs, comments, `docs/agents/`. English stays for code identifiers, commands and quoted logs, commit messages, label names and this file.
+
+### Issue tracker
+
+GitHub Issues of `eternaltwin/kadokadeo`, in French (`gh -R eternaltwin/kadokadeo`: forks are also remotes). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the root, in French, created when needed. See `docs/agents/domain.md`.
