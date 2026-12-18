@@ -196,11 +196,7 @@
     "coming_soon": "Prochainement disponible",
     "no_clan": "Aucun clan",
     "war_ranking": "Classement des attaques",
-    "missions_ranking": "Classement des missions",
-    "other_games": "Nos autres jeux",
-    "etwin_project": "Projet EternalTwin",
-    "etwin_discord": "Discord EternalTwin",
-    "join_discord": "Nous rejoindre sur Discord"
+    "missions_ranking": "Classement des missions"
   },
   "account": {
     "title": "Mon compte",

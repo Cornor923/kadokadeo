@@ -196,11 +196,7 @@
     "coming_soon": "Coming soon",
     "no_clan": "No clans",
     "war_ranking": "Attack ranking",
-    "missions_ranking": "Mission ranking",
-    "other_games": "Our other games",
-    "etwin_project": "EternalTwin project",
-    "etwin_discord": "EternalTwin Discord",
-    "join_discord": "Join us on Discord"
+    "missions_ranking": "Mission ranking"
   },
   "account": {
     "title": "My account",

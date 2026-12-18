@@ -2,18 +2,6 @@
 import { t } from '@/i18n'
 
 const clanStore = useClanStore()
-const otherGames = [
-  { name: 'Eternalfest', url: 'https://eternalfest.net' },
-  { name: 'eMush', url: 'https://emush.eternaltwin.org' },
-  { name: 'Neoparc', url: 'https://neoparc.eternal-twin.net' },
-  { name: 'MyHordes', url: 'https://myhordes.eu' },
-  { name: 'Directquiz', url: 'https://directquiz.org' },
-  { name: 'La Brute', url: 'https://brute.eternaltwin.org' },
-  { name: 'ePopotamo', url: 'https://epopotamo.eternaltwin.org' },
-  { name: 'DinoRPG', url: 'https://dinorpg.eternaltwin.org' },
-  { name: 'EternalKingdom', url: 'https://kingdom.eternaltwin.org' },
-  { name: 'DinoCard', url: 'https://dinocard.eternaltwin.org/' },
-]
 // the menu: each link with its icon
 const menu = [
   { label: t('side.news'), to: '/', icon: 'bg-[url(/gfx/menuIconNews.gif)] bg-[position:0_2px]', disabled: true },
@@ -72,30 +60,6 @@ const menuLinkClasses = 'my-px block w-full bg-no-repeat pl-6.25 hover:pl-6.75 h
         <li v-if="!clanStore.topMissions.length" class="text-center italic">{{ $t('side.no_clan') }}</li>
         <li class="text-center mt-1">
           <RouterLink :to="{ name: 'clans.index', query: { tab: 'missions' } }">{{ $t('side.missions_ranking') }}</RouterLink>
-        </li>
-      </ul>
-    </KadoSideBox>
-    <KadoSideBox :title="$t('side.other_games')" color="pink">
-      <ul class="m-1.25">
-        <li class="text-center mb-1">
-          <a href="https://eternaltwin.org"
-             :title="$t('side.etwin_project')"
-             class="font-bold"
-             target="_blank">
-            {{ $t('side.etwin_project') }}
-          </a>
-          <br />
-          <a href="https://discord.gg/ERc3svy" :title="$t('side.etwin_discord')" target="_blank">
-            {{ $t('side.join_discord') }}
-          </a>
-        </li>
-        <li>
-          <template v-for="og of otherGames" :key="og.name">
-            <a :href="og.url" :title="og.name" target="_blank">
-              {{ og.name }}
-            </a>
-            <br />
-          </template>
         </li>
       </ul>
     </KadoSideBox>
