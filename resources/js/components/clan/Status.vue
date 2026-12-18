@@ -112,7 +112,7 @@ const doCancel = (attack) => {
                               @click="doCancel(attack)">{{ $t('common.cancel') }}</FormButton>
                   <FormButton v-if="attack.can_reserve"
                               size="sm"
-                              :variant="attack.reserved_by_me ? 'pink' : 'green'"
+                              :variant="attack.reserved_by ? 'pink' : 'green'"
                               :title="$t('clan_status.reserve_title')"
                               @click="doReserve(attack)">{{ reserveLabel(attack) }}</FormButton>
                   <span v-if="attack.reserved_by" class="text-xs italic">{{ $t('clan_status.reserved_by', { name: attack.reserved_by.display_name }) }}</span>

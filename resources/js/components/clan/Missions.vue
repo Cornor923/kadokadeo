@@ -140,7 +140,8 @@ const confirmBonus = () => {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(step, index) in mission.steps" :key="step.id" :class="index % 2 ? 'bg-white' : 'bg-kado-blue-100'">
+              <!-- (as the original: a step to do, reserved or not, dark; a step done or skipped, light) -->
+              <tr v-for="step in mission.steps" :key="step.id" :class="step.done || step.skipped ? 'bg-white' : 'bg-kado-blue-100'">
                 <td class="text-left font-bold">
                   <RouterLink :to="{ name: 'games.show', params: { id: step.game.id } }">{{ step.game.name }}</RouterLink>
                 </td>
@@ -170,7 +171,7 @@ const confirmBonus = () => {
                   <span v-else-if="!isMember" class="italic">{{ $t('clan_missions.step_to_do') }}</span>
                   <div v-else class="flex flex-wrap items-center justify-center gap-1">
                     <FormButton @click="play(step)">{{ $t('clan_missions.play') }}</FormButton>
-                    <FormButton :variant="step.reserved_by_me ? 'pink' : 'green'"
+                    <FormButton :variant="step.reserved_by ? 'pink' : 'green'"
                                 :title="$t('clan_missions.reserve_title')"
                                 @click="reserve(step)">{{ reserveLabel(step) }}</FormButton>
                     <span v-if="step.reserved_by" class="w-full text-xs italic">{{ $t('clan_missions.reserved_by', { player: step.reserved_by.display_name }) }}</span>
