@@ -6,6 +6,16 @@
     <title>@yield('title', 'KadoKadéo')</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @php
+        // (computed here: @json splits its argument on the commas)
+        $leagues = App\Models\League::ordered()->get()->map(fn ($l) => [
+            'level' => $l->level,
+            'promotion_max_slots' => $l->promotion_max_slots,
+            'promotion_ratio' => $l->promotion_ratio_divisor ? (int) floor(100 / $l->promotion_ratio_divisor) : null,
+            'promotion_min_stars' => $l->promotion_min_stars,
+            'promotion_reward' => $l->promotion_reward,
+        ]);
+    @endphp
     <script type="text/javascript">
         window.Kado = {
             // the language of the page (App\Support\LocaleResolver); the choice of it is shown when the languages are on
@@ -21,13 +31,7 @@
             // the kado points of a green, orange, red, purple star won in a period, paid at the end of the run (App\Services\RunOutcome)
             star_rewards: @json(app(App\Settings\SiteSettings::class)->starRewards()),
             // the leagues of the site (level, promotion slots/ratio/stars, kado reward), from the DB; names are translated client-side
-            leagues: @json(App\Models\League::ordered()->get()->map(fn ($l) => [
-                'level' => $l->level,
-                'promotion_max_slots' => $l->promotion_max_slots,
-                'promotion_ratio' => $l->promotion_ratio_divisor ? (int) floor(100 / $l->promotion_ratio_divisor) : null,
-                'promotion_min_stars' => $l->promotion_min_stars,
-                'promotion_reward' => $l->promotion_reward,
-            ])),
+            leagues: @json($leagues),
             // the realtime (App\Support\Realtime), null: the pages poll
             reverb: @json(App\Support\Realtime::clientConfig()),
         }
