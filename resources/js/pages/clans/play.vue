@@ -21,6 +21,9 @@ const countsAgain = ref(true)
 const closedMessage = ref(null)
 const BACK_TO_MISSIONS_MS = 3000
 let backTimer = null
+// an action that no longer exists (404): another one asked since replaced it before it was played
+// (ClanService::forgetUnplayedActions: the page opened again from the history, another tab...), or the player left the clan
+const missing = ref(false)
 
 fetchAction(route.params.action).then((data) => {
   action.value = data.data
@@ -29,6 +32,8 @@ fetchAction(route.params.action).then((data) => {
       game.value = gameData.data
     })
   }
+}).catch((e) => {
+  missing.value = e.response?.status === 404
 })
 
 const onGameFinished = (e) => {
@@ -81,7 +86,8 @@ const isSuccess = computed(() => ['launched', 'improved', 'repelled', 'completed
 
 <template>
   <div class="relative min-h-48 px-2">
-    <MessageError v-if="error">{{ error }}</MessageError>
+    <MessageError v-if="missing">{{ $t('clans_play.missing') }}</MessageError>
+    <MessageError v-else-if="error">{{ error }}</MessageError>
     <Loader v-else-if="!action">{{ $t('clans_play.loading') }}</Loader>
 
     <template v-else>
