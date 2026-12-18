@@ -29,10 +29,11 @@ class ClanPeriodService
         $this->warService->endWarsOf($period);
         app(ClanRunService::class)->cancelUnfinished($period);
 
-        // a mission not finished at the end of the period is failed: its points are lost
+        // a mission whose timer expired is failed (points lost); one still running is skipped (no penalty)
         $missions = ClanMission::query()->where('period_id', $period->id)->where('status', ClanMission::ACTIVE)->get();
         foreach ($missions as $mission) {
-            $this->missionService->loseMission($mission, ClanMission::FAILED);
+            $status = $mission->expires_at->isPast() ? ClanMission::FAILED : ClanMission::SKIPPED;
+            $this->missionService->loseMission($mission, $status);
         }
 
         $this->tournament->freezeRanks($period);

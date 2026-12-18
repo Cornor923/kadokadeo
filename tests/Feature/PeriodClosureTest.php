@@ -3,6 +3,10 @@
 namespace Tests\Feature;
 
 use App\Events\PeriodStarted;
+use App\Models\Clan;
+use App\Models\ClanMission;
+use App\Models\ClanMissionStep;
+use App\Models\Game;
 use App\Models\Period;
 use App\Models\User;
 use App\Services\ClanPeriodService;
@@ -101,6 +105,37 @@ class PeriodClosureTest extends TestCase
 
         $this->assertTrue(app(PeriodClosure::class)->isClosed($period->fresh()));
         $this->assertSame(2, Period::query()->count());
+    }
+
+    // an active mission whose timer has not expired is skipped (no penalty), one whose timer expired is failed
+    public function test_an_active_mission_still_running_at_close_is_skipped_not_failed(): void
+    {
+        $period = $this->periodEndingAt('2026-12-20');
+        $clan = Clan::factory()->withLeader()->create();
+        $game = Game::factory()->create();
+
+        $stillRunning = ClanMission::query()->create([
+            'clan_id' => $clan->id, 'period_id' => $period->id, 'number' => 1,
+            'status' => ClanMission::ACTIVE, 'expires_at' => now()->addHours(2),
+        ]);
+        ClanMissionStep::query()->create([
+            'clan_mission_id' => $stillRunning->id, 'game_id' => $game->id, 'target_score' => 5000,
+        ]);
+
+        $expired = ClanMission::query()->create([
+            'clan_id' => $clan->id, 'period_id' => $period->id, 'number' => 2,
+            'status' => ClanMission::ACTIVE, 'expires_at' => now()->subMinute(),
+        ]);
+        ClanMissionStep::query()->create([
+            'clan_mission_id' => $expired->id, 'game_id' => $game->id, 'target_score' => 5000,
+        ]);
+
+        app(ClanPeriodService::class)->closePeriod($period);
+
+        $this->assertSame(ClanMission::SKIPPED, $stillRunning->fresh()->status);
+        $this->assertSame(0, $stillRunning->fresh()->points);
+
+        $this->assertSame(ClanMission::FAILED, $expired->fresh()->status);
     }
 
     // the debug tool closes now, the same way: the next period current once the leagues are closed, the pages told
