@@ -42,6 +42,7 @@ class Flash {
 		FlashGlow.maxStageScale = 1;
 		BitmapData.gpuScaleMode = 1;
 		MovieClip.all = [];
+		TextField.wrapWords = false;
 		Clip.reset();
 	}
 
