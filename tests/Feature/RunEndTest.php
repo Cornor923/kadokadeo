@@ -208,7 +208,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['slow_lap']);
         $this->assertSame(1, $values['perfect_first_lap']);
         // Pilotage économique and maîtrisé, Auto-tamponneuse, Hors délai, Coup d'essai
-        $this->assertSame(100 + 500 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 200 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     public function test_the_stats_of_a_run_of_tout_caen_reach_its_achievements(): void
@@ -244,7 +244,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['fast_level']);
         $this->assertSame(2450, $values['level1_score']);
         // Écaille Brillante, Joli coup de bec, Petite Trempette, Pêche à la ligne, Pas le temps de niaiser, One shot!
-        $this->assertSame(100 + 100 + 100 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     public function test_the_stats_of_a_run_of_twin_spirit_reach_its_achievements(): void
@@ -282,7 +282,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['shield_futuna']);
         $this->assertSame(27572, $values['wallis_score']);
         // Premières étincelles, Si j'ai besoin de rien..., Vengeaaaance !, Garde rapprochée
-        $this->assertSame(100 + 250 + 1000 + 1000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 100 + 400 + 400, $user->fresh()->kado_points);
     }
 
     public function test_the_stats_of_a_run_of_alchimie2_reach_its_achievements(): void
@@ -318,7 +318,7 @@ class RunEndTest extends TestCase
         $this->assertSame(0, $values['rock_overflow']);
         $this->assertSame(0, $values['gold']);
         // Géologue (10 cailloux), Option mouche à merde
-        $this->assertSame(100 + 250, $user->fresh()->kado_points);
+        $this->assertSame(40 + 100, $user->fresh()->kado_points);
     }
 
     public function test_the_stats_of_a_run_of_alchimie_reach_its_achievements(): void
@@ -354,7 +354,7 @@ class RunEndTest extends TestCase
         $this->assertSame(0, $values['flasks_screen']);
         $this->assertSame(1, $values['gold']);
         // the three chain levels (Apprenti/Alchimiste/Maître) and Orpailleur
-        $this->assertSame(100 + 500 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 200 + 400 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (pioutch.Game.gameOver), read by the rules of its achievements
@@ -384,7 +384,7 @@ class RunEndTest extends TestCase
         $this->assertSame(20500, $values['clean_score']);
         $this->assertSame(5, $values['fury_stock']);
         // Colis fragile, Maître du référentiel bondissant, Folie fury-euse
-        $this->assertSame(250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     public function test_the_stats_of_a_run_of_bactery_reach_its_achievements(): void
@@ -442,7 +442,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['oxygen']);
         $this->assertSame(2, $values['cauliflowers']);
         // Amateur de pomme de terre, Sprinteur, Fossoyeur, Tailleur de pierre, Bouffée d'air frais, T'es chou
-        $this->assertSame(100 + 100 + 100 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (kanjisadventure.Game.gameOver), read by the rules of its achievements
@@ -472,7 +472,7 @@ class RunEndTest extends TestCase
         $this->assertSame(4, $values['scrolls']);
         $this->assertSame(2, $values['bear_paws']);
         // Vade retro satanas, Marcheur, Dépensier, Survivaliste, Archimage, Grigri en doublon
-        $this->assertSame(100 + 100 + 100 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (drakhan.Game.gameOver), read by the rules of its achievements
@@ -502,7 +502,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['navy_ball']);
         $this->assertSame(25, $values['black_group']);
         // Black listée, On fait table rase, Effet domino, Tout beau tout propre, Dernière couleur, Total blackout
-        $this->assertSame(100 + 100 + 100 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (elloninthedark.Hero.update), read by the rules of its achievements
@@ -540,7 +540,7 @@ class RunEndTest extends TestCase
         $this->assertSame(3, $values['tentacles']);
         $this->assertSame(1, $values['charged_head']);
         // Menthe poivrée, Surplus militaire, Modèle de base, Gardez le sourire frais, Tentaculaire, Dans ta face !
-        $this->assertSame(100 + 100 + 100 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (invasion.Game.end), read by the rules of its achievements
@@ -591,7 +591,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['symmetry']);
         // Orange pressée + Presseur confirmé, Ménage de printemps, Attaque hexadécimale, Défaite hexadécimale,
         // L'imparfait, Triple jackpot, Assiégés, Bon élève, 4 à la suite, Maître de la symétrie
-        $this->assertSame(100 + 500 + 250 + 1000 + 1000 + 2000 + 250 + 250 + 1000 + 2000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 200 + 100 + 400 + 400 + 800 + 100 + 100 + 400 + 800 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (crepuscud.Game.initGameOver), read by the rules of its achievements
@@ -628,7 +628,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['surgical_strike']);
         $this->assertSame(1, $values['rainbow']);
         // Tirailleur, Canonnier, Cinq/Six/Sept en un, Machine Gun, Frappe chirurgicale, Feux d'artifice
-        $this->assertSame(100 + 100 + 100 + 500 + 1000 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 40 + 200 + 400 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (cosmocrash.Game.gameOver), read by the rules of its achievements
@@ -664,7 +664,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['vip']);
         $this->assertSame(1, $values['full_shuttle']);
         // Blablacar aérien, Baïkonour, Surchargé, VIP, Va chez Total !
-        $this->assertSame(100 + 100 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (flushee.Game.nextMove), read by the rules of its achievements
@@ -703,7 +703,7 @@ class RunEndTest extends TestCase
         $this->assertSame(4, $values['apples_row']);
         $this->assertSame(8, $values['big_group']);
         // Chasseur en herbe, Encore un p'tit coup, Joli coup, Invasion de monstres, Gratuité, Tarif groupé
-        $this->assertSame(100 + 100 + 100 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     public function test_only_the_player_of_a_run_finishes_it(): void
