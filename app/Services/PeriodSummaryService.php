@@ -92,12 +92,8 @@ class PeriodSummaryService
             'promotions_reward' => $promotionsReward ?: null,
             'feathers' => $feathers ? ['count' => $feathers->feathers_count, 'reward' => $feathersReward] : null,
             'daily_ranking' => $dailyRanking ? ['rank' => $dailyRanking->rank_position, 'points' => $dailyRanking->points, 'reward' => $dailyRankingReward] : null,
-            'stars' => [
-                'green' => (int) ($stars->green_stars ?? 0),
-                'orange' => (int) ($stars->orange_stars ?? 0),
-                'red' => (int) ($stars->red_stars ?? 0),
-                'purple' => (int) ($stars->purple_stars ?? 0),
-            ],
+            // the games of the period by their best star (the counters of user_stars are cumulated)
+            'stars' => $stars?->byBestStar() ?? ['green' => 0, 'orange' => 0, 'red' => 0, 'purple' => 0],
             'total' => ($clanReward ?? 0) + $promotionsReward + ($feathersReward ?? 0) + ($dailyRankingReward ?? 0),
             'rankings' => $rankings->values(),
         ];

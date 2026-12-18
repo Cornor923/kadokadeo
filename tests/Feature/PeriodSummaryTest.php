@@ -69,7 +69,8 @@ class PeriodSummaryTest extends TestCase
         $clan = Clan::factory()->create(['name' => 'Engels']);
         ClanMemberStat::create(['clan_id' => $clan->id, 'user_id' => $this->player->id, 'period_id' => $this->last->id, 'reward' => 11000]);
         ClanMemberStat::create(['clan_id' => Clan::factory()->create()->id, 'user_id' => $this->player->id, 'period_id' => $this->last->id, 'reward' => 538]);
-        UserStar::create(['user_id' => $this->player->id, 'period_id' => $this->last->id, 'green_stars' => 23, 'orange_stars' => 7, 'red_stars' => 21]);
+        // (the counters are cumulated: a red star also counts a green and an orange one, the summary gives the games by their best star)
+        UserStar::create(['user_id' => $this->player->id, 'period_id' => $this->last->id, 'green_stars' => 18, 'orange_stars' => 16, 'red_stars' => 15]);
         // (the points of another period are not counted)
         PoidsPlumeResult::create(['period_id' => $this->older->id, 'user_id' => $this->player->id, 'game_ids' => [], 'feathers_count' => 1, 'reward' => 100]);
 
@@ -88,8 +89,10 @@ class PeriodSummaryTest extends TestCase
             ->assertJsonPath('data.promotions_reward', 5000)
             ->assertJsonPath('data.feathers.count', 2)
             ->assertJsonPath('data.feathers.reward', 9091)
-            ->assertJsonPath('data.stars.green', 23)
-            ->assertJsonPath('data.stars.red', 21)
+            ->assertJsonPath('data.stars.green', 2)
+            ->assertJsonPath('data.stars.orange', 1)
+            ->assertJsonPath('data.stars.red', 15)
+            ->assertJsonPath('data.stars.purple', 0)
             ->assertJsonPath('data.total', 11538 + 5000 + 9091);
     }
 
