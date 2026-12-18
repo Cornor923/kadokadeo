@@ -62,6 +62,16 @@ class SiteSettings extends Settings
         return 'site';
     }
 
+    /**
+     * The kado points of a green, orange and red star, in that order (the paliers of a game page).
+     *
+     * @return list<int>
+     */
+    public function starRewards(): array
+    {
+        return [$this->star_reward_green, $this->star_reward_orange, $this->star_reward_red];
+    }
+
     // the price of a theme of config kado.themes, -1 when there is no such theme
     public function themePrice(string $key): int
     {

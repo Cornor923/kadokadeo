@@ -111,4 +111,12 @@ class StarRewardTest extends TestCase
         $this->assertSame(0, (int) $player->fresh()->kado_points);
         $this->assertSame(0, $player->userPoints()->count());
     }
+
+    // the paliers of a game page show what each star brings (window.Kado.star_rewards: green, orange, red)
+    public function test_the_pages_know_the_kado_points_of_each_star(): void
+    {
+        $this->setSettings(SiteSettings::class, ['star_reward_green' => 3, 'star_reward_orange' => 5, 'star_reward_red' => 9]);
+
+        $this->get('/')->assertOk()->assertSee('star_rewards: [3,5,9]', false);
+    }
 }

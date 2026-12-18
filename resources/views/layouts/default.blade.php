@@ -18,6 +18,8 @@
             clans_enabled: @json((bool) app(App\Settings\ClanSettings::class)->enabled),
             // the kado points of a point of the daily ranking (App\Services\DailyRankingService)
             daily_kado_per_point: @json(app(App\Settings\SiteSettings::class)->daily_ranking_kado_per_point),
+            // the kado points of a green, orange, red star won in a period, paid at its close (App\Services\StarRewardService)
+            star_rewards: @json(app(App\Settings\SiteSettings::class)->starRewards()),
             // the realtime (App\Support\Realtime), null: the pages poll
             reverb: @json(App\Support\Realtime::clientConfig()),
         }

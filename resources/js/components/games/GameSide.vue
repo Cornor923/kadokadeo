@@ -17,6 +17,8 @@ const periodStore = usePeriodStore()
 const leagueStore = useLeagueStore()
 const achievementStore = useAchievementStore()
 
+// the kado points of each star (green, orange, red), paid at the close of the period (App\Services\StarRewardService)
+const starRewards = window.Kado.star_rewards ?? []
 const scores = ref([])
 const personalBestForPeriod = ref(null)
 const personalBest = ref(null)
@@ -28,13 +30,13 @@ const palliers = computed(() => {
   const s = []
   if (props.game.stars?.length > 2) {
     if (!personalBestForPeriod.value || personalBestForPeriod.value.score < props.game.stars[0]) {
-      s.push({ score: props.game.stars[0], points: 0, img: '/gfx/iconGreenStar.gif', alt: t('games.star_green') })
+      s.push({ score: props.game.stars[0], points: starRewards[0] ?? 0, img: '/gfx/iconGreenStar.gif', alt: t('games.star_green') })
     }
     if (!personalBestForPeriod.value || personalBestForPeriod.value.score < props.game.stars[1]) {
-      s.push({ score: props.game.stars[1], points: 0, img: '/gfx/iconOrangeStar.gif', alt: t('games.star_orange') })
+      s.push({ score: props.game.stars[1], points: starRewards[1] ?? 0, img: '/gfx/iconOrangeStar.gif', alt: t('games.star_orange') })
     }
     if (!personalBestForPeriod.value || personalBestForPeriod.value.score < props.game.stars[2]) {
-      s.push({ score: props.game.stars[2], points: 0, img: '/gfx/iconRedStar.gif', alt: t('games.star_red') })
+      s.push({ score: props.game.stars[2], points: starRewards[2] ?? 0, img: '/gfx/iconRedStar.gif', alt: t('games.star_red') })
     }
   }
   if (personalBestForPeriod.value) {
