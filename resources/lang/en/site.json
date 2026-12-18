@@ -735,8 +735,7 @@
     "total": "Total"
   },
   "clan_game_picker": {
-    "loading": "Loading games...",
-    "favorite": "Favorite game"
+    "loading": "Loading games..."
   },
   "clan_period_banner": {
     "title": "Clan tournament - Period {period}",

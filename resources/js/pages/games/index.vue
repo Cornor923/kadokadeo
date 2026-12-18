@@ -1,6 +1,4 @@
 <script setup>
-import PromotionPlay from '@svg/promotionPlay.svg'
-
 import { t } from '@/i18n'
 
 const { isLoading, fetchGames } = useGames()
@@ -35,16 +33,6 @@ const gamesFiltered = computed(() => {
   }
   return games.value
 })
-
-function getStarImage(game) {
-  const starImages = [
-    '/gfx/starGreenMedium.gif',
-    '/gfx/starOrangeMedium.gif',
-    '/gfx/starRedMedium.gif',
-  ]
-
-  return starImages[game.user_star] ?? null
-}
 </script>
 
 <template>
@@ -74,32 +62,12 @@ function getStarImage(game) {
           :to="{ name: 'games.show', params: { id: game.id } }"
           :title="$t('games.play', { game: game.name })"
         >
-          <div class="relative z-[2] w-full h-full bg-[url('/gfx/gameBox.png')] bg-no-repeat bg-[length:100%_100%] sm:bg-auto"></div>
-          <PromotionPlay
-            v-if="promotionGameIds.includes(game.id)"
-            class="absolute z-[3] left-[5.4%] top-[5.8%] w-[6.19%] h-[10.56%] sm:left-3 sm:top-2 sm:w-[14px] sm:h-[15px]"
-            :aria-label="$t('common.promotion_qualified')"
+          <GamesGameBox
+            :game="game"
+            :promotion="promotionGameIds.includes(game.id)"
+            fixed
+            heading
           />
-          <img
-            v-if="game.is_favorite"
-            src="/gfx/iconGameLiked.gif"
-            :alt="$t('games.favorite_alt')"
-            class="absolute z-[3] left-[3.54%] top-[39.4%] w-[7.96%] h-auto sm:left-2 sm:top-14 sm:w-[18px]"
-          />
-          <div class="absolute left-[15.93%] top-[5.63%] w-[78.4%] sm:left-9 sm:top-2 sm:w-[178px]">
-            <img class="w-full h-auto" :src="game.image_path" :alt="game.name" />
-          </div>
-          <div class="size-8 absolute z-[2] left-[3%] bottom-[14%] w-[14%] h-[14%]">
-            <img
-              v-if="game.user_star !== null"
-              :src="getStarImage(game)"
-              :alt="$t('games.star_alt', { star: game.user_star })"
-              class="w-full"
-            />
-          </div>
-          <h3 class="absolute top-[78.87%] left-[55%] z-10 w-[77.88%] -translate-x-1/2 text-center text-base md:text-xl font-normal text-kado-blue-800 sm:top-28 sm:w-44 text-nowrap">
-            {{ game.name }}
-          </h3>
         </RouterLink>
       </template>
     </div>

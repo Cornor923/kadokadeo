@@ -25,19 +25,7 @@ fetchGames().then((data) => {
       :title="title ? `${title} ${game.name}` : game.name"
       @click="emit('select', game)"
     >
-      <div class="relative z-[2] w-full h-full bg-[url('/gfx/gameBox.png')] bg-no-repeat bg-[length:100%_100%]"></div>
-      <img
-        v-if="game.is_favorite"
-        src="/gfx/iconGameLiked.gif"
-        :alt="$t('clan_game_picker.favorite')"
-        class="absolute z-[3] left-[3.54%] top-[39.4%] w-[7.96%] h-auto"
-      />
-      <div class="absolute left-[15.93%] top-[5.63%] w-[77.88%]">
-        <img class="w-full h-auto" :src="game.image_path" :alt="game.name" />
-      </div>
-      <span class="absolute top-[78.87%] left-[55%] z-10 w-[77.88%] -translate-x-1/2 text-center text-base font-normal text-kado-blue-800 text-nowrap">
-        {{ game.name }}
-      </span>
+      <GamesGameBox :game="game" />
     </button>
   </div>
 </template>
