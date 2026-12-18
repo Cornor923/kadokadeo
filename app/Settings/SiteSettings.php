@@ -24,6 +24,16 @@ class SiteSettings extends Settings
     // kado points of a point of the daily ranking, paid at the close of the period (App\Services\DailyRankingService)
     public int $daily_ranking_kado_per_point;
 
+    // kado points of a star of each colour won in a period, paid at its close (App\Services\StarRewardService): a star
+    // also brings the points of the colours below it. All at 0: nothing is paid
+    public int $star_reward_green;
+
+    public int $star_reward_orange;
+
+    public int $star_reward_red;
+
+    public int $star_reward_purple;
+
     // the games of a player each day (users.kado_games, App\Console\Commands\ResetDailyGames). -1: unlimited
     public int $games_per_day;
 

@@ -349,6 +349,8 @@
     "feathers_other": "Ses plumes ({count}) lui ont rapporté {reward} {icon}",
     "daily_me": "Le jeu du jour ({rank}, {count} point de classement) vous a rapporté {reward} {icon} | Le jeu du jour ({rank}, {count} points de classement) vous a rapporté {reward} {icon}",
     "daily_other": "Le jeu du jour ({rank}, {count} point de classement) lui a rapporté {reward} {icon} | Le jeu du jour ({rank}, {count} points de classement) lui a rapporté {reward} {icon}",
+    "stars_me": "Vos étoiles vous ont rapporté {reward} {icon}",
+    "stars_other": "Ses étoiles lui ont rapporté {reward} {icon}",
     "ordinal_one": "er",
     "ordinal_two": "e",
     "ordinal_few": "e",

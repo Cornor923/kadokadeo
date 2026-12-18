@@ -9,10 +9,12 @@ use App\Models\ClanMissionStep;
 use App\Models\Game;
 use App\Models\Period;
 use App\Models\User;
+use App\Models\UserStar;
 use App\Services\ClanPeriodService;
 use App\Services\DailyRankingService;
 use App\Services\PeriodClosure;
 use App\Services\PoidsPlumeService;
+use App\Settings\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
@@ -97,7 +99,7 @@ class PeriodClosureTest extends TestCase
         $this->artisan('kado:prepare-new-period')->assertFailed();
 
         Exceptions::assertReported(fn (\RuntimeException $e) => $e->getMessage() === 'close failed');
-        $this->assertSame(['leagues', 'poids_plume', 'daily_ranking'], array_keys($period->fresh()->closed_steps));
+        $this->assertSame(['leagues', 'poids_plume', 'daily_ranking', 'stars'], array_keys($period->fresh()->closed_steps));
 
         $clans->shouldReceive('closePeriod')->once();
         $this->travelTo('2026-12-21 01:00:05');
@@ -105,6 +107,22 @@ class PeriodClosureTest extends TestCase
 
         $this->assertTrue(app(PeriodClosure::class)->isClosed($period->fresh()));
         $this->assertSame(2, Period::query()->count());
+    }
+
+    // the stars of the period are paid at its close, after the other rewards
+    public function test_the_close_pays_the_stars_of_the_period(): void
+    {
+        $period = $this->periodEndingAt('2026-12-20');
+        $this->setSettings(SiteSettings::class, ['star_reward_green' => 1, 'star_reward_orange' => 2, 'star_reward_red' => 4, 'star_reward_purple' => 8]);
+        $player = User::factory()->create(['kado_points' => 0]);
+        UserStar::query()->create(['user_id' => $player->id, 'period_id' => $period->id, 'green_stars' => 2, 'orange_stars' => 1, 'red_stars' => 1]);
+
+        $this->travelTo('2026-12-21 00:00:05');
+        $this->artisan('kado:prepare-new-period')->assertSuccessful();
+
+        $this->assertSame(2 * 1 + 2 + 4, (int) $player->fresh()->kado_points);
+        $this->assertSame('stars', array_key_last($period->fresh()->closed_steps));
+        $this->assertTrue(app(PeriodClosure::class)->isClosed($period->fresh()));
     }
 
     // an active mission whose timer has not expired is skipped (no penalty), one whose timer expired is failed

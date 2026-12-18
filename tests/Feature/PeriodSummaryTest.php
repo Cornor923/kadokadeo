@@ -10,6 +10,7 @@ use App\Models\League;
 use App\Models\LeaguePromotion;
 use App\Models\Period;
 use App\Models\PoidsPlumeResult;
+use App\Models\StarRewardResult;
 use App\Models\User;
 use App\Models\UserStar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -109,6 +110,18 @@ class PeriodSummaryTest extends TestCase
             ->assertJsonPath('data.total', 420);
     }
 
+    public function test_the_reward_of_the_stars_is_in_the_summary_and_its_total(): void
+    {
+        StarRewardResult::create(['period_id' => $this->last->id, 'user_id' => $this->player->id, 'green_stars' => 3, 'orange_stars' => 1, 'red_stars' => 1, 'purple_stars' => 0, 'kado_points' => 9]);
+        PoidsPlumeResult::create(['period_id' => $this->last->id, 'user_id' => $this->player->id, 'game_ids' => [], 'feathers_count' => 1, 'reward' => 100]);
+
+        $this->actingAs($this->viewer, 'sanctum')
+            ->getJson("/api/users/{$this->player->etwin_id}/periods")
+            ->assertOk()
+            ->assertJsonPath('data.stars_reward', 9)
+            ->assertJsonPath('data.total', 9 + 100);
+    }
+
     public function test_an_older_period_and_the_one_after_it(): void
     {
         $this->actingAs($this->viewer, 'sanctum')
@@ -119,6 +132,7 @@ class PeriodSummaryTest extends TestCase
             ->assertJsonPath('data.next_period_id', $this->last->id)
             ->assertJsonPath('data.clan', null)
             ->assertJsonPath('data.feathers', null)
+            ->assertJsonPath('data.stars_reward', null)
             ->assertJsonPath('data.total', 0);
     }
 

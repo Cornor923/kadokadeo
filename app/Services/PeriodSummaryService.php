@@ -7,14 +7,15 @@ use App\Models\DailyRankingResult;
 use App\Models\LeaguePromotion;
 use App\Models\Period;
 use App\Models\PoidsPlumeResult;
+use App\Models\StarRewardResult;
 use App\Models\User;
 use App\Models\UserStar;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
  * The summary of a finished period for a player (the tab « dernière période » of the profile): the Kado points it
- * brought at its close (the ranking of their clan, the promotions in the leagues, the feathers, the daily game), the stars of the period
- * (they bring no Kado points on KadoKadéo), and their ranking in each game.
+ * brought at its close (the ranking of their clan, the promotions in the leagues, the feathers, the daily game, the stars), the
+ * stars of the period, and their ranking in each game.
  */
 class PeriodSummaryService
 {
@@ -59,6 +60,10 @@ class PeriodSummaryService
             ->where('user_id', $user->id)
             ->where('period_id', $period->id)
             ->first();
+        $starReward = StarRewardResult::query()
+            ->where('user_id', $user->id)
+            ->where('period_id', $period->id)
+            ->first();
         $stars = UserStar::query()
             ->where('user_id', $user->id)
             ->where('period_id', $period->id)
@@ -68,6 +73,7 @@ class PeriodSummaryService
         $promotionsReward = (int) $promotions->sum('promotion_reward');
         $feathersReward = $feathers?->reward ?: null;
         $dailyRankingReward = $dailyRanking?->reward ?: null;
+        $starsReward = $starReward?->kado_points ?: null;
 
         $rankings = EloquentCollection::make($this->rankings->bestRunsOf($user, $period->id))->load('game');
 
@@ -92,9 +98,10 @@ class PeriodSummaryService
             'promotions_reward' => $promotionsReward ?: null,
             'feathers' => $feathers ? ['count' => $feathers->feathers_count, 'reward' => $feathersReward] : null,
             'daily_ranking' => $dailyRanking ? ['rank' => $dailyRanking->rank_position, 'points' => $dailyRanking->points, 'reward' => $dailyRankingReward] : null,
+            'stars_reward' => $starsReward,
             // the games of the period by their best star (the counters of user_stars are cumulated)
             'stars' => $stars?->byBestStar() ?? ['green' => 0, 'orange' => 0, 'red' => 0, 'purple' => 0],
-            'total' => ($clanReward ?? 0) + $promotionsReward + ($feathersReward ?? 0) + ($dailyRankingReward ?? 0),
+            'total' => ($clanReward ?? 0) + $promotionsReward + ($feathersReward ?? 0) + ($dailyRankingReward ?? 0) + ($starsReward ?? 0),
             'rankings' => $rankings->values(),
         ];
     }

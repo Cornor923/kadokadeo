@@ -21,6 +21,8 @@ enum KadoPointReason: string
     case POIDS_PLUME_SHARED_POOL = 'poids plume shared pool';
     case CLAN_RANKING = 'clan ranking';
     case DAILY_RANKING = 'daily ranking';
+    // the stars of the period (source: the period)
+    case STAR_REWARD = 'star reward';
     // what a player buys
     case CLAN_CREATION = 'clan creation';
     case CLAN_APPLICATION = 'clan application';
@@ -41,6 +43,7 @@ enum KadoPointReason: string
             self::POIDS_PLUME_SHARED_POOL,
             self::CLAN_RANKING,
             self::DAILY_RANKING,
+            self::STAR_REWARD,
             self::CLAN_APPLICATION_REFUND => true,
             default => false,
         };

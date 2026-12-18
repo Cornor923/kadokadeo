@@ -71,4 +71,9 @@ class Period extends Model
     {
         return $this->hasMany(DailyRankingResult::class);
     }
+
+    public function starRewardResults()
+    {
+        return $this->hasMany(StarRewardResult::class);
+    }
 }

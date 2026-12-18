@@ -128,6 +128,39 @@ class ManageSiteSettings extends SettingsPage
                             ->required()
                             ->suffix('points kado'),
                     ]),
+                Section::make('Récompenses d\'étoiles')
+                    ->description('À la clôture de chaque période, chaque étoile gagnée sur un jeu pendant la période rapporte les points kado de sa couleur et ceux des couleurs en dessous (une étoile rouge : verte + orange + rouge). Tout à 0 : rien n\'est versé.')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('star_reward_green')
+                            ->label('Étoile verte')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->required()
+                            ->suffix('points kado'),
+                        TextInput::make('star_reward_orange')
+                            ->label('Étoile orange')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->required()
+                            ->suffix('points kado'),
+                        TextInput::make('star_reward_red')
+                            ->label('Étoile rouge')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->required()
+                            ->suffix('points kado'),
+                        TextInput::make('star_reward_purple')
+                            ->label('Étoile violette')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->required()
+                            ->suffix('points kado'),
+                    ]),
             ]);
     }
 }

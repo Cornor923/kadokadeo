@@ -128,6 +128,16 @@ const thinTitles = '[&_th]:px-2 [&_th]:text-xs [&_th]:font-normal [&_th]:upperca
           <template #icon><KadoPoints class="inline size-4.25" /></template>
         </i18n-t>
       </template>
+      <template v-if="summary.stars_reward">
+        <i18n-t v-if="isMe" keypath="last_period.stars_me" tag="li">
+          <template #reward><Number :value="summary.stars_reward" color="green" /></template>
+          <template #icon><KadoPoints class="inline size-4.25" /></template>
+        </i18n-t>
+        <i18n-t v-else keypath="last_period.stars_other" tag="li">
+          <template #reward><Number :value="summary.stars_reward" color="green" /></template>
+          <template #icon><KadoPoints class="inline size-4.25" /></template>
+        </i18n-t>
+      </template>
       <li v-for="star in stars" :key="star.label">
         {{ $t('last_period.times', { count: star.count }) }} <component :is="star.icon" class="inline size-4" :aria-label="star.label" />
       </li>

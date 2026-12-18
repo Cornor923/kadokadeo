@@ -349,6 +349,8 @@
     "feathers_other": "Their feathers ({count}) earned them {reward} {icon}",
     "daily_me": "The game of the day ({rank}, {count} ranking point) earned you {reward} {icon} | The game of the day ({rank}, {count} ranking points) earned you {reward} {icon}",
     "daily_other": "The game of the day ({rank}, {count} ranking point) earned them {reward} {icon} | The game of the day ({rank}, {count} ranking points) earned them {reward} {icon}",
+    "stars_me": "Your stars earned you {reward} {icon}",
+    "stars_other": "Their stars earned them {reward} {icon}",
     "ordinal_one": "st",
     "ordinal_two": "nd",
     "ordinal_few": "rd",
