@@ -26,12 +26,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Tests\Concerns\EnablesClans;
+use Tests\Concerns\WithoutStarRewards;
 use Tests\TestCase;
 
 // what a run gives, taken back and given back (RunOutcome): its effect on the clan is taken back, never given back
 class RunOutcomeTest extends TestCase
 {
-    use EnablesClans, RefreshDatabase;
+    use EnablesClans, RefreshDatabase, WithoutStarRewards;
 
     private RunOutcome $outcome;
 

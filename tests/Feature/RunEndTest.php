@@ -28,12 +28,13 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
+use Tests\Concerns\WithoutStarRewards;
 use Tests\TestCase;
 use Tests\Unit\ReplayHeaderTest;
 
 class RunEndTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, WithoutStarRewards;
 
     /**
      * Same encryption as the game client (KadoEndRun): AES-128-CTR payload, AES key encrypted with the RSA public key.

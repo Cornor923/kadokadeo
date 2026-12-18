@@ -129,7 +129,7 @@ class ManageSiteSettings extends SettingsPage
                             ->suffix('points kado'),
                     ]),
                 Section::make('Récompenses d\'étoiles')
-                    ->description('À la clôture de chaque période, chaque étoile gagnée sur un jeu pendant la période rapporte les points kado de sa couleur et ceux des couleurs en dessous (une étoile rouge : verte + orange + rouge). Tout à 0 : rien n\'est versé.')
+                    ->description('Chaque étoile gagnée sur un jeu dans la période rapporte, dès la fin de la partie, les points kado de sa couleur et ceux des couleurs en dessous (une étoile rouge : verte + orange + rouge). Ils sont repris si la partie est déclarée trichée ou supprimée. Tout à 0 : rien n\'est versé.')
                     ->columns(2)
                     ->schema([
                         TextInput::make('star_reward_green')

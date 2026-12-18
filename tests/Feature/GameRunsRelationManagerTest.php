@@ -15,11 +15,12 @@ use App\Models\UserPoint;
 use App\Services\ModerationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Tests\Concerns\WithoutStarRewards;
 use Tests\TestCase;
 
 class GameRunsRelationManagerTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, WithoutStarRewards;
 
     private function runsOf(Game $game)
     {

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * The close of a period (« Clôture »): its leagues closed (memberships carried over, promotions), then its rewards
- * (poids plume, clans, daily game, stars), and the next period opened. Each step done is written on the closed period
+ * (poids plume, clans, daily game), and the next period opened. Each step done is written on the closed period
  * (closed_steps): a step that failed is done again by resume, never one that was done.
  *
  * The next period becomes current (Period::current) only once the leagues are closed, in one transaction: a run started
@@ -25,14 +25,13 @@ use Illuminate\Support\Facades\DB;
  */
 class PeriodClosure
 {
-    public const STEPS = ['leagues', 'poids_plume', 'clans', 'daily_ranking', 'stars'];
+    public const STEPS = ['leagues', 'poids_plume', 'clans', 'daily_ranking'];
 
     public function __construct(
         private readonly LeagueService $leagues,
         private readonly PoidsPlumeService $poidsPlume,
         private readonly ClanPeriodService $clans,
         private readonly DailyRankingService $dailyRanking,
-        private readonly StarRewardService $stars,
     ) {}
 
     /**
@@ -93,7 +92,7 @@ class PeriodClosure
     private function reward(Period $closed): bool
     {
         $complete = true;
-        foreach (['poids_plume' => $this->poidsPlume, 'clans' => $this->clans, 'daily_ranking' => $this->dailyRanking, 'stars' => $this->stars] as $step => $service) {
+        foreach (['poids_plume' => $this->poidsPlume, 'clans' => $this->clans, 'daily_ranking' => $this->dailyRanking] as $step => $service) {
             if (isset($closed->closed_steps[$step])) {
                 continue;
             }

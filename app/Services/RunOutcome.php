@@ -18,6 +18,7 @@ use App\Models\Period;
 use App\Models\Run;
 use App\Models\UserStar;
 use App\Settings\AntiCheatSettings;
+use App\Settings\SiteSettings;
 use App\Support\Realtime;
 use App\Support\ReplayHeader;
 use App\Support\ScoreBoards;
@@ -25,7 +26,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * What a finished run gives, and taking it back: the only way to change the outcome of a run. A run that counts
- * (finished, not cheated, not deleted) gives its contract points, the stars of its score in its period, its effect on
+ * (finished, not cheated, not deleted) gives its contract points, the stars of its score in its period (and their Kado
+ * points, SiteSettings::starRewards), its effect on
  * the clan of its player (an attack, a defense, a mission step), its progress to the achievements, and its place in
  * the leaderboards. Found cheated or deleted, all of it is taken back; cleared or restored, all of it is given back
  * except its effect on the clan (the attack may be over, the mission past).
@@ -341,8 +343,13 @@ class RunOutcome
     }
 
     // each star of the score of the run in its period, once (unique index): two runs of the player finished at once
-    // count it once, and the counters are incremented by what was really inserted
+    // count it once, and the counters are incremented, and the star paid, by what was really inserted
     private function grantStars(Run $run): void
+    {
+        DB::transaction(fn () => $this->insertStars($run));
+    }
+
+    private function insertStars(Run $run): void
     {
         // (a player banned while their run was finishing: the ban took their stars back, the run gives none)
         if ($run->is_cheat || !$run->period_id || $run->user->isBanned()) {
@@ -368,6 +375,7 @@ class RunOutcome
             ]);
             if ($inserted > 0) {
                 $increments[self::STAR_COLUMNS[$star]] = 1;
+                $this->payStar($run, $star, true);
             }
         }
         if ($increments) {
@@ -397,9 +405,11 @@ class RunOutcome
             if ($star <= $gainedStar) {
                 if (GamePeriodStar::query()->insertOrIgnore([...$row, 'created_at' => $now, 'updated_at' => $now]) > 0) {
                     $changes[$column] = 1;
+                    $this->payStar($run, $star, true);
                 }
             } elseif (GamePeriodStar::query()->where($row)->delete() > 0) {
                 $changes[$column] = -1;
+                $this->payStar($run, $star, false);
             }
         }
 
@@ -407,6 +417,16 @@ class RunOutcome
             $userStars = UserStar::query()->firstOrCreate(['user_id' => $run->user_id, 'period_id' => $run->period_id]);
             UserStar::query()->whereKey($userStars->getKey())->incrementEach($changes);
         }
+    }
+
+    // the Kado points of a star of the player on the game of the run in its period: the value of its colour when it is
+    // won (a red star from nothing: green, orange and red, SiteSettings::starRewards), all of it taken back when it is
+    // lost (the run found cheated, deleted), paid again when it comes back
+    private function payStar(Run $run, int $star, bool $won): void
+    {
+        $owed = $won ? max(0, app(SiteSettings::class)->starRewards()[$star] ?? 0) : 0;
+        $source = ['game star', "{$run->period_id}-{$run->game_id}-{$star}"];
+        $this->ledger->settle($run->user_id, $source, $owed, KadoPointReason::STAR_REWARD, KadoPointReason::STAR_REWARD_TAKEN_BACK, $run->period_id);
     }
 
     // a run in or out of the leaderboards: the promotions computed again, the pages showing them, the stars of the player

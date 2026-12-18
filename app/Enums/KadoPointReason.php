@@ -12,6 +12,9 @@ enum KadoPointReason: string
     case CHEATED_RUN = 'cheated run';
     case DELETED_RUN = 'deleted run';
     case RESTORED_RUN = 'restored run';
+    // a star won on a game in a period, or lost again with the run that gave it (source: the star, RunOutcome)
+    case STAR_REWARD = 'star reward';
+    case STAR_REWARD_TAKEN_BACK = 'star reward taken back';
     // a level of an achievement reached, or lost again (source: the level)
     case ACHIEVEMENT = 'achievement';
     case ACHIEVEMENT_TAKEN_BACK = 'achievement taken back';
@@ -21,8 +24,6 @@ enum KadoPointReason: string
     case POIDS_PLUME_SHARED_POOL = 'poids plume shared pool';
     case CLAN_RANKING = 'clan ranking';
     case DAILY_RANKING = 'daily ranking';
-    // the stars of the period (source: the period)
-    case STAR_REWARD = 'star reward';
     // what a player buys
     case CLAN_CREATION = 'clan creation';
     case CLAN_APPLICATION = 'clan application';
@@ -43,7 +44,6 @@ enum KadoPointReason: string
             self::POIDS_PLUME_SHARED_POOL,
             self::CLAN_RANKING,
             self::DAILY_RANKING,
-            self::STAR_REWARD,
             self::CLAN_APPLICATION_REFUND => true,
             default => false,
         };

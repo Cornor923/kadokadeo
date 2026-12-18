@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\KadoPointReason;
 use App\Models\Clan;
 use App\Models\ClanMemberStat;
 use App\Models\DailyRankingResult;
@@ -10,9 +11,9 @@ use App\Models\League;
 use App\Models\LeaguePromotion;
 use App\Models\Period;
 use App\Models\PoidsPlumeResult;
-use App\Models\StarRewardResult;
 use App\Models\User;
 use App\Models\UserStar;
+use App\Services\KadoLedger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -110,9 +111,15 @@ class PeriodSummaryTest extends TestCase
             ->assertJsonPath('data.total', 420);
     }
 
+    // what the stars brought during the period (RunOutcome), less what was taken back with a cheated run
     public function test_the_reward_of_the_stars_is_in_the_summary_and_its_total(): void
     {
-        StarRewardResult::create(['period_id' => $this->last->id, 'user_id' => $this->player->id, 'green_stars' => 3, 'orange_stars' => 1, 'red_stars' => 1, 'purple_stars' => 0, 'kado_points' => 9]);
+        $ledger = app(KadoLedger::class);
+        $ledger->credit($this->player, 7, KadoPointReason::STAR_REWARD, ['game star', "{$this->last->id}-1-0"], $this->last->id);
+        $ledger->credit($this->player, 4, KadoPointReason::STAR_REWARD, ['game star', "{$this->last->id}-2-0"], $this->last->id);
+        $ledger->debit($this->player, 2, KadoPointReason::STAR_REWARD_TAKEN_BACK, ['game star', "{$this->last->id}-2-0"], $this->last->id);
+        // (the stars of another period are not counted)
+        $ledger->credit($this->player, 50, KadoPointReason::STAR_REWARD, ['game star', "{$this->older->id}-1-0"], $this->older->id);
         PoidsPlumeResult::create(['period_id' => $this->last->id, 'user_id' => $this->player->id, 'game_ids' => [], 'feathers_count' => 1, 'reward' => 100]);
 
         $this->actingAs($this->viewer, 'sanctum')

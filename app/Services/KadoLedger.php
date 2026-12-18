@@ -49,7 +49,7 @@ class KadoLedger
 
     // what a source gave the player brought to $owed (0: all of it taken back), with $up for what is given and $down for
     // what is taken. Called again, it changes nothing more. Returns the change
-    public function settle(User|int $user, Model $source, int $owed, KadoPointReason $up, KadoPointReason $down, ?int $periodId = null): int
+    public function settle(User|int $user, Model|array $source, int $owed, KadoPointReason $up, KadoPointReason $down, ?int $periodId = null): int
     {
         return DB::transaction(function () use ($user, $source, $owed, $up, $down, $periodId) {
             $this->lock($user);

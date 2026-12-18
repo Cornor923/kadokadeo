@@ -24,8 +24,8 @@ class SiteSettings extends Settings
     // kado points of a point of the daily ranking, paid at the close of the period (App\Services\DailyRankingService)
     public int $daily_ranking_kado_per_point;
 
-    // kado points of a star of each colour won in a period, paid at its close (App\Services\StarRewardService): a star
-    // also brings the points of the colours below it. All at 0: nothing is paid
+    // kado points of a star of each colour won on a game in a period, paid when the run that wins it ends and taken back
+    // with it (App\Services\RunOutcome): a star also brings the points of the colours below it. All at 0: nothing is paid
     public int $star_reward_green;
 
     public int $star_reward_orange;
@@ -63,13 +63,14 @@ class SiteSettings extends Settings
     }
 
     /**
-     * The kado points of a green, orange and red star, in that order (the paliers of a game page).
+     * The kado points of a green, orange, red and purple star, by star (GamePeriodStar::star; the paliers of a game
+     * page show the first three).
      *
      * @return list<int>
      */
     public function starRewards(): array
     {
-        return [$this->star_reward_green, $this->star_reward_orange, $this->star_reward_red];
+        return [$this->star_reward_green, $this->star_reward_orange, $this->star_reward_red, $this->star_reward_purple];
     }
 
     // the price of a theme of config kado.themes, -1 when there is no such theme

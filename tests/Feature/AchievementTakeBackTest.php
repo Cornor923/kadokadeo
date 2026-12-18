@@ -18,12 +18,13 @@ use App\Settings\AntiCheatSettings;
 use App\Settings\SiteSettings;
 use Database\Seeders\AchievementsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\WithoutStarRewards;
 use Tests\TestCase;
 use Tests\Unit\ReplayHeaderTest;
 
 class AchievementTakeBackTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, WithoutStarRewards;
 
     // the stats of a game of Bactery: 5 stars, 25 bacteria (no level of few_bacteria), 20 stones
     private const HONEST = ['k' => 50, 'm' => 25, 'w' => 20, 'b' => 5];

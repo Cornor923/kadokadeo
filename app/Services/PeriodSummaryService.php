@@ -2,20 +2,21 @@
 
 namespace App\Services;
 
+use App\Enums\KadoPointReason;
 use App\Models\ClanMemberStat;
 use App\Models\DailyRankingResult;
 use App\Models\LeaguePromotion;
 use App\Models\Period;
 use App\Models\PoidsPlumeResult;
-use App\Models\StarRewardResult;
 use App\Models\User;
+use App\Models\UserPoint;
 use App\Models\UserStar;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
  * The summary of a finished period for a player (the tab « dernière période » of the profile): the Kado points it
- * brought at its close (the ranking of their clan, the promotions in the leagues, the feathers, the daily game, the stars), the
- * stars of the period, and their ranking in each game.
+ * brought at its close (the ranking of their clan, the promotions in the leagues, the feathers, the daily game), what
+ * its stars brought during the period (paid at the end of each run, RunOutcome), its stars, and their ranking in each game.
  */
 class PeriodSummaryService
 {
@@ -60,10 +61,12 @@ class PeriodSummaryService
             ->where('user_id', $user->id)
             ->where('period_id', $period->id)
             ->first();
-        $starReward = StarRewardResult::query()
+        // (what was taken back with a run found cheated or deleted is not counted)
+        $starsReward = (int) UserPoint::query()
             ->where('user_id', $user->id)
             ->where('period_id', $period->id)
-            ->first();
+            ->whereIn('reason', [KadoPointReason::STAR_REWARD->value, KadoPointReason::STAR_REWARD_TAKEN_BACK->value])
+            ->sum('delta');
         $stars = UserStar::query()
             ->where('user_id', $user->id)
             ->where('period_id', $period->id)
@@ -73,7 +76,7 @@ class PeriodSummaryService
         $promotionsReward = (int) $promotions->sum('promotion_reward');
         $feathersReward = $feathers?->reward ?: null;
         $dailyRankingReward = $dailyRanking?->reward ?: null;
-        $starsReward = $starReward?->kado_points ?: null;
+        $starsReward = $starsReward > 0 ? $starsReward : null;
 
         $rankings = EloquentCollection::make($this->rankings->bestRunsOf($user, $period->id))->load('game');
 
