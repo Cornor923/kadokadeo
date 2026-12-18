@@ -945,6 +945,69 @@ class ClanTest extends TestCase
         $this->assertSame(17, ClanPeriodScore::query()->where('clan_id', $clan->id)->value('mission_score'));
     }
 
+    // the missions of the same number in a period are its attempts (failed, replaced, then the last one), numbered in the
+    // order they were made; the mission in progress counts, and the next period starts again from 1
+    public function test_the_attempts_of_a_mission_number(): void
+    {
+        ClanSettings::fake(['bonus_chance' => 0]);
+        $period = $this->period();
+        $leader = User::factory()->create();
+        $clan = Clan::factory()->withLeader($leader)->create();
+        Game::factory()->count(8)->create();
+        $missionService = app(ClanMissionService::class);
+        Sanctum::actingAs($leader);
+
+        // a single mission
+        $this->getJson("/api/clans/{$clan->id}/missions")->assertOk()
+            ->assertJsonPath('data.mission.number', 1)
+            ->assertJsonPath('data.mission.attempt', 1)
+            ->assertJsonPath('data.mission.attempts', 1);
+
+        // failed: the next one is attempt 2, and the failed one becomes attempt 1
+        $this->travel(25)->hours();
+        $this->getJson("/api/clans/{$clan->id}/missions")->assertOk()
+            ->assertJsonPath('data.mission.number', 1)
+            ->assertJsonPath('data.mission.attempt', 2)
+            ->assertJsonPath('data.mission.attempts', 2)
+            ->assertJsonPath('data.missions.0.status', ClanMission::FAILED)
+            ->assertJsonPath('data.missions.0.attempt', 1)
+            ->assertJsonPath('data.missions.0.attempts', 2);
+
+        // replaced ("Régénérer la mission", as "Mission suivante")
+        $missionService->regenerateMission($clan);
+        $mission = $this->getJson("/api/clans/{$clan->id}/missions")->assertOk()
+            ->assertJsonPath('data.mission.attempt', 3)
+            ->assertJsonPath('data.mission.attempts', 3)
+            ->assertJsonPath('data.missions.0.status', ClanMission::SKIPPED)
+            ->assertJsonPath('data.missions.0.attempt', 2)
+            ->assertJsonPath('data.missions.0.attempts', 3)
+            ->assertJsonPath('data.missions.1.attempt', 1)
+            ->assertJsonPath('data.missions.1.attempts', 3)
+            ->json('data.mission');
+
+        // completed: the next number has a single attempt
+        foreach ($mission['steps'] as $step) {
+            $this->postJson("/api/clan-mission-steps/{$step['id']}/play")->assertCreated();
+            $this->playClanRun($leader, Game::query()->find($step['game']['id']), $period, $step['target_score']);
+        }
+        $this->getJson("/api/clans/{$clan->id}/missions")->assertOk()
+            ->assertJsonPath('data.mission.number', 2)
+            ->assertJsonPath('data.mission.attempt', 1)
+            ->assertJsonPath('data.mission.attempts', 1)
+            ->assertJsonPath('data.missions.0.status', ClanMission::COMPLETED)
+            ->assertJsonPath('data.missions.0.attempt', 3)
+            ->assertJsonPath('data.missions.0.attempts', 3);
+
+        // the next period: mission 1 again, a single attempt
+        $this->travelTo($period->end_at->clone()->addMinute());
+        Period::factory()->create(['start_at' => now()->startOfDay(), 'end_at' => now()->addDays(13)->endOfDay()]);
+        $this->getJson("/api/clans/{$clan->id}/missions")->assertOk()
+            ->assertJsonPath('data.mission.number', 1)
+            ->assertJsonPath('data.mission.attempt', 1)
+            ->assertJsonPath('data.mission.attempts', 1)
+            ->assertJsonCount(0, 'data.missions');
+    }
+
     // the top difficulty goes up by a quarter of star with each mission from half the first star, then by 10 % of the way to
     // the "Score 1500" of the game beyond the red star; the other steps start from half the first star
     public function test_the_paliers_get_higher_with_the_missions_completed(): void

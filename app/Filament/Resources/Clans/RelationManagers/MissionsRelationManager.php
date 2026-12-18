@@ -41,7 +41,7 @@ class MissionsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->with('steps', 'bonus'))
+            ->modifyQueryUsing(fn ($query) => $query->withAttempts()->with('steps', 'bonus'))
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('period_id')
@@ -50,6 +50,10 @@ class MissionsRelationManager extends RelationManager
                 TextColumn::make('number')
                     ->label('N°')
                     ->sortable(),
+                // the missions of the same number in the period (failed, replaced, then the last one)
+                TextColumn::make('attempt')
+                    ->label('Essai')
+                    ->state(fn (ClanMission $record) => "{$record->attempt} / {$record->attempts}"),
                 TextColumn::make('status')
                     ->label('Statut')
                     ->badge()

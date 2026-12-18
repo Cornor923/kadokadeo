@@ -71,6 +71,10 @@ class ClanAdminTest extends TestCase
         $this->assertSame(3, $new->number);
         $this->assertNotSame($old->id, $new->id);
         $this->assertSame(12, ClanPeriodScore::query()->where('clan_id', $this->clan->id)->value('mission_score'));
+        // the attempts of the number 3
+        $this->relation(MissionsRelationManager::class)
+            ->assertTableColumnStateSet('attempt', '1 / 2', $old)
+            ->assertTableColumnStateSet('attempt', '2 / 2', $new);
     }
 
     public function test_a_clan_without_mission_gets_one(): void

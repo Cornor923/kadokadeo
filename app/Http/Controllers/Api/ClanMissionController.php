@@ -54,19 +54,24 @@ class ClanMissionController extends Controller implements HasMiddleware
         $listGames = Game::query()->whereIn('id', $lists['banned']->concat($lists['forced']))->get(['id', 'name'])->keyBy('id');
         $gameList = fn ($ids) => $ids->map(fn (int $id) => $listGames->get($id)?->only(['id', 'name']))->filter()->values();
         $viewerId = $request->user()->id;
+        // the missions of the period, the one in progress included (it counts in the attempts of its number)
+        $missions = ClanMission::query()
+            ->withAttempts()
+            ->where('clan_id', $clan->id)
+            ->where('period_id', $period->id)
+            ->with('bonus')
+            ->orderByDesc('id')
+            ->get();
+        $attempts = ($mission ? $missions->firstWhere('id', $mission->id)?->only(['attempt', 'attempts']) : null) ?? [];
 
         return [
             'data' => [
-                'mission' => $mission ? $this->missionData($mission->load('steps.game', 'steps.completedBy', 'steps.reservedBy'), $viewerId, $isMember) : null,
-                'missions' => ClanMission::query()
-                    ->where('clan_id', $clan->id)
-                    ->where('period_id', $period->id)
+                'mission' => $mission ? $this->missionData($mission->load('steps.game', 'steps.completedBy', 'steps.reservedBy'), $viewerId, $isMember) + $attempts : null,
+                'missions' => $missions
                     ->where('status', '!=', ClanMission::ACTIVE)
-                    ->with('bonus')
-                    ->orderByDesc('id')
-                    ->get()
+                    ->values()
                     ->map(fn (ClanMission $mission) => [
-                        ...$mission->only(['id', 'number', 'status', 'points', 'double_points']),
+                        ...$mission->only(['id', 'number', 'status', 'points', 'double_points', 'attempt', 'attempts']),
                         'completed_at' => $mission->completed_at?->toIso8601String(),
                         // the option won with the mission, if any
                         'bonus' => $isMember && $mission->bonus ? $this->bonusData($mission->bonus) + ['used' => $mission->bonus->used_at !== null] : null,

@@ -55,6 +55,15 @@ const statusLabels = computed(() => ({
   failed: t('clan_missions.status_failed'),
   skipped: t('clan_missions.status_skipped'),
 }))
+// "Mission 9 – essai 2" when the period has several missions of its number (failed, replaced), the one in progress included
+const missionTitle = (m) =>
+  m.attempts > 1 ? t('clan_missions.mission_attempt', { number: m.number, attempt: m.attempt }) : t('clan_missions.mission', { number: m.number })
+const missionStatus = (m) => {
+  const status = statusLabels.value[m.status] ?? m.status
+  return m.attempts > 1
+    ? t('clan_missions.mission_attempt_status', { number: m.number, attempt: m.attempt, status })
+    : t('clan_missions.mission_status', { number: m.number, status })
+}
 // the options of the same kind shown once with their count ("x3"): the first one is used
 const stackedBonuses = computed(() => {
   const byType = new Map()
@@ -100,7 +109,7 @@ const confirmBonus = () => {
       </i18n-t>
 
       <template v-if="mission">
-        <KadoSectionTitle>{{ $t('clan_missions.mission', { number: mission.number }) }}</KadoSectionTitle>
+        <KadoSectionTitle>{{ missionTitle(mission) }}</KadoSectionTitle>
         <i18n-t v-if="isMember" keypath="clan_missions.rules_member" tag="p">
           <template #countdown><ClanCountdown :until="mission.expires_at" class="font-bold" @done="load" /></template>
           <template #reward><Number :value="mission.reward" color="violet" /></template>
@@ -247,7 +256,7 @@ const confirmBonus = () => {
         <KadoSectionTitle>{{ $t('clan_missions.period_missions') }}</KadoSectionTitle>
         <ul class="list-inside list-kado ml-4 space-y-1">
           <li v-for="m in data.missions" :key="m.id">
-            {{ $t('clan_missions.mission_status', { number: m.number, status: statusLabels[m.status] ?? m.status }) }}
+            {{ missionStatus(m) }}
             <template v-if="m.status === 'completed'">
               <i18n-t keypath="clan_missions.points_double" tag="span">
                 <template #points><Number :value="m.points" color="violet" signed /></template>
