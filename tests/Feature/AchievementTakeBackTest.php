@@ -29,7 +29,7 @@ class AchievementTakeBackTest extends TestCase
     // the stats of a game of Bactery: 5 stars, 25 bacteria (no level of few_bacteria), 20 stones
     private const HONEST = ['k' => 50, 'm' => 25, 'w' => 20, 'b' => 5];
 
-    // 70 stones (stones: 1.000 points) and 0 bacteria (few_bacteria: 1.600 points)
+    // 70 stones (stones: 400 points) and 0 bacteria (few_bacteria: 640 points)
     private const FORGED = ['k' => 25, 'm' => 0, 'w' => 70, 'b' => 5];
 
     private Game $game;
@@ -72,23 +72,23 @@ class AchievementTakeBackTest extends TestCase
     {
         $this->countedRun(self::HONEST);
         $this->countedRun(self::HONEST);
-        // total_stars at 10: its first level, 100 points
-        $this->assertSame(100, $this->points());
+        // total_stars at 10: its first level, 40 points
+        $this->assertSame(40, $this->points());
 
         $forged = $this->countedRun(self::FORGED);
-        $this->assertSame(2700, $this->points());
+        $this->assertSame(1080, $this->points());
         $this->assertSame(70, $this->progress('stones')->current_value);
 
         app(AchievementService::class)->takeBackRun($forged);
 
-        $this->assertSame(100, $this->points());
+        $this->assertSame(40, $this->points());
         $this->assertSame(20, $this->progress('stones')->current_value);
         $this->assertSame(0, $this->progress('stones')->completed_level);
         $this->assertNull($this->progress('few_bacteria')->completed_at);
         // the sum of the honest runs, and their level
         $this->assertSame(10, $this->progress('total_stars')->current_value);
         $this->assertSame(1, $this->progress('total_stars')->completed_level);
-        $this->assertSame(2600, -(int) $this->user->userPoints()->where('reason', 'achievement taken back')->where('source_type', AchievementLevel::class)->sum('delta'));
+        $this->assertSame(1040, -(int) $this->user->userPoints()->where('reason', 'achievement taken back')->where('source_type', AchievementLevel::class)->sum('delta'));
     }
 
     public function test_it_takes_back_once(): void
@@ -124,7 +124,7 @@ class AchievementTakeBackTest extends TestCase
 
         $this->assertSame(10, $this->progress('total_stars')->current_value);
         $this->assertSame(1, $this->progress('total_stars')->completed_level);
-        $this->assertSame(100, $this->points());
+        $this->assertSame(40, $this->points());
     }
 
     public function test_a_run_found_cheated_gives_nothing_anymore(): void
