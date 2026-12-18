@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * The only writer of the Kado points of the players: the balance (users.kado_points) and its history (user_points,
  * one row by change, with its reason and its source). Each change locks the player, writes both, and tells his menus
- * once committed (UserCountersChanged). A User given is updated too (its kado_points).
+ * once committed (UserCountersChanged). A User given is updated too (its kado_points). Apart from that, wipe puts every
+ * player back to 0 at once (no event).
  *
  * A source is the model the points come from (a run, a promotion...), or [type, id] for what is not one (a theme).
  * Amounts are positive; 0 changes nothing and returns null.
@@ -61,6 +62,16 @@ class KadoLedger
 
             return $change;
         });
+    }
+
+    // every player back to 0 points, the history deleted (« Réinitialiser ligues et points Kado »). What was paid once
+    // by source is forgotten with it: a source paid before is paid again (a run whose cheat is cleared). The pages show
+    // the new balance at their next load (no UserCountersChanged: one by player)
+    public function wipe(): void
+    {
+        // every player locked first (no WHERE: a change running now is waited for, its row then seen by the delete)
+        User::query()->toBase()->update(['kado_points' => 0]);
+        UserPoint::query()->delete();
     }
 
     // the sum of the rows of a source for the player (of these reasons only when given)

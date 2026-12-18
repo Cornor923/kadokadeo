@@ -6,6 +6,9 @@ use App\Events\PeriodStarted;
 use App\Models\Period;
 use App\Support\Realtime;
 use Carbon\CarbonInterface;
+use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -56,17 +59,28 @@ class PeriodClosure
         return [$next, $complete];
     }
 
+    // held while a close runs (kado:prepare-new-period), and by what must not run meanwhile (a reward paid twice)
+    public function lock(): Lock
+    {
+        return Cache::lock('kado:prepare-new-period', 7200);
+    }
+
     // the rewards of the periods whose close stopped before its end, given; false when one failed again
     public function resume(): bool
     {
         $complete = true;
-        foreach (Period::query()->whereNotNull('closed_steps')->orderBy('id')->get() as $period) {
-            if (!$this->isClosed($period)) {
-                $complete = $this->reward($period) && $complete;
-            }
+        foreach ($this->unfinished() as $period) {
+            $complete = $this->reward($period) && $complete;
         }
 
         return $complete;
+    }
+
+    // the periods whose close stopped before its end (resume gives the rest)
+    /** @return Collection<int, Period> */
+    public function unfinished(): Collection
+    {
+        return Period::query()->whereNotNull('closed_steps')->orderBy('id')->get()->reject(fn (Period $period) => $this->isClosed($period))->values();
     }
 
     public function isClosed(Period $period): bool

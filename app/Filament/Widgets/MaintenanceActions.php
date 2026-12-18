@@ -57,6 +57,35 @@ class MaintenanceActions extends Widget
         }
     }
 
+    // everybody back in the beginner league with 0 Kado points (kado:reset-leagues-and-points)
+    public function resetLeaguesAndPoints(): void
+    {
+        try {
+            if (Artisan::call('kado:reset-leagues-and-points') !== 0) {
+                Notification::make()
+                    ->title('Réinitialisation refusée.')
+                    ->body('Une clôture de période est en cours ou n’est pas terminée, ou aucune période n’est ouverte. Réessayez une fois la clôture faite (elle passe toutes les heures).')
+                    ->danger()
+                    ->send();
+
+                return;
+            }
+
+            Notification::make()
+                ->title('Ligues et points Kado réinitialisés.')
+                ->success()
+                ->send();
+        } catch (Throwable $exception) {
+            report($exception);
+
+            Notification::make()
+                ->title('Impossible de réinitialiser les ligues et les points Kado.')
+                ->body('Consultez les logs pour plus de détails, puis réessayez.')
+                ->danger()
+                ->send();
+        }
+    }
+
     public function syncAchievements(): void
     {
         try {

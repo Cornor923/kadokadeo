@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Models\Period;
 use App\Services\PeriodClosure;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Cache;
 
 // every hour (routes/console.php): the rewards of a close that stopped before its end given again, and the last
 // period closed once it is over, the next one opened from the Monday of the week (App\Services\PeriodClosure)
@@ -18,7 +17,7 @@ class PrepareNewPeriod extends Command
     public function handle(PeriodClosure $closure): int
     {
         // (the schedule runs one at a time, this lock also stops one run by hand meanwhile: a reward paid twice)
-        $lock = Cache::lock('kado:prepare-new-period', 7200);
+        $lock = $closure->lock();
         if (!$lock->get()) {
             $this->info('Another close is running.');
 

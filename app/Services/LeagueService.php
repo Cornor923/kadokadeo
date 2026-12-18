@@ -9,6 +9,7 @@ use App\Models\League;
 use App\Models\LeagueMembership;
 use App\Models\LeaguePromotion;
 use App\Models\Period;
+use App\Models\Run;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -126,6 +127,51 @@ class LeagueService
             ->pluck('id')
             ->values()
             ->all();
+    }
+
+    // everybody back in the beginner league during $current (« Réinitialiser ligues et points Kado »): the leagues of
+    // every period and their promotions deleted
+    public function resetToBeginner(Period $current): void
+    {
+        LeaguePromotion::query()->delete();
+        LeagueMembership::query()->delete();
+        $this->putPeriodInBeginnerLeague($current);
+        // a run started during the reset read the leagues of before (and may have written its membership): done again
+        // once committed, which also forgets the promotions a page cached meanwhile from the leagues of before
+        DB::afterCommit(fn () => $this->putPeriodInBeginnerLeague($current));
+    }
+
+    // the runs of the period (the ones still played and the deleted ones too) ranked in the beginner league, with a
+    // membership for each game played (Rankings reads them); the other players fall back to the beginner league. Done
+    // again, it changes nothing more
+    private function putPeriodInBeginnerLeague(Period $current): void
+    {
+        $beginner = $this->getBeginnerLeague();
+        $now = now();
+        // (toBase: their updated_at stays)
+        $periodRuns = fn () => Run::query()->withTrashed()->where('period_id', $current->id)->toBase();
+
+        LeagueMembership::query()->where('period_id', $current->id)->update(['league_id' => $beginner->id]);
+        $periodRuns()->update(['league_id' => $beginner->id]);
+        $periodRuns()
+            ->select('user_id', 'game_id')
+            ->distinct()
+            ->orderBy('user_id')
+            ->orderBy('game_id')
+            ->chunk(1000, function ($played) use ($current, $beginner, $now) {
+                LeagueMembership::query()->insertOrIgnore($played->map(fn ($row) => [
+                    'user_id' => $row->user_id,
+                    'period_id' => $current->id,
+                    'game_id' => $row->game_id,
+                    'league_id' => $beginner->id,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ])->all());
+            });
+
+        foreach ($periodRuns()->distinct()->pluck('game_id') as $gameId) {
+            $this->rankings->forgetPromotions($gameId, $current->id);
+        }
     }
 
     public function closePeriod(Period $period, Period $nextPeriod): void
