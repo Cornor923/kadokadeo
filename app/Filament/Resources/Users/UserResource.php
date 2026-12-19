@@ -9,6 +9,7 @@ use App\Filament\Resources\Users\RelationManagers\AchievementProgressRelationMan
 use App\Filament\Resources\Users\RelationManagers\DailyRunsRelationManager;
 use App\Filament\Resources\Users\RelationManagers\RunsRelationManager;
 use App\Filament\Resources\Users\RelationManagers\SessionsRelationManager;
+use App\Filament\Resources\Users\RelationManagers\UserPointsRelationManager;
 use App\Filament\Resources\Users\Schemas\UserForm;
 use App\Filament\Resources\Users\Tables\UsersTable;
 use App\Models\User;
@@ -49,6 +50,7 @@ class UserResource extends Resource
             DailyRunsRelationManager::class,
             AchievementProgressRelationManager::class,
             SessionsRelationManager::class,
+            UserPointsRelationManager::class,
         ];
     }
 

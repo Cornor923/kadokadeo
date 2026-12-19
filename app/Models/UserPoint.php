@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/** @property-read Model|null $source */
 class UserPoint extends Model
 {
     protected $guarded = [];

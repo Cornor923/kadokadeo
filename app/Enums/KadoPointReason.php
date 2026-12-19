@@ -2,9 +2,11 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasLabel;
+
 // why the Kado points of a player changed (user_points.reason, App\Services\KadoLedger): the strings of the rows
 // already written, kept as they are. Not cast on App\Models\UserPoint: older rows may hold other reasons
-enum KadoPointReason: string
+enum KadoPointReason: string implements HasLabel
 {
     // a run that beat its contract (its source: the run)
     case CONTRACT_COMPLETED = 'contract completed';
@@ -32,6 +34,31 @@ enum KadoPointReason: string
     case THEME_PURCHASE = 'theme purchase';
     // given or taken back by an admin (source: the admin)
     case ADMIN_ADJUSTMENT = 'admin adjustment';
+
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::CONTRACT_COMPLETED => 'Contrat rempli',
+            self::CHEATED_RUN => 'Partie trichée',
+            self::DELETED_RUN => 'Partie supprimée',
+            self::RESTORED_RUN => 'Partie restaurée',
+            self::STAR_REWARD => 'Étoile gagnée',
+            self::STAR_REWARD_TAKEN_BACK => 'Étoile retirée',
+            self::ACHIEVEMENT => 'Succès',
+            self::ACHIEVEMENT_TAKEN_BACK => 'Succès retiré',
+            self::LEAGUE_PROMOTION => 'Promotion de ligue',
+            self::POIDS_PLUME_JACKPOT => 'Jackpot poids plume',
+            self::POIDS_PLUME_SHARED_POOL => 'Cagnotte partagée poids plume',
+            self::CLAN_RANKING => 'Classement de clan',
+            self::DAILY_RANKING => 'Classement journalier',
+            self::CLAN_CREATION => 'Création de clan',
+            self::CLAN_APPLICATION => 'Candidature de clan',
+            self::CLAN_APPLICATION_REFUND => 'Remboursement candidature',
+            self::CLAN_GAMES_PURCHASE => 'Achat de parties de clan',
+            self::THEME_PURCHASE => 'Achat de thème',
+            self::ADMIN_ADJUSTMENT => 'Ajustement admin',
+        };
+    }
 
     // paid once by source: a second credit of this reason for the same source gives nothing (an achievement level
     // lost then reached again, a run deleted then restored, are paid again)
