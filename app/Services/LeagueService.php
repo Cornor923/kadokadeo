@@ -29,56 +29,38 @@ class LeagueService
         return League::query()->where('level', 5)->firstOrFail();
     }
 
-    public function getCurrentLeagueFor(User $user, Game $game, Period $period): League
+    /** The league the user is in for each game (with fallback: previous period, then beginner): [game_id => League] */
+    public function leagueFor(User $user, Period $period, ?array $games = null): array
     {
-        $membership = LeagueMembership::query()
+        $gameIds = $games ? array_map(fn (Game $game) => $game->id, $games) : null;
+
+        $query = LeagueMembership::query()
             ->with('league')
             ->where('user_id', $user->id)
-            ->where('game_id', $game->id)
-            ->where('period_id', $period->id)
-            ->first();
-
-        if ($membership?->league) {
-            return $membership->league;
-        }
-
-        $latestMembership = LeagueMembership::query()
-            ->with('league')
-            ->where('user_id', $user->id)
-            ->where('game_id', $game->id)
-            ->where('period_id', '<', $period->id)
-            ->orderByDesc('period_id')
-            ->first();
-
-        return $latestMembership?->league ?? $this->getBeginnerLeague();
-    }
-
-    // getCurrentLeagueFor of every game at once: [game_id => League]
-    public function getCurrentLeaguesForGames(User $user, EloquentCollection $games, Period $period): array
-    {
-        $memberships = LeagueMembership::query()
-            ->with('league')
-            ->where('user_id', $user->id)
-            ->whereIn('game_id', $games->modelKeys())
             ->where('period_id', '<=', $period->id)
-            ->orderByDesc('period_id')
-            ->get();
+            ->orderByDesc('period_id');
+        if ($gameIds !== null) {
+            $query->whereIn('game_id', $gameIds);
+        }
+        $memberships = $query->get();
+
         $current = $memberships->where('period_id', $period->id)->keyBy('game_id');
-        // (the latest one before the period, whatever its league: like getCurrentLeagueFor)
         $latest = $memberships->where('period_id', '<', $period->id)->unique('game_id')->keyBy('game_id');
-        // (read once, for the games never played)
+
         $beginner = null;
         $leagues = [];
-        foreach ($games as $game) {
-            $leagues[$game->id] = $current->get($game->id)?->league
-                ?? $latest->get($game->id)?->league
+        $ids = $gameIds ?? $current->keys()->merge($latest->keys())->unique()->all();
+        foreach ($ids as $id) {
+            $leagues[$id] = $current->get($id)?->league
+                ?? $latest->get($id)?->league
                 ?? ($beginner ??= $this->getBeginnerLeague());
         }
 
         return $leagues;
     }
 
-    public function getCurrentLeagues(User $user, ?int $periodId = null): array
+    /** The leagues the user has an explicit membership in (no fallback, no beginner default): [game_id => League] */
+    public function earnedLeagues(User $user, ?int $periodId = null): array
     {
         $memberships = LeagueMembership::query()
             ->with('league')
@@ -98,7 +80,7 @@ class LeagueService
 
     public function resolveMembership(User $user, Game $game, Period $period): LeagueMembership
     {
-        $league = $this->getCurrentLeagueFor($user, $game, $period);
+        $league = $this->leagueFor($user, $period, [$game])[$game->id];
 
         return $this->storeHighestMembership($user->id, $game->id, $period->id, $league);
     }

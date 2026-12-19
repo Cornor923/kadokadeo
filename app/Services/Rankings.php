@@ -315,7 +315,8 @@ class Rankings
             ->map(fn ($player, $index) => ['rank' => $index + 1] + $player);
     }
 
-    // a score brought between 0 and 1500 points V1 by the stars of its game (1000 at the green one, 1500 at score_rankv1)
+    // a score brought between 0 and 1500 points V1 by the stars of its game (1000 at the green one, 1500 at score_rankv1);
+    // mirrored client-side in resources/js/pages/competition/index.vue (scoreOn1500) for the interactive calculator
     public function scoreV1(int $score, array $thresholds, ?int $scoreRankV1 = null): int
     {
         if (count($thresholds) < 3) {

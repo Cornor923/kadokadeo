@@ -35,7 +35,7 @@ class GameScoreController extends Controller implements HasMiddleware
     public function index(Game $game, Rankings $rankings, LeagueService $leagueService)
     {
         $currentPeriod = Period::current()->first();
-        $league = $currentPeriod ? $leagueService->getCurrentLeagueFor(Auth::user(), $game, $currentPeriod) : null;
+        $league = $currentPeriod ? $leagueService->leagueFor(Auth::user(), $currentPeriod, [$game])[$game->id] : null;
         $scores = $rankings->leaderboard($game, $currentPeriod?->id, $league?->id)->take(10)->get();
         $personalBest = $rankings->bestRun($game, Auth::id());
         $personalBestForPeriod = $rankings->bestRun($game, Auth::id(), $currentPeriod?->id);
@@ -94,7 +94,7 @@ class GameScoreController extends Controller implements HasMiddleware
             ->orderBy('name')
             ->get();
         $scores = $rankings->bestScoresByGame($games, $user->id, $currentPeriod?->id);
-        $leagues = $currentPeriod ? $leagueService->getCurrentLeaguesForGames($user, $games, $currentPeriod) : [];
+        $leagues = $currentPeriod ? $leagueService->leagueFor($user, $currentPeriod, $games->all()) : [];
         $records = $games->map(fn (Game $game) => [
             'game' => [
                 'id' => $game->id,

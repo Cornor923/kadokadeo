@@ -66,7 +66,7 @@ class UserController extends Controller implements HasMiddleware
 
         $bestRuns = $rankings->bestRunsOf($user, $periodId)->keyBy('game_id');
         $bestRuns->load('game');
-        $currentLeagues = $leagueService->getCurrentLeagues($user, $periodId);
+        $currentLeagues = $leagueService->earnedLeagues($user, $periodId);
         $maxStars = $gameService->getMaxStarsCount();
 
         return UserResource::make($user)->additional([
