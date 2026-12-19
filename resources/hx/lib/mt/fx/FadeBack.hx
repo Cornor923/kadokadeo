@@ -5,11 +5,11 @@ import mt.bumdum9.Lib;
  * Removes slowly a colorTransform
  */
 class FadeBack extends mt.fx.Fx {
-	var root:flash.display.Sprite;
-	var ct:flash.geom.ColorTransform;
+	var root:arkadeo.DisplayObject;
+	var ct:arkadeo.ColorTransform;
 	var spc:Float;
 
-	public function new(mc,spc=0.1) {
+	public function new(mc:arkadeo.DisplayObject,spc=0.1) {
 		super();
 		root = mc;
 		ct = root.transform.colorTransform;
@@ -20,7 +20,7 @@ class FadeBack extends mt.fx.Fx {
 		super.update();
 		coef = Math.min(coef + spc, 1);
 		var c = 1-curve(coef);
-		root.transform.colorTransform = new flash.geom.ColorTransform(
+		root.transform.colorTransform = new arkadeo.ColorTransform(
 			(1 - c) + ct.redMultiplier 	 * c,
 			(1 - c) + ct.greenMultiplier * c,
 			(1 - c) + ct.blueMultiplier  * c,
