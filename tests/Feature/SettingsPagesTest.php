@@ -132,6 +132,50 @@ class SettingsPagesTest extends TestCase
         $this->assertSame(-1, $settings->themePrice('nope'));
     }
 
+    public function test_the_admin_sets_the_contract_of_the_daily_game(): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        Game::factory()->create(['name' => 'Interwheel', 'stars' => [16847, 28881, 34898], 'score_rankv1' => 58000]);
+        $this->get('/admin/manage-site-settings')->assertOk()->assertSee('Contrat du jour')->assertSee('Interwheel');
+
+        Livewire::test(ManageSiteSettings::class)
+            ->assertSet('data.daily_contract_lambda', 2)
+            ->assertSet('data.daily_contract_kado_exponent', 2.2)
+            ->assertSet('data.daily_contract_kado_min', 1)
+            ->assertSet('data.daily_contract_kado_max', 500)
+            ->set('data.daily_contract_lambda', '1.5')
+            ->set('data.daily_contract_kado_exponent', '3')
+            ->set('data.daily_contract_kado_min', '9')
+            ->set('data.daily_contract_kado_max', '1000')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $settings = app(SiteSettings::class)->refresh();
+        $this->assertSame(1.5, $settings->daily_contract_lambda);
+        $this->assertSame(3.0, $settings->daily_contract_kado_exponent);
+        $this->assertSame([9, 1000], [$settings->daily_contract_kado_min, $settings->daily_contract_kado_max]);
+    }
+
+    public function test_the_contract_of_the_daily_game_refuses_what_gives_no_curve(): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+
+        Livewire::test(ManageSiteSettings::class)
+            ->set('data.daily_contract_lambda', 0)
+            ->set('data.daily_contract_kado_exponent', -1)
+            ->set('data.daily_contract_kado_min', 0)
+            ->set('data.daily_contract_kado_max', 1.5)
+            ->call('save')
+            ->assertHasErrors(['data.daily_contract_lambda', 'data.daily_contract_kado_exponent', 'data.daily_contract_kado_min', 'data.daily_contract_kado_max']);
+
+        // the maximum below the minimum
+        Livewire::test(ManageSiteSettings::class)
+            ->set('data.daily_contract_kado_min', '10')
+            ->set('data.daily_contract_kado_max', '9')
+            ->call('save')
+            ->assertHasErrors(['data.daily_contract_kado_max']);
+    }
+
     public function test_the_admin_sets_the_sale_of_the_skins(): void
     {
         $this->actingAs(User::factory()->create(['is_admin' => true]));
