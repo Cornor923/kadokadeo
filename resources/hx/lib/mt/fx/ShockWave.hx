@@ -1,22 +1,22 @@
 package mt.fx;
 
 import mt.bumdum9.Lib;
-import flash.display.GradientType;
+import arkadeo.GradientType;
 
-class ShockWave extends mt.fx.Part<SP> { // }
+class ShockWave extends mt.fx.Part<arkadeo.Sprite> { // }
 	var spc:Float;
 	var fadeStart:Float;
 	var min:Float;
 	var max:Float;
 	var scy:Float;
 
-	public var colors:Array<UInt>;
+	public var colors:Array<Int>;
 	public var alphaRatio:Float;
 
 	var hole:{centerCoef:Float};
 
 	public function new(min, max, spc = 0.1, fadeStart = 0.0, scy = 1.0) {
-		super(new SP());
+		super(new arkadeo.Sprite());
 		this.min = min;
 		this.max = max;
 		this.spc = spc;
@@ -39,7 +39,7 @@ class ShockWave extends mt.fx.Part<SP> { // }
 		gfx.clear();
 
 		if (colors.length > 1) {
-			var m = new Matrix();
+			var m = new arkadeo.Matrix();
 			m.createGradientBox(100, 100, 0, -50, -50);
 			gfx.beginGradientFill(RADIAL, colors, [0, 1], [Std.int(alphaRatio * 0xFF), 0xFF], m);
 		} else {

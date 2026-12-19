@@ -10,11 +10,11 @@ class Flash extends Fx{//}
 	public var additive:Bool;
 
 	var speed:Float;
-	var root:flash.display.DisplayObject;
+	var root:arkadeo.DisplayObject;
 	var first:Bool;
 	var power:Float;
 
-	public function new(mc, sp=0.1, ?color, power=1.0 ) {
+	public function new(mc:arkadeo.DisplayObject, sp=0.1, ?color, power=1.0 ) {
 		this.color = color;
 		this.power = power;
 		super();
@@ -54,20 +54,20 @@ class Flash extends Fx{//}
 			o.r = Std.int(o.r*c*power);
 			o.g = Std.int(o.g*c*power);
 			o.b = Std.int(o.b*c*power);
-			root.transform.colorTransform = new CT(1,1,1,1,o.r,o.g,o.b,0);
+			root.transform.colorTransform = new arkadeo.ColorTransform(1,1,1,1,o.r,o.g,o.b,0);
 		}else {
 			Col.setPercentColor(root, c*power, color);
 		}
 
 
 		if( dataGlow != null ) {
-			root.filters = null
+			root.filters = null;
 			var col = color;
 			if( col == null ) color = 0xFFFFFF;
 			if( dataGlow.color != null ) col = dataGlow.color;
 			var bl:Float = dataGlow.bl * c;
 			var str:Float = dataGlow.str * c;
-			if( coef > 0 ) root.filters = [new flash.filters.GlowFilter(col,1,bl,bl,str)];
+			if( coef > 0 ) root.filters = [new arkadeo.GlowFilter(col,1,bl,bl,str)];
 		}
 
 	}
