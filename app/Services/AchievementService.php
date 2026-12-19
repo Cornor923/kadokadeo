@@ -12,6 +12,7 @@ use App\Enums\KadoPointReason;
 use App\Http\Resources\AchievementLevelResource;
 use App\Models\Achievement;
 use App\Models\AchievementEvent;
+use App\Models\AchievementLevel;
 use App\Models\Game;
 use App\Models\Run;
 use App\Models\User;
@@ -109,10 +110,21 @@ class AchievementService
      */
     public function takeBackRun(Run $run): void
     {
-        DB::transaction(function () use ($run) {
+        DB::transaction(fn () => $this->takeBackSkins($run, $this->takeBackProgress($run)), 3);
+    }
+
+    /**
+     * takeBackRun without the skins: the levels lost.
+     *
+     * @return BaseCollection<int, AchievementLevel>
+     */
+    private function takeBackProgress(Run $run): BaseCollection
+    {
+        return DB::transaction(function () use ($run) {
+            $lost = new BaseCollection();
             $event = $this->runEvents($run->user_id)->where('source_id', (string) $run->id)->first();
             if (!$event) {
-                return;
+                return $lost;
             }
 
             $user = User::query()->findOrFail($run->user_id);
@@ -141,12 +153,34 @@ class AchievementService
                 $progress = $progresses->get($achievement->id);
                 $counted = $with[$achievement->id] ?? null;
                 if ($progress && $counted) {
-                    $this->takeBackFrom($user, $run, $achievement, $progress, $counted, $without[$achievement->id] ?? null);
+                    $lost->push(...$this->takeBackFrom($user, $run, $achievement, $progress, $counted, $without[$achievement->id] ?? null));
                 }
             }
 
             $event->delete();
-        }, 3);
+
+            return $lost;
+        });
+    }
+
+    /**
+     * The skins of the levels lost, whatever their reward and their skin of now (the one a level gave may be another one).
+     * Not of a level the player has: reached again meanwhile (correctRunStats).
+     *
+     * @param  BaseCollection<int, AchievementLevel>  $lost
+     */
+    private function takeBackSkins(Run $run, BaseCollection $lost): void
+    {
+        foreach ($lost as $level) {
+            $reached = UserAchievementProgress::query()
+                ->where('user_id', $run->user_id)
+                ->where('achievement_id', $level->achievement_id)
+                ->where('completed_level', '>=', $level->level)
+                ->exists();
+            if (!$reached) {
+                app(SkinService::class)->takeBack($run->user, $level);
+            }
+        }
     }
 
     // what the rules read in these stats is what they read in the stats of the run (the stats they don't read may differ:
@@ -164,13 +198,15 @@ class AchievementService
         return $given($run->score_details ?? []) == $given($stats);
     }
 
-    // the stats of a run that counted, read from its replay: it counts with them instead of the ones the game sent
+    // the stats of a run that counted, read from its replay: it counts with them instead of the ones the game sent. The
+    // skins go last: the one of a level kept stays worn, and is not announced again
     public function correctRunStats(Run $run, array $stats): void
     {
         DB::transaction(function () use ($run, $stats) {
-            $this->takeBackRun($run);
+            $lost = $this->takeBackProgress($run);
             $run->update(['score_details' => $stats]);
             $this->handleGameRunCompleted(new GameRunCompleted($run->user, $run->game, $run, $stats));
+            $this->takeBackSkins($run, $lost);
         });
     }
 
@@ -181,8 +217,12 @@ class AchievementService
             && $this->runEvents($run->user_id)->where('source_id', (string) $run->id)->exists();
     }
 
-    // the part of the progress of the player that comes from the run: what $counted (all its runs) has more than $left
-    private function takeBackFrom(User $user, Run $run, Achievement $achievement, UserAchievementProgress $progress, UserAchievementProgress $counted, ?UserAchievementProgress $left): void
+    /**
+     * The part of the progress of the player that comes from the run: what $counted (all its runs) has more than $left.
+     *
+     * @return Collection<int, AchievementLevel> the levels lost
+     */
+    private function takeBackFrom(User $user, Run $run, Achievement $achievement, UserAchievementProgress $progress, UserAchievementProgress $counted, ?UserAchievementProgress $left): Collection
     {
         $levelsLost = $this->levelOf($achievement, $counted->current_value) - $this->levelOf($achievement, $left->current_value ?? 0);
         $beforeLevel = $progress->completed_level;
@@ -195,13 +235,14 @@ class AchievementService
         }
         $progress->save();
 
-        $rewards = $achievement->levels
+        $lost = $achievement->levels
             ->where('level', '>', $progress->completed_level)
-            ->where('level', '<=', $beforeLevel)
-            ->where('reward', '>', 0);
-        foreach ($rewards as $level) {
+            ->where('level', '<=', $beforeLevel);
+        foreach ($lost->where('reward', '>', 0) as $level) {
             app(KadoLedger::class)->debit($user, $level->reward, KadoPointReason::ACHIEVEMENT_TAKEN_BACK, $level, $run->period_id);
         }
+
+        return $lost;
     }
 
     /**
@@ -395,6 +436,9 @@ class AchievementService
 
         foreach ($levels as $level) {
             app(KadoLedger::class)->credit($user, $level->reward, KadoPointReason::ACHIEVEMENT, $level, $periodId);
+            if ($level->skin !== null) {
+                app(SkinService::class)->grant($user, $level->skin, $level);
+            }
         }
     }
 

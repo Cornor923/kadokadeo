@@ -141,7 +141,7 @@ Un objectif propre à un jeu, atteint par une ou plusieurs runs.
 _À éviter_ : achievement, trophée, badge
 
 **Palier** :
-Un échelon d'un succès, avec son objectif et sa récompense en points Kado.
+Un échelon d'un succès, avec son objectif et sa récompense : des points Kado et, pour certains, un skin de pseudo.
 _À éviter_ : niveau
 
 ### Clans
@@ -232,7 +232,7 @@ _À éviter_ : clans de guerre (pour le classement des attaques)
 ### Monnaie
 
 **Points Kado** :
-La monnaie du site, gagnée par les contrats, les classements et les succès, dépensée pour les clans et les thèmes.
+La monnaie du site, gagnée par les contrats, les classements et les succès, dépensée pour les clans, les thèmes et les skins de pseudo.
 _À éviter_ : kadopoints, Kado (seul), points (seul)
 
 **Historique des points Kado** :
@@ -241,7 +241,11 @@ _À éviter_ : transactions, mouvements
 
 **Thème** :
 Une apparence du site ; le thème KadoKado est offert, les autres (Karbon) s'achètent une fois en points Kado.
-_À éviter_ : skin, mode sombre
+_À éviter_ : skin (réservé au skin de pseudo), mode sombre
+
+**Skin de pseudo** :
+Le style du pseudo d'un joueur (couleurs, contour, lueur), visible de tous ; il s'achète en points Kado, se gagne avec un palier ou se reçoit d'un admin, et chaque joueur en porte un seul ou aucun.
+_À éviter_ : thème, style, couleur de pseudo
 
 ### Modération
 

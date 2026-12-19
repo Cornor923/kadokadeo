@@ -217,6 +217,139 @@
   --color-twinoid-500: #4e5162;
   --color-twinoid-600: #3b4151;
   --color-twinoid-900: #1d2028;
+
+  /*
+   * The skins of the names (config kado.skins, components/UserName.vue). Their colours were chosen for the mockup the
+   * site validated (branch prototype/skins-pseudo), the ones of the palette above are named. Two gradients each: in the
+   * text, on the light backgrounds; "light", brighter, inside an outline or on a dark background.
+   */
+  --background-image-skin-piou-frais: linear-gradient(#f8689c, #c9084d);
+  --background-image-skin-piou-frais-light: linear-gradient(
+    #ffd3e1 10%,
+    var(--color-kado-pink-400) 50%,
+    var(--color-kado-pink-600)
+  );
+  --background-image-skin-splash: linear-gradient(#1fb0d6, #0a4fb0);
+  --background-image-skin-splash-light: linear-gradient(#d6fbff 10%, #4fd6f2 48%, #1c7fe0);
+  --color-skin-splash-outline: #0b3f78;
+  --background-image-skin-mandapomme: linear-gradient(#79b01a, #3c7404);
+  --background-image-skin-mandapomme-light: linear-gradient(#f3ffc4 10%, var(--color-kado-green-300) 48%, #5fa60a);
+  --color-skin-mandapomme-outline: #2f5600;
+  --color-skin-mandapomme-glow: #a4dc34;
+  --background-image-skin-lave: linear-gradient(#f09a00, #e2400a 55%, #a30f0f);
+  --background-image-skin-lave-light: linear-gradient(#fff04a 12%, #ff9a00 48%, #e5200b 88%);
+  --color-skin-lave-outline: #5e0f05;
+  --background-image-skin-medusa: linear-gradient(var(--color-white), #ffe0f4);
+  --color-skin-medusa-outline: #e0008f;
+  --color-skin-medusa-glow: #ff2fb0;
+  /* (they start and end with the same colour: they scroll without a seam) */
+  --background-image-skin-galaxie: linear-gradient(90deg, #5a2be0, #b03ce8, #2a5cf0, #5a2be0);
+  --background-image-skin-galaxie-light: linear-gradient(90deg, #7a4bff, #d65cff, #4b8bff, #7a4bff);
+  --color-skin-galaxie-outline: #1d1157;
+  --color-skin-galaxie-glow: #8a5cff;
+  /* the sepia of Interwheel, under its ink (public/gfx/skins/ink*.svg) */
+  --background-image-skin-encre: linear-gradient(#c88a28, #9a5a1c 60%, #6e3c14);
+  --background-image-skin-encre-light: linear-gradient(#f8dc94 12%, #dda443 50%, #a5672a);
+  --color-skin-encre-outline: #4a2a10;
+  --color-skin-encre-glow: #e8b95c;
+  /* the metal of Iron Chouquette and the light of its reactor, a reflection over it */
+  --background-image-skin-chouquette: linear-gradient(#b5a94f, #82773a 50%, #5d5526 54%, #8f8440);
+  --background-image-skin-chouquette-light: linear-gradient(#fffde0 8%, #e2d98f 46%, #958b48 54%, #eee7a8 92%);
+  --background-image-skin-chouquette-shine: linear-gradient(110deg, #d9cd7e00 42%, #d9cd7e 50%, #d9cd7e00 58%);
+  --background-image-skin-chouquette-shine-light: linear-gradient(110deg, #fff0 42%, var(--color-white) 50%, #fff0 58%);
+  --color-skin-chouquette-outline: #3f3b1c;
+  --color-skin-chouquette-glow: #16d5ee;
+  --background-image-skin-arc-en-ciel: linear-gradient(
+    90deg,
+    #ee4c00,
+    #ef8600 17%,
+    #cfae00 33%,
+    #62ab00 50%,
+    #3a66e0 67%,
+    #b400e6 84%,
+    #e4489e
+  );
+  --background-image-skin-arc-en-ciel-light: linear-gradient(
+    90deg,
+    #ff5a1c,
+    #ff9a1c 17%,
+    #ffe02a 33%,
+    #8fe01a 50%,
+    #5a8cff 67%,
+    #cf4bff 84%,
+    #ff7cc4
+  );
+  --color-skin-arc-en-ciel-outline: #2b2350;
+  --color-skin-arc-en-ciel-glow: #b48cff;
+  /* the tubes of Tubulo, cut sharply: green, orange, green, blue, green */
+  --background-image-skin-tubulo: linear-gradient(
+    90deg,
+    #25892b 27%,
+    #d27e00 27% 42%,
+    #25892b 42% 58%,
+    #3f3fd8 58% 73%,
+    #25892b 73%
+  );
+  --background-image-skin-tubulo-light: linear-gradient(
+    90deg,
+    #23be27 27%,
+    #ff9900 27% 42%,
+    #23be27 42% 58%,
+    #3f3fd8 58% 73%,
+    #23be27 73%
+  );
+  --background-image-skin-tubulo-dark: linear-gradient(
+    90deg,
+    #45d649 27%,
+    #ff9900 27% 42%,
+    #45d649 42% 58%,
+    #8f8fff 58% 73%,
+    #45d649 73%
+  );
+  /* (the light on the tubes, their shadow) */
+  --background-image-skin-tubulo-shade: linear-gradient(#fff9 12%, #fff0 46%, #0000 62%, #0004 90%);
+  --color-skin-tubulo-outline: #14501a;
+  --color-skin-tubulo-glow: #8ed64e;
+  --background-image-skin-premium: linear-gradient(#b84600, #e07f00 50%, #b84600);
+  --background-image-skin-premium-light: linear-gradient(#ff8a00, #ffc81a 30%, #fffbc0 50%, #ffc81a 70%, #ff8a00);
+  --color-skin-premium-outline: #b85600;
+  --color-skin-premium-glow: #ffc400;
+  --color-skin-premium-glow-deep: #ffb800;
+
+  --animate-skin-galaxie: skin-galaxie 14s linear infinite;
+  --animate-skin-chouquette: skin-chouquette 5s linear infinite;
+  --animate-skin-premium: skin-premium 3.5s linear infinite;
+
+  /* the stars, the gradient */
+  @keyframes skin-galaxie {
+    to {
+      background-position:
+        2.7em 0,
+        150% 0;
+    }
+  }
+
+  /* the reflection passes, then waits; the metal does not move */
+  @keyframes skin-chouquette {
+    from {
+      background-position:
+        130% 0,
+        0 0;
+    }
+
+    45%,
+    to {
+      background-position:
+        -30% 0,
+        0 0;
+    }
+  }
+
+  @keyframes skin-premium {
+    to {
+      background-position: 0 -200%;
+    }
+  }
 }
 
 /* the document: the font (--font-sans), the colours and the background of KadoKado; nothing else is styled by tag */
@@ -414,4 +547,172 @@
 /* the bullet of the lists of KadoKado */
 @utility list-kado {
   list-style-image: url('/gfx/puce.jpg');
+}
+
+/*
+ * The skins of the names (components/UserName.vue): a gradient cut by the letters, in one inline element, so that the
+ * name is wrapped, cut by "…" and underlined as a plain one. A name has three classes: skin-text, its skin (what it is
+ * made of, in variables) and one of the treatments, skin-sm, skin-sm-dark or skin-lg. The padding only extends the
+ * gradient (and keeps the edges of the letters in it): it takes no place. Its two sides are taken back by the margin of
+ * the start alone, and the text put back in its place: with a negative margin at the end, Firefox wraps a name that fits.
+ *
+ *   --skin-fill         the background in small on a light background
+ *   --skin-fill-light   the one in large, and in small on a dark background (--skin-fill-dark when it is another one)
+ *   --skin-outline      the colour of the outline, in large
+ *   --skin-glow         the filter around the outline, in large
+ *   --skin-halo         the filter in small, for the skins that keep one
+ *
+ * An animated skin has its own layer (will-change): without it the browser draws the whole page again at each frame (a
+ * ranking of 30 animated names: 8 frames per second instead of 60).
+ */
+@utility skin-text {
+  --skin-outline-width: max(0.6px, 0.042em);
+  --skin-outlined: drop-shadow(var(--skin-outline-width) 0 0 var(--skin-outline))
+    drop-shadow(calc(-1 * var(--skin-outline-width)) 0 0 var(--skin-outline))
+    drop-shadow(0 var(--skin-outline-width) 0 var(--skin-outline))
+    drop-shadow(0 calc(-1 * var(--skin-outline-width)) 0 var(--skin-outline));
+  position: relative;
+  inset-inline-start: 0.06em;
+  margin-inline-start: -0.12em;
+  padding: 0.25em 0.06em;
+  box-decoration-break: clone;
+  color: transparent;
+  -webkit-text-stroke: 0;
+  text-decoration-color: var(--skin-outline);
+  background: var(--skin-background);
+  background-clip: text;
+  filter: var(--skin-filter, none);
+}
+
+@utility skin-sm {
+  --skin-background: var(--skin-fill);
+  --skin-filter: var(--skin-halo);
+}
+
+@utility skin-sm-dark {
+  --skin-background: var(--skin-fill-dark, var(--skin-fill-light));
+  --skin-filter: var(--skin-halo);
+}
+
+@utility skin-lg {
+  --skin-background: var(--skin-fill-light);
+  --skin-filter: var(--skin-outlined) var(--skin-glow);
+}
+
+@utility skin-piou-frais {
+  --skin-fill: var(--background-image-skin-piou-frais);
+  --skin-fill-light: var(--background-image-skin-piou-frais-light);
+  --skin-outline: var(--color-kado-pink-900);
+  --skin-glow: drop-shadow(0 0 0.16em var(--color-kado-pink-400));
+}
+
+@utility skin-splash {
+  --skin-fill: var(--background-image-skin-splash);
+  --skin-fill-light: var(--background-image-skin-splash-light);
+  --skin-outline: var(--color-skin-splash-outline);
+  --skin-glow: drop-shadow(0 0 0.16em var(--color-kado-blue-500));
+}
+
+@utility skin-mandapomme {
+  --skin-fill: var(--background-image-skin-mandapomme);
+  --skin-fill-light: var(--background-image-skin-mandapomme-light);
+  --skin-outline: var(--color-skin-mandapomme-outline);
+  --skin-glow: drop-shadow(0 0 0.16em var(--color-skin-mandapomme-glow));
+}
+
+@utility skin-lave {
+  --skin-fill: var(--background-image-skin-lave);
+  --skin-fill-light: var(--background-image-skin-lave-light);
+  --skin-outline: var(--color-skin-lave-outline);
+  --skin-glow: drop-shadow(0 0 0.16em var(--color-kado-orange-600));
+}
+
+/* (outlined in small too: a tube of light) */
+@utility skin-medusa {
+  --skin-fill: var(--background-image-skin-medusa);
+  --skin-fill-light: var(--background-image-skin-medusa);
+  --skin-outline: var(--color-skin-medusa-outline);
+  --skin-glow: drop-shadow(0 0 0.1em var(--color-skin-medusa-glow)) drop-shadow(0 0 0.28em var(--color-skin-medusa-glow));
+  --skin-halo: var(--skin-outlined) var(--skin-glow);
+}
+
+/* (no stars in small) */
+@utility skin-galaxie {
+  --skin-fill: none, var(--background-image-skin-galaxie) 0 0 / 300% 100%;
+  --skin-fill-light: url('/gfx/skins/stars.svg') 0 0 / 2.7em 1.2em, var(--background-image-skin-galaxie-light) 0 0 / 300%
+    100%;
+  --skin-fill-dark: none, var(--background-image-skin-galaxie-light) 0 0 / 300% 100%;
+  --skin-outline: var(--color-skin-galaxie-outline);
+  --skin-glow: drop-shadow(0 0 0.16em var(--color-skin-galaxie-glow));
+
+  @variant motion-safe {
+    animation: var(--animate-skin-galaxie);
+    will-change: opacity;
+  }
+}
+
+/* (the ink is turquoise on a dark background) */
+@utility skin-encre {
+  --skin-fill: url('/gfx/skins/ink.svg') 62% 0 / 2.7em 1.35em no-repeat, var(--background-image-skin-encre);
+  --skin-fill-light: url('/gfx/skins/ink.svg') 62% 0 / 2.7em 1.35em no-repeat, var(--background-image-skin-encre-light);
+  --skin-fill-dark: url('/gfx/skins/ink-dark.svg') 62% 0 / 2.7em 1.35em no-repeat, var(--background-image-skin-encre-light);
+  --skin-outline: var(--color-skin-encre-outline);
+  --skin-glow: drop-shadow(0 0 0.16em var(--color-skin-encre-glow));
+}
+
+/* the ink runs under the letters, in large: on an element around the name, out of its filter */
+@utility skin-encre-drip {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 74.5%;
+    left: 60%;
+    width: 0.62em;
+    height: 0.58em;
+    background: url('/gfx/skins/ink-drip.svg') 0 0 / 100% 100% no-repeat;
+  }
+}
+
+@utility skin-chouquette {
+  --skin-fill: var(--background-image-skin-chouquette-shine) 0 0 / 300% 100%, var(--background-image-skin-chouquette);
+  --skin-fill-light: var(--background-image-skin-chouquette-shine-light) 0 0 / 300% 100%, var(--background-image-skin-chouquette-light);
+  --skin-outline: var(--color-skin-chouquette-outline);
+  --skin-glow: drop-shadow(0 0 0.07em var(--color-skin-chouquette-glow)) drop-shadow(0 0 0.2em var(--color-skin-chouquette-glow));
+  --skin-halo: drop-shadow(0 0 0.2em --alpha(var(--color-skin-chouquette-glow) / 69%));
+
+  @variant motion-safe {
+    animation: var(--animate-skin-chouquette);
+    will-change: opacity;
+  }
+}
+
+@utility skin-arc-en-ciel {
+  --skin-fill: var(--background-image-skin-arc-en-ciel);
+  --skin-fill-light: var(--background-image-skin-arc-en-ciel-light);
+  --skin-outline: var(--color-skin-arc-en-ciel-outline);
+  --skin-glow: drop-shadow(0 0 0.16em var(--color-skin-arc-en-ciel-glow));
+}
+
+@utility skin-tubulo {
+  --skin-fill: var(--background-image-skin-tubulo);
+  --skin-fill-light: var(--background-image-skin-tubulo-shade), var(--background-image-skin-tubulo-light);
+  --skin-fill-dark: var(--background-image-skin-tubulo-dark);
+  --skin-outline: var(--color-skin-tubulo-outline);
+  --skin-glow: drop-shadow(0 0 0.16em var(--color-skin-tubulo-glow));
+}
+
+@utility skin-premium {
+  --skin-fill: var(--background-image-skin-premium) 0 0 / 100% 200%;
+  --skin-fill-light: var(--background-image-skin-premium-light) 0 0 / 100% 200%;
+  --skin-outline: var(--color-skin-premium-outline);
+  --skin-glow: drop-shadow(0 0 0.05em var(--color-white)) drop-shadow(0 0 0.04em var(--color-white))
+    drop-shadow(0 0 0.14em var(--color-skin-premium-glow-deep)) drop-shadow(0 0 0.3em var(--color-skin-premium-glow));
+  --skin-halo: drop-shadow(0 0 0.12em var(--color-skin-premium-glow)) drop-shadow(0 0 0.3em var(--color-skin-premium-glow));
+
+  @variant motion-safe {
+    animation: var(--animate-skin-premium);
+    will-change: opacity;
+  }
 }

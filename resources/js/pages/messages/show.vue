@@ -57,7 +57,7 @@ const date = (iso) => new Date(iso).toLocaleString(intlLocale(), { weekday: 'lon
               tag="p"
               class="text-sm">
         <template #sender>
-          <RouterLink v-if="message.sender" :to="{ name: 'profile.show', params: { id: message.sender.etwin_id } }" class="font-bold">{{ message.sender.display_name }}</RouterLink>
+          <RouterLink v-if="message.sender" :to="{ name: 'profile.show', params: { id: message.sender.etwin_id } }" class="font-bold"><UserName :user="message.sender" /></RouterLink>
           <strong v-else class="text-kado-orange-500">{{ $t('messages.system_sender') }}</strong>
         </template>
         <template #date>{{ date(message.created_at) }}</template>
@@ -67,7 +67,7 @@ const date = (iso) => new Date(iso).toLocaleString(intlLocale(), { weekday: 'lon
               tag="p"
               class="text-sm">
         <template #recipient>
-          <RouterLink :to="{ name: 'profile.show', params: { id: message.recipient.etwin_id } }" class="font-bold">{{ message.recipient.display_name }}</RouterLink>
+          <RouterLink :to="{ name: 'profile.show', params: { id: message.recipient.etwin_id } }" class="font-bold"><UserName :user="message.recipient" /></RouterLink>
         </template>
         <template #date>{{ date(message.created_at) }}</template>
       </i18n-t>

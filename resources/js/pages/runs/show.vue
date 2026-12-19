@@ -155,7 +155,11 @@ watch(clock.frame, (frame, previous) => {
   <template v-if="isLoading || !run">{{ $t('common.loading') }}</template>
   <template v-else>
     <KadoPageTitle class="mt-6.25 mb-5">{{ $t('runs.title') }}</KadoPageTitle>
-    <KadoSectionTitle>{{ $t('runs.watching', { player: run.user?.display_name }) }}</KadoSectionTitle>
+    <KadoSectionTitle>
+      <i18n-t keypath="runs.watching" tag="span">
+        <template #player><UserName :user="run.user" /></template>
+      </i18n-t>
+    </KadoSectionTitle>
     <KadoSectionTitle>{{ $t('runs.score', { score: run.score }) }}</KadoSectionTitle>
     <KadoSectionTitle>{{ $t('runs.game', { game: run.game.name }) }}</KadoSectionTitle>
     <KadoSectionTitle>{{ $t('runs.date', { date: formatDate(run.completed_at, 'dateTime') }) }}</KadoSectionTitle>

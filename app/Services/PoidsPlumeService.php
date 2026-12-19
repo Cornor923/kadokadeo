@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\KadoPointReason;
+use App\Http\Resources\UserLightResource;
 use App\Models\Game;
 use App\Models\Period;
 use App\Models\PoidsPlumeResult;
@@ -95,12 +96,9 @@ class PoidsPlumeService
 
         return User::query()
             ->whereIn('id', array_keys($players))
-            ->get(['id', 'etwin_id', 'display_name'])
+            ->get(['id', 'etwin_id', 'display_name', 'skin'])
             ->map(fn (User $user) => [
-                'user' => [
-                    'etwin_id' => $user->etwin_id,
-                    'display_name' => $user->display_name,
-                ],
+                'user' => UserLightResource::make($user)->resolve(),
             ] + $players[$user->id])
             ->sort(fn ($leftPlayer, $rightPlayer) => ($rightPlayer['feathers_count'] <=> $leftPlayer['feathers_count'])
                 ?: strcasecmp($leftPlayer['user']['display_name'], $rightPlayer['user']['display_name']))

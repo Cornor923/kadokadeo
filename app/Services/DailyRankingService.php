@@ -31,7 +31,7 @@ class DailyRankingService
 
     private const CURRENT_STANDINGS_SECONDS = 60;
 
-    public function __construct(private readonly Rankings $rankings) {}
+    public function __construct(private readonly Rankings $rankings, private readonly SkinService $skins) {}
 
     public static function pointsForPosition(int $position): int
     {
@@ -67,11 +67,12 @@ class DailyRankingService
             return [];
         }
 
-        return Cache::remember(
+        // (the skins are out of the cache: they change without the scores)
+        return $this->skins->dress(Cache::remember(
             $this->currentStandingsKey(),
             self::CURRENT_STANDINGS_SECONDS,
             fn () => $this->standings($period)->map(fn (array $player) => Arr::except($player, 'user_id'))->all(),
-        );
+        ));
     }
 
     public function forgetCurrentStandings(): void

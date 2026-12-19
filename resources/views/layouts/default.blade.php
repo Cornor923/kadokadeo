@@ -16,6 +16,8 @@
             achievements_enabled: @json(app(App\Settings\SiteSettings::class)->achievements_enabled),
             // the clans are open (App\Settings\ClanSettings::$enabled), else their pages say "Prochainement disponible"
             clans_enabled: @json((bool) app(App\Settings\ClanSettings::class)->enabled),
+            // the skins of the names are open (App\Settings\SkinSettings::$enabled)
+            skins_enabled: @json((bool) app(App\Settings\SkinSettings::class)->enabled),
             // the kado points of a point of the daily ranking (App\Services\DailyRankingService)
             daily_kado_per_point: @json(app(App\Settings\SiteSettings::class)->daily_ranking_kado_per_point),
             // the kado points of a green, orange, red, purple star won in a period, paid at the end of the run (App\Services\RunOutcome)

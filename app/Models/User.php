@@ -14,6 +14,7 @@ use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -84,6 +85,12 @@ class User extends Authenticatable implements FilamentUser
     public function userPoints()
     {
         return $this->hasMany(UserPoint::class);
+    }
+
+    /** @return HasMany<UserSkin, $this> one by origin, the ones removed included (App\Services\SkinService) */
+    public function userSkins(): HasMany
+    {
+        return $this->hasMany(UserSkin::class);
     }
 
     public function runs()

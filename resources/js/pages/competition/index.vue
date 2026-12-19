@@ -217,14 +217,14 @@ const scoreOn1500 = computed(() => {
                   @keydown.space.prevent="togglePlayerDetails"
                 >
                   <td class="text-right">{{ row.player.rank }}</td>
-                  <td class="text-left">{{ row.player.user.display_name }}</td>
+                  <td class="text-left"><UserName :user="row.player.user" /></td>
                   <td class="text-right"><Number color="blue" :value="row.player.score" /></td>
                 </tr>
                 <tr v-if="!row.gap && selectedPlayerId === row.player.user.etwin_id">
                   <td colspan="3" class="px-4 py-3 text-left">
                     <div class="rounded border border-kado-teal-500 bg-white p-3">
                       <div class="mb-2 flex items-center justify-between gap-3">
-                        <strong>{{ selectedPlayer.user.display_name }}</strong>
+                        <strong><UserName :user="selectedPlayer.user" /></strong>
                         <button type="button"
                                 class="cursor-pointer"
                                 :aria-label="$t('competition.close_detail')"
@@ -281,7 +281,7 @@ const scoreOn1500 = computed(() => {
                 <td class="text-right">{{ player.rank }}</td>
                 <td class="text-left">
                   <RouterLink :to="{ name: 'profile.show', params: { id: player.user.etwin_id } }">
-                    {{ player.user.display_name }}
+                    <UserName :user="player.user" />
                   </RouterLink>
                 </td>
                 <td class="text-right">

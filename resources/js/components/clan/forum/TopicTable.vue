@@ -79,14 +79,14 @@ const greyCellClasses = 'border border-t-0 border-solid border-kado-teal-400 bg-
             </td>
             <td :class="greyCellClasses" class="hidden text-left text-sm sm:table-cell">
               <RouterLink v-if="row.topic.author" :to="{ name: 'profile.show', params: { id: row.topic.author.etwin_id } }" class="font-bold">
-                {{ row.topic.author.display_name }}
+                <UserName :user="row.topic.author" />
               </RouterLink>
               <span v-else class="italic">{{ $t('common.former_player') }}</span>
             </td>
             <td :class="greyCellClasses" class="text-right text-2xs">{{ row.topic.replies_count }}</td>
             <td :class="greyCellClasses" class="text-right text-2xs leading-3">
               <template v-if="row.topic.last_message_user">
-                <RouterLink :to="{ name: 'profile.show', params: { id: row.topic.last_message_user.etwin_id } }" class="font-bold">{{ row.topic.last_message_user.display_name }}</RouterLink>
+                <RouterLink :to="{ name: 'profile.show', params: { id: row.topic.last_message_user.etwin_id } }" class="font-bold"><UserName :user="row.topic.last_message_user" /></RouterLink>
               </template>
               <span v-else class="italic">{{ $t('common.former_player') }}</span>
               {{ $t('clan_forum.at', { time: lastMessageTime(row.topic) }) }}

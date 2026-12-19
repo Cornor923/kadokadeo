@@ -77,6 +77,7 @@ export default {
     "shallowReactive": true,
     "shallowReadonly": true,
     "shallowRef": true,
+    "textWithName": true,
     "toRaw": true,
     "toRef": true,
     "toRefs": true,

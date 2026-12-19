@@ -15,6 +15,14 @@
     "not_enough_points": "You do not have enough Kado points to buy this theme.",
     "buy_first": "You must buy this theme first."
   },
+  "skins": {
+    "disabled": "Name skins are not available at the moment.",
+    "not_for_sale": "This skin is not for sale.",
+    "already_owned": "You already own this skin.",
+    "not_enough_points": "You do not have enough Kado points to buy this skin.",
+    "price_changed": "The price of this skin has just changed: check it before you buy it.",
+    "not_owned": "You do not own this skin."
+  },
   "runs": {
     "already_completed": "Game already finished.",
     "no_games_left": "You have no games left today: come back tomorrow!",

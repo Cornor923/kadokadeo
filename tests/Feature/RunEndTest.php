@@ -441,7 +441,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['rock']);
         $this->assertSame(1, $values['oxygen']);
         $this->assertSame(2, $values['cauliflowers']);
-        // Amateur de pomme de terre, Sprinteur, Fossoyeur, Tailleur de pierre, Bouffée d'air frais, T'es chou
+        // Amateur de mandapomme de terre, Sprinteur, Fossoyeur, Tailleur de pierre, Bouffée d'air frais, T'es chou
         $this->assertSame(40 + 40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
@@ -920,6 +920,11 @@ class RunEndTest extends TestCase
 
         $nothingNew = $finish(['k' => 90, 'm' => 5, 'w' => 5, 'b' => 0]);
         Queue::assertNotPushed(VerifyRunReplay::class, fn ($job) => $job->runId === $nothingNew->id);
+
+        // a level that gives a skin and no Kado points is rewarded too
+        $game->achievements()->where('key', 'stones')->sole()->levels()->where('level', 1)->update(['reward' => 0, 'skin' => 'encre']);
+        $skin = $finish(['k' => 0, 'm' => 25, 'w' => 70, 'b' => 5]);
+        Queue::assertPushed(VerifyRunReplay::class, fn ($job) => $job->runId === $skin->id);
     }
 
     public function test_the_runs_that_unlock_a_level_are_not_verified_by_default(): void

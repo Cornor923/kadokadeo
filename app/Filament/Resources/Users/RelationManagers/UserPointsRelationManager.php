@@ -11,6 +11,7 @@ use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
 use App\Models\UserPoint;
+use App\Services\SkinService;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -93,14 +94,15 @@ class UserPointsRelationManager extends RelationManager
 
     private static function sourceLabel(UserPoint $record): string
     {
-        if (! $record->source_type) {
+        if (!$record->source_type) {
             return '-';
         }
 
-        if (! str_contains($record->source_type, '\\')) {
+        if (!str_contains($record->source_type, '\\')) {
             return match ($record->source_type) {
                 'game star' => "Étoile (#{$record->source_id})",
                 'theme' => "Thème : {$record->source_id}",
+                'skin' => 'Skin de pseudo : '.SkinService::adminName((string) $record->source_id),
                 'clan_games' => 'Parties de clan',
                 default => "{$record->source_type} #{$record->source_id}",
             };
@@ -130,7 +132,7 @@ class UserPointsRelationManager extends RelationManager
 
     private static function sourceUrl(UserPoint $record): ?string
     {
-        if (! $record->source_type || ! str_contains($record->source_type, '\\')) {
+        if (!$record->source_type || !str_contains($record->source_type, '\\')) {
             return null;
         }
 

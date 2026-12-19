@@ -139,7 +139,11 @@ const gameAchievements = computed(() => {
         <MessageError v-else-if="error">{{ $t('common.error_with', { error }) }}</MessageError>
         <div v-else-if="profile">
           <div v-if="item.value === 'me'" class="space-y-4">
-            <KadoPageTitle>{{ $t('profile.title', { player: profile.data.display_name }) }}</KadoPageTitle>
+            <KadoPageTitle>
+              <i18n-t keypath="profile.title" tag="span">
+                <template #player><UserName :user="profile.data" size="lg" /></template>
+              </i18n-t>
+            </KadoPageTitle>
             <div v-if="profile.clan || !isMe" class="mx-2.5 space-y-1">
               <p v-if="profile.clan" class="flex items-center justify-center gap-1">
                 <img src="/assets/img/gfx/icons/clan.gif" alt="" />
@@ -150,7 +154,10 @@ const gameAchievements = computed(() => {
               </p>
               <p v-if="!isMe" class="text-center">
                 <RouterLink :to="{ name: 'messages.new', query: { to: profile.data.display_name } }">
-                  <img src="/assets/img/gfx/icons/readedMail.gif" alt="" class="mr-1" />{{ $t('profile.send_message', { player: profile.data.display_name }) }}
+                  <img src="/assets/img/gfx/icons/readedMail.gif" alt="" class="mr-1" />
+                  <i18n-t keypath="profile.send_message" tag="span">
+                    <template #player><UserName :user="profile.data" /></template>
+                  </i18n-t>
                 </RouterLink>
               </p>
             </div>
@@ -292,6 +299,9 @@ const gameAchievements = computed(() => {
                           class="absolute top-[2.5px] left-[2.5px] grid size-[35px] rounded-sm"
                         />
                       </div>
+                      <div v-if="ac.levels.some((level) => level.skin)" class="flex flex-col justify-center gap-0.5 px-2 text-sm leading-4">
+                        <AchievementsSkin v-for="level of ac.levels" :key="level.id" :skin="level.skin" />
+                      </div>
                     </div>
                   </div>
 
@@ -317,10 +327,14 @@ const gameAchievements = computed(() => {
             </div>
           </div>
           <div v-else-if="item.value === 'last'">
-            <ProfileLastPeriod :player-id="profile.data.etwin_id" :player-name="profile.data.display_name" :is-me="isMe" />
+            <ProfileLastPeriod :player="profile.data" :is-me="isMe" />
           </div>
           <div v-else-if="item.value === 'stats'">
-            <KadoPageTitle class="mb-5">{{ $t('profile.records_title', { player: profile.data.display_name }) }}</KadoPageTitle>
+            <KadoPageTitle class="mb-5">
+              <i18n-t keypath="profile.records_title" tag="span">
+                <template #player><UserName :user="profile.data" size="lg" /></template>
+              </i18n-t>
+            </KadoPageTitle>
             <Loader v-if="isRecordsLoading">{{ $t('site_records.loading') }}</Loader>
             <MessageError v-else-if="recordsError">{{ $t('common.error_with', { error: recordsError }) }}</MessageError>
             <div v-else class="px-8 sm:px-16">

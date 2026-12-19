@@ -29,7 +29,7 @@ const open = (toast) => {
              class="mt-0.5 shrink-0" />
         <div class="min-w-0 flex-1">
           <p v-if="toast.title" class="m-0 font-bold text-kado-teal-500">{{ toast.title }}</p>
-          <p class="m-0 break-words">{{ toast.text }}</p>
+          <p class="m-0 break-words"><TextWithNames :text="toast.text" /></p>
         </div>
         <button type="button"
                 class="shrink-0 cursor-pointer border-0 bg-transparent px-1 font-bold text-kado-teal-500"

@@ -16,7 +16,7 @@ class UserNotification extends Model
     // removed two months after their last change (model:prune, routes/console.php)
     public const KEEP_MONTHS = 2;
 
-    protected $fillable = ['user_id', 'type', 'actor_id', 'run_id', 'comment_id', 'clan_id', 'clan_application_id', 'count', 'group_key', 'read_at'];
+    protected $fillable = ['user_id', 'type', 'actor_id', 'run_id', 'comment_id', 'clan_id', 'clan_application_id', 'skin', 'count', 'group_key', 'read_at'];
 
     protected $casts = [
         'type' => NotificationType::class,

@@ -37,7 +37,7 @@ const bottomButton = `${button} mr-1.25`
     </div>
     <aside>
       <p class="absolute top-2 left-3.75">
-        <RouterLink :to="{ name: 'account' }" :title="$t('nav.account_preferences')">{{ authStore.user.display_name }}</RouterLink>
+        <RouterLink :to="{ name: 'account' }" :title="$t('nav.account_preferences')"><UserName :user="authStore.user" /></RouterLink>
       </p>
       <p class="absolute top-[87px] left-[54px] h-3 w-[103px] text-center text-[0.8em] text-kado-slate-400">{{ $t('nav.period_day', { period: periodStore.period?.id, day: periodStore.dayCount + 1 }) }}</p>
     </aside>
