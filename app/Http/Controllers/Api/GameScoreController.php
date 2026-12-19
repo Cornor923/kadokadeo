@@ -13,6 +13,7 @@ use App\Services\GameService;
 use App\Services\LeagueService;
 use App\Services\PoidsPlumeService;
 use App\Services\Rankings;
+use App\Services\SkinService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -130,7 +131,7 @@ class GameScoreController extends Controller implements HasMiddleware
     }
 
     // the ranking V1 of a period, COMPETITION_PER_PAGE players a page, and the line of the player wherever they are
-    public function competition(Request $request, Rankings $rankings)
+    public function competition(Request $request, Rankings $rankings, SkinService $skins)
     {
         $request->validate([
             'period' => 'sometimes|required|integer|exists:periods,id',
@@ -154,10 +155,13 @@ class GameScoreController extends Controller implements HasMiddleware
         $page = min($request->integer('page', 1), $lastPage);
         $etwinId = $request->user()->etwin_id;
 
+        $me = collect($ranking)->first(fn (array $player) => $player['user']['etwin_id'] === $etwinId);
+
+        // (the skins are out of the cache: they change without the scores)
         return response()->json([
-            'data' => array_slice($ranking, ($page - 1) * self::COMPETITION_PER_PAGE, self::COMPETITION_PER_PAGE),
+            'data' => $skins->dress(array_slice($ranking, ($page - 1) * self::COMPETITION_PER_PAGE, self::COMPETITION_PER_PAGE)),
             'meta' => ['current_page' => $page, 'last_page' => $lastPage, 'per_page' => self::COMPETITION_PER_PAGE, 'total' => $total],
-            'me' => collect($ranking)->first(fn (array $player) => $player['user']['etwin_id'] === $etwinId),
+            'me' => $me ? $skins->dress([$me])[0] : null,
         ]);
     }
 

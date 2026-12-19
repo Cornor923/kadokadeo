@@ -321,7 +321,7 @@ class RunOutcome
     }
 
     /**
-     * A run that unlocked a level with a reward: the score of the game says nothing of the stats that gave it.
+     * A run that unlocked a level with a reward (Kado points or a skin): the score of the game says nothing of the stats that gave it.
      *
      * @param  array<int, array<string, mixed>>  $achievementUpdates  (AchievementService)
      */
@@ -330,7 +330,8 @@ class RunOutcome
         $settings = app(AntiCheatSettings::class);
 
         return $settings->verifier_enabled && $settings->verifier_achievements && !$run->is_cheat && $run->verification === null
-            && array_any($achievementUpdates, fn (array $update) => $update['rewarded_points'] > 0);
+            && array_any($achievementUpdates, fn (array $update) => $update['rewarded_points'] > 0
+                || $update['newly_unlocked_levels']->collection->contains(fn ($level) => $level->skin !== null));
     }
 
     private function verify(Run $run, ?string $queue = null): void

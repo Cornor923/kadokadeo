@@ -26,7 +26,7 @@ defineProps({
         <!-- w-full + max-w-0 : la colonne prend la place restante et peut descendre sous la largeur de son contenu -->
         <td v-if="showPlayer" class="w-full max-w-0">
           <RouterLink class="block truncate" :to="{ name: 'profile.show', params: { id: score.user.etwin_id } }">
-            {{ score.user.display_name }}
+            <UserName :user="score.user" />
           </RouterLink>
         </td>
         <td v-if="showGame" class="w-px whitespace-nowrap">

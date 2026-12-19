@@ -51,7 +51,8 @@
   },
   "achievement_banner": {
     "unlocked": "Achievement unlocked!",
-    "level": "Level {level}"
+    "level": "Level {level}",
+    "skin": "Name skin: {skin}"
   },
   "pending_runs": {
     "confirm_delete": "Delete the game of {game} ({score} points) for good?",
@@ -99,6 +100,7 @@
     "clan_application": "{actor} asks to join your clan {clan}.",
     "clan_accepted": "You were accepted into the clan {clan}!",
     "clan_refused": "Your application to the clan {clan} was refused: your Kado points were given back.",
+    "skin_received": "You received a new name skin: {skin}!",
     "new": "New notification.",
     "toast_title": "Notification",
     "clan_toast_title": "Clan",
@@ -110,6 +112,7 @@
   },
   "messages": {
     "new_message_toast": "New message",
+    "new_message_text": "{sender}: {subject}",
     "title": "Messages",
     "inbox": "Inbox",
     "inbox_count": "Inbox ({count})",
@@ -198,6 +201,19 @@
     "war_ranking": "Attack ranking",
     "missions_ranking": "Mission ranking"
   },
+  "skin": {
+    "piou-frais": "Fresh Piou",
+    "splash": "Splash",
+    "mandapomme": "Mandapple",
+    "lave": "Lava",
+    "medusa": "Medusa",
+    "galaxie": "Galaxy",
+    "encre": "Ink",
+    "chouquette": "Armoured Chouquette",
+    "arc-en-ciel": "Rainbow",
+    "tubulo": "Tubulo",
+    "premium": "Premium"
+  },
   "account": {
     "title": "My account",
     "preferences": "Preferences",
@@ -214,7 +230,27 @@
     "confirm_buy": "Buy the {theme} theme for {price} Kado points?",
     "theme_bought": "The {theme} theme is yours! It is now used on the site.",
     "theme_used": "The {theme} theme is now used on the site.",
+    "skins_title": "Name skins",
+    "skins_intro": "Change the look of your name all over the site! You can switch skins whenever you like, among the ones you own.",
+    "skins_hidden": "You chose not to show the skins: names, even yours, stay plain for you, except in the previews on this page. You can show them in {link}.",
+    "skins_hidden_link": "your preferences",
+    "no_skin": "No skin",
+    "no_skin_worn": "Current choice",
+    "take_off_skin": "Take off my skin",
+    "skin_worn": "Worn",
+    "skin_owned": "Owned",
+    "skin_locked": "Locked",
+    "skin_levels": "Earned with this achievement: | Earned with one of these achievements:",
+    "skin_levels_too": "Or earned with this achievement: | Or earned with one of these achievements:",
+    "use_skin": "Use {skin}",
+    "buy_skin": "Buy {skin}",
+    "confirm_buy_skin": "Buy the {skin} skin for {price} Kado points?",
+    "skin_bought": "The {skin} skin is yours! Your name now wears it.",
+    "skin_used": "Your name now wears the {skin} skin.",
+    "skin_taken_off": "Your name no longer wears a skin.",
     "preferences_saved": "Your preferences have been saved.",
+    "names": "Player names",
+    "show_skins": "Show the name skins",
     "replay_notifications": "Replay notifications",
     "notify_run_comments": "Notify me when someone comments on one of my replays",
     "notify_comment_replies": "Notify me of replies to my comments on replays",

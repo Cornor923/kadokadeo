@@ -3,6 +3,8 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Achievement;
+use App\Models\AchievementLevel;
+use App\Services\SkinService;
 use Filament\Notifications\Notification;
 use Filament\Widgets\Widget;
 use Illuminate\Support\Facades\Artisan;
@@ -111,8 +113,23 @@ class MaintenanceActions extends Widget
         try {
             // (all or nothing: a seeder that fails leaves the achievements there)
             DB::transaction(function () {
+                $levels = fn () => AchievementLevel::query()->with('achievement')->get()
+                    ->keyBy(fn (AchievementLevel $level) => "{$level->achievement->game_id} {$level->achievement->key} {$level->level}");
+                $before = $levels();
                 Achievement::query()->delete();
                 Artisan::call('db:seed', ['--force' => true, '--class' => 'AchievementsSeeder']);
+                // the skins of the levels stay the ones the admins chose (the seeder gives the ones of the start)
+                $newIds = [];
+                foreach ($levels() as $key => $level) {
+                    if (!$before->has($key)) {
+                        continue;
+                    }
+                    $newIds[$before[$key]->id] = $level->id;
+                    if ($before[$key]->skin !== $level->skin) {
+                        $level->update(['skin' => $before[$key]->skin]);
+                    }
+                }
+                app(SkinService::class)->moveLevels($newIds);
             });
 
             Notification::make()

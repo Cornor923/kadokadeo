@@ -54,9 +54,12 @@ const achievementImages = computed(() => {
       <div class="flex-1">
         <div class="flex gap-4 justify-between items-center">
           <div class="font-semibold text-kado-pink-400">{{ displayedLevel.title }}</div>
-          <div v-if="nextLevel" class="flex gap-1 items-center shrink-0">
-            <Number :value="displayedLevel.reward" />
-            <KadoPoints class="inline size-4" />
+          <div v-if="nextLevel" class="flex flex-col items-end shrink-0">
+            <div class="flex gap-1 items-center">
+              <Number :value="displayedLevel.reward" />
+              <KadoPoints class="inline size-4" />
+            </div>
+            <AchievementsSkin :skin="displayedLevel.skin" />
           </div>
         </div>
         <div>{{ displayedLevel.description }}</div>

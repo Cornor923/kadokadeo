@@ -51,7 +51,8 @@
   },
   "achievement_banner": {
     "unlocked": "Succès obtenu !",
-    "level": "Niveau {level}"
+    "level": "Niveau {level}",
+    "skin": "Skin de pseudo : {skin}"
   },
   "pending_runs": {
     "confirm_delete": "Supprimer définitivement la partie de {game} ({score} points) ?",
@@ -99,6 +100,7 @@
     "clan_application": "{actor} demande à rejoindre votre clan {clan}.",
     "clan_accepted": "Vous avez été accepté dans le clan {clan} !",
     "clan_refused": "Votre candidature au clan {clan} a été refusée : vos points Kado vous ont été rendus.",
+    "skin_received": "Vous avez reçu un nouveau skin de pseudo : {skin} !",
     "new": "Nouvelle notification.",
     "toast_title": "Notification",
     "clan_toast_title": "Clan",
@@ -110,6 +112,7 @@
   },
   "messages": {
     "new_message_toast": "Nouveau message",
+    "new_message_text": "{sender} : {subject}",
     "title": "Messages",
     "inbox": "Reçus",
     "inbox_count": "Reçus ({count})",
@@ -198,6 +201,19 @@
     "war_ranking": "Classement des attaques",
     "missions_ranking": "Classement des missions"
   },
+  "skin": {
+    "piou-frais": "Piou Frais",
+    "splash": "Splash",
+    "mandapomme": "Mandapomme",
+    "lave": "Lave",
+    "medusa": "Medusa",
+    "galaxie": "Galaxie",
+    "encre": "Encre",
+    "chouquette": "Chouquette blindée",
+    "arc-en-ciel": "Arc-en-ciel",
+    "tubulo": "Tubulo",
+    "premium": "Premium"
+  },
   "account": {
     "title": "Mon compte",
     "preferences": "Préférences",
@@ -214,7 +230,27 @@
     "confirm_buy": "Acheter le thème {theme} pour {price} points Kado ?",
     "theme_bought": "Le thème {theme} est à vous ! Il est maintenant utilisé sur le site.",
     "theme_used": "Le thème {theme} est maintenant utilisé sur le site.",
+    "skins_title": "Skins de pseudo",
+    "skins_intro": "Changez l'apparence de votre pseudo sur tout le site ! Vous pouvez changer de skin quand vous le voulez, parmi ceux que vous possédez.",
+    "skins_hidden": "Vous avez choisi de ne pas afficher les skins : les pseudos, même le vôtre, restent simples pour vous, sauf dans les aperçus de cette page. Vous pouvez les afficher dans {link}.",
+    "skins_hidden_link": "vos préférences",
+    "no_skin": "Aucun skin",
+    "no_skin_worn": "Choix actuel",
+    "take_off_skin": "Enlever mon skin",
+    "skin_worn": "Porté",
+    "skin_owned": "Possédé",
+    "skin_locked": "Verrouillé",
+    "skin_levels": "À gagner avec ce succès : | À gagner avec un de ces succès :",
+    "skin_levels_too": "Ou à gagner avec ce succès : | Ou à gagner avec un de ces succès :",
+    "use_skin": "Utiliser {skin}",
+    "buy_skin": "Acheter {skin}",
+    "confirm_buy_skin": "Acheter le skin {skin} pour {price} points Kado ?",
+    "skin_bought": "Le skin {skin} est à vous ! Votre pseudo le porte maintenant.",
+    "skin_used": "Votre pseudo porte maintenant le skin {skin}.",
+    "skin_taken_off": "Votre pseudo ne porte plus de skin.",
     "preferences_saved": "Vos préférences ont été enregistrées.",
+    "names": "Pseudos",
+    "show_skins": "Afficher les skins des pseudos",
     "replay_notifications": "Notifications des replays",
     "notify_run_comments": "Être averti lorsqu'un commentaire est posé sur un de mes replays",
     "notify_comment_replies": "Être averti des réponses à mes commentaires sur les replays",

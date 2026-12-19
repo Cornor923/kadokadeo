@@ -79,7 +79,7 @@ const goals = computed(() => {
   }
   return action.value.is_improvement
     ? [{ score: target.score + 1, img: '/gfx/clan/atksmall.gif', alt: t('clans_play.improve_alt') }]
-    : [{ score: target.score + 1, img: '/gfx/clan/defsmall.gif', alt: t('clans_play.repel_alt', { attacker: target.attacker }) }]
+    : [{ score: target.score + 1, img: '/gfx/clan/defsmall.gif', alt: t('clans_play.repel_alt', { attacker: target.attacker.display_name }) }]
 })
 const isSuccess = computed(() => ['launched', 'improved', 'repelled', 'completed'].includes(result.value?.result))
 </script>
@@ -132,7 +132,7 @@ const isSuccess = computed(() => ['launched', 'improved', 'repelled', 'completed
           </i18n-t>
           <i18n-t v-else-if="action.type === 'defense'" keypath="clans_play.defense">
             <template #score><strong>{{ $t('clans_play.points', { score: action.target.score }) }}</strong></template>
-            <template #attacker>{{ action.target.attacker }}</template>
+            <template #attacker><UserName :user="action.target.attacker" /></template>
             <template #clan>{{ action.target.clan.name }}</template>
           </i18n-t>
           <i18n-t v-else keypath="clans_play.mission">

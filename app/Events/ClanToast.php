@@ -2,6 +2,7 @@
 
 namespace App\Events;
 
+use App\Http\Resources\UserLightResource;
 use App\Models\Game;
 use App\Models\User;
 use App\Support\Realtime;
@@ -56,7 +57,7 @@ class ClanToast extends RealtimeEvent
             'kind' => $this->kind,
             'clan_id' => $this->clanId,
             // (the player himself does not see it)
-            'player' => $this->player ? ['etwin_id' => $this->player->etwin_id, 'display_name' => $this->player->display_name] : null,
+            'player' => $this->player ? UserLightResource::make($this->player)->resolve() : null,
             'game' => $this->game ? ['id' => $this->game->id, 'name' => $this->game->name] : null,
             'score' => $this->score,
         ];

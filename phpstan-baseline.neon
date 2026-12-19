@@ -1357,12 +1357,6 @@ parameters:
 			path: app/Livewire/GameLeaguesOverview.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\AchievementLevel\:\:\$achievement\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/AchievementLevel.php
-
-		-
 			message: '#^Relation ''category'' is not found in App\\Models\\Game model\.$#'
 			identifier: larastan.relationExistence
 			count: 1

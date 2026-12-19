@@ -11,6 +11,19 @@ use Illuminate\Database\Seeder;
 class AchievementsSeeder extends Seeder
 {
     /**
+     * The skins of the names (config kado.skins) given by a level at its creation, by game_key, achievement and level. Not
+     * written again on a level already there: the admins change them (page of a game, tab « Succès »).
+     *
+     * @var array<string, array<string, array<int, string>>>
+     */
+    private const FIRST_SKINS = [
+        'interwheel' => ['elevation' => [3 => 'encre']],
+        'ironchouquette' => ['lapinvincibles_wave' => [1 => 'chouquette']],
+        'opalus2' => ['rainbow' => [1 => 'arc-en-ciel']],
+        'tubulo' => ['green_paint' => [3 => 'tubulo']],
+    ];
+
+    /**
      * The achievements of each game (by game_key), with their levels: [target, reward, title, description]. Big numbers
      * are written with dots in the descriptions (1.000, 25.000).
      *
@@ -1175,7 +1188,11 @@ class AchievementsSeeder extends Seeder
         /** @var Achievement $achievement */
         $achievement = $game->achievements()->updateOrCreate(['key' => $key], ['category' => AchievementCategory::GAME, 'progress_scope' => AchievementProgressScope::LIFETIME]);
         foreach ($levels as $index => $level) {
-            $achievement->levels()->updateOrCreate(['level' => $index + 1], $level);
+            $row = $achievement->levels()->updateOrCreate(['level' => $index + 1], $level);
+            $skin = self::FIRST_SKINS[$game->game_key][$key][$index + 1] ?? null;
+            if ($skin !== null && $row->wasRecentlyCreated) {
+                $row->update(['skin' => $skin]);
+            }
         }
     }
 }

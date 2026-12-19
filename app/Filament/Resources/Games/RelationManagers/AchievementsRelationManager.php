@@ -5,17 +5,26 @@ namespace App\Filament\Resources\Games\RelationManagers;
 use App\Enums\AchievementCategory;
 use App\Enums\AchievementProgressScope;
 use App\Filament\Concerns\WarnsWhenAchievementsDisabled;
+use App\Jobs\GiveLevelSkin;
+use App\Models\Achievement;
+use App\Models\AchievementLevel;
+use App\Services\SkinService;
+use App\Settings\SkinSettings;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
@@ -35,6 +44,9 @@ class AchievementsRelationManager extends RelationManager
     protected static ?string $modelLabel = 'succès';
 
     protected static ?string $pluralModelLabel = 'succès';
+
+    /** @var array<int, ?string> the skins of the levels before the form is saved, by level id */
+    private array $skinsBefore = [];
 
     public function form(Schema $schema): Schema
     {
@@ -62,8 +74,10 @@ class AchievementsRelationManager extends RelationManager
                         TextInput::make('level')
                             ->label('Palier')
                             ->required()
-                            ->numeric()
-                            ->minValue(1),
+                            ->integer()
+                            ->minValue(1)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn (Set $set) => $set('give_skin', false)),
                         TextInput::make('target')
                             ->label('Objectif')
                             ->required()
@@ -74,6 +88,23 @@ class AchievementsRelationManager extends RelationManager
                             ->required()
                             ->numeric()
                             ->minValue(0),
+                        Select::make('skin')
+                            ->label('Skin de pseudo')
+                            ->placeholder('Aucun')
+                            ->options(fn (?AchievementLevel $record): array => self::skinOptions($record))
+                            ->live()
+                            ->afterStateUpdated(fn (Set $set) => $set('give_skin', false)),
+                        // the players who have the level already: how many receive the skin, confirmed before it is given
+                        Checkbox::make('give_skin')
+                            ->label(fn (?AchievementLevel $record, Get $get): string => self::playersText($this->receivers($record, $get), 'recevra', 'recevront').' ce skin dès l\'enregistrement. Je confirme.')
+                            ->helperText(fn (): string => app(SkinSettings::class)->enabled
+                                ? 'Ils ont déjà atteint ce palier. Chacun reçoit une notification, sauf s\'il possède déjà ce skin. Enlever le lien ensuite ne le leur reprendra pas.'
+                                : 'Ils ont déjà atteint ce palier. Les skins de pseudo sont désactivés (« Paramètres > Skins ») : ils ne reçoivent pas de notification, même plus tard. Enlever le lien ensuite ne leur reprendra pas le skin.')
+                            ->visible(fn (?AchievementLevel $record, Get $get): bool => $this->receivers($record, $get) > 0)
+                            ->accepted()
+                            ->validationMessages(['accepted' => 'Confirmez le don du skin, ou remettez le skin d\'avant.'])
+                            ->dehydrated(false)
+                            ->columnSpanFull(),
                         TextInput::make('title')
                             ->label('Titre')
                             ->maxLength(255),
@@ -152,7 +183,13 @@ class AchievementsRelationManager extends RelationManager
                 CreateAction::make(),
             ])
             ->recordActions([
-                EditAction::make(),
+                // (a transaction: no skin linked without its gifts when the save fails)
+                EditAction::make()
+                    ->databaseTransaction()
+                    ->before(function (Achievement $record): void {
+                        $this->skinsBefore = $record->levels()->pluck('skin', 'id')->all();
+                    })
+                    ->after(fn (Achievement $record) => $this->giveNewSkins($record)),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
@@ -160,5 +197,56 @@ class AchievementsRelationManager extends RelationManager
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    // the catalogue; the skin of the level stays a choice once withdrawn from it, so that the rest can be saved
+    private static function skinOptions(?AchievementLevel $level): array
+    {
+        $names = SkinService::adminNames();
+
+        return $names + ($level?->skin === null ? [] : [$level->skin => "{$level->skin} (hors catalogue)"]);
+    }
+
+    // how many players receive the skin of this level of the form once it is saved: none when the skin did not change (a
+    // level whose number changes gives nothing by itself)
+    private function receivers(?AchievementLevel $level, Get $get): int
+    {
+        $achievement = $this->getMountedAction()?->getRecord();
+        $skin = $get('skin');
+        $number = filter_var($get('level'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2 ** 31 - 1]]);
+        if (!$achievement instanceof Achievement || !$skin || $skin === $level?->skin || !$number) {
+            return 0;
+        }
+
+        $saved = $level === null ? new AchievementLevel(['achievement_id' => $achievement->id]) : clone $level;
+        $saved->level = $number;
+
+        return app(SkinService::class)->receivers($saved, $skin)->count();
+    }
+
+    // the levels whose skin the form just changed, or created with one
+    private function giveNewSkins(Achievement $achievement): void
+    {
+        foreach ($achievement->levels()->whereNotNull('skin')->get() as $level) {
+            if ($level->skin === ($this->skinsBefore[$level->id] ?? null)) {
+                continue;
+            }
+            $players = app(SkinService::class)->receivers($level, $level->skin)->count();
+            if ($players === 0) {
+                continue;
+            }
+
+            GiveLevelSkin::dispatch($level->id, $level->skin)->afterCommit();
+            Notification::make()
+                ->title('« '.SkinService::adminName($level->skin).' » : '.self::playersText($players, 'va', 'vont').' le recevoir.')
+                ->body('Les dons se font en arrière-plan, en quelques instants.')
+                ->success()
+                ->send();
+        }
+    }
+
+    private static function playersText(int $players, string $one, string $many): string
+    {
+        return $players === 1 ? "1 joueur {$one}" : "{$players} joueurs {$many}";
     }
 }

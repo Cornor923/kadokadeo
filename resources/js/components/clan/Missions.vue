@@ -164,7 +164,7 @@ const confirmBonus = () => {
                   <template v-else-if="step.done">
                     <img src="/gfx/clan/clan_home.gif" alt="" class="h-4" />
                     <i18n-t keypath="clan_missions.step_done_by" tag="span">
-                      <template #player>{{ step.completed_by?.display_name }}</template>
+                      <template #player><UserName :user="step.completed_by" /></template>
                       <template #score><Number :value="step.score" color="blue" /></template>
                     </i18n-t>
                   </template>
@@ -174,7 +174,12 @@ const confirmBonus = () => {
                     <FormButton :variant="step.reserved_by ? 'pink' : 'green'"
                                 :title="$t('clan_missions.reserve_title')"
                                 @click="reserve(step)">{{ reserveLabel(step) }}</FormButton>
-                    <span v-if="step.reserved_by" class="w-full text-xs italic">{{ $t('clan_missions.reserved_by', { player: step.reserved_by.display_name }) }}</span>
+                    <i18n-t v-if="step.reserved_by"
+                            keypath="clan_missions.reserved_by"
+                            tag="span"
+                            class="w-full text-xs italic">
+                      <template #player><UserName :user="step.reserved_by" /></template>
+                    </i18n-t>
                   </div>
                 </td>
               </tr>

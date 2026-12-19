@@ -101,6 +101,7 @@ export const useAchievementStore = defineStore('achievement', () => {
         current: achievementUpdate.progress,
         goal: level.target,
         achievementLevelIcon: level.icon,
+        skin: level.skin,
       })
 
       completedAchievementTimers.set(

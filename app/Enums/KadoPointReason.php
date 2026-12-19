@@ -32,6 +32,7 @@ enum KadoPointReason: string implements HasLabel
     case CLAN_APPLICATION_REFUND = 'clan application refund';
     case CLAN_GAMES_PURCHASE = 'clan games purchase';
     case THEME_PURCHASE = 'theme purchase';
+    case SKIN_PURCHASE = 'skin purchase';
     // given or taken back by an admin (source: the admin)
     case ADMIN_ADJUSTMENT = 'admin adjustment';
 
@@ -56,6 +57,7 @@ enum KadoPointReason: string implements HasLabel
             self::CLAN_APPLICATION_REFUND => 'Remboursement candidature',
             self::CLAN_GAMES_PURCHASE => 'Achat de parties de clan',
             self::THEME_PURCHASE => 'Achat de thème',
+            self::SKIN_PURCHASE => 'Achat de skin de pseudo',
             self::ADMIN_ADJUSTMENT => 'Ajustement admin',
         };
     }

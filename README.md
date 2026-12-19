@@ -27,6 +27,7 @@ Here are the configuration variables specific to the project (the standard Larav
 | « Paramètres > Anti-triche » | `App\Settings\AntiCheatSettings` | What the replays must hold, the detections of the game (marked as cheated / to examine / ignored), the queue « Runs suspectes », the replay verifier, the analyzers of the moves and their thresholds by game |
 | « Paramètres > Replays »    | `App\Settings\ReplaySettings`    | Comments, views, longest replay accepted                                                    |
 | « Paramètres > Clans »      | `App\Settings\ClanSettings`      | All the rules of the clans (see [Clans](#clans))                                            |
+| « Paramètres > Skins »      | `App\Settings\SkinSettings`      | The skins of the names: on/off, their prices, the ones for sale                             |
 
 The settings that were variables of the env until 2026-10 (`KADO_GAMES_PER_DAY`, `KADO_REPLAY_VERIFIER`...) take their first value from them when their migration runs (`kado.legacy` in [`config/kado.php`](config/kado.php)); then the variables can be removed.
 

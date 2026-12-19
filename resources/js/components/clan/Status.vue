@@ -84,7 +84,7 @@ const doCancel = (attack) => {
             </tr>
             <tr v-for="(attack, index) in section.attacks" :key="attack.id" :class="index % 2 ? 'bg-white' : 'bg-kado-blue-100'">
               <td class="px-2 py-1 text-left small-caps">
-                <RouterLink :to="{ name: 'profile.show', params: { id: attack.attacker.etwin_id } }">{{ attack.attacker.display_name }}</RouterLink>
+                <RouterLink :to="{ name: 'profile.show', params: { id: attack.attacker.etwin_id } }"><UserName :user="attack.attacker" /></RouterLink>
               </td>
               <td class="px-2 py-1 text-left font-bold">
                 <RouterLink v-if="section.key === 'launched'" :to="{ name: 'clans.show', params: { id: attack.defender_clan.id } }">{{ attack.defender_clan.name }}</RouterLink>
@@ -115,7 +115,12 @@ const doCancel = (attack) => {
                               :variant="attack.reserved_by ? 'pink' : 'green'"
                               :title="$t('clan_status.reserve_title')"
                               @click="doReserve(attack)">{{ reserveLabel(attack) }}</FormButton>
-                  <span v-if="attack.reserved_by" class="text-xs italic">{{ $t('clan_status.reserved_by', { name: attack.reserved_by.display_name }) }}</span>
+                  <i18n-t v-if="attack.reserved_by"
+                          keypath="clan_status.reserved_by"
+                          tag="span"
+                          class="text-xs italic">
+                    <template #name><UserName :user="attack.reserved_by" /></template>
+                  </i18n-t>
                 </div>
               </td>
             </tr>

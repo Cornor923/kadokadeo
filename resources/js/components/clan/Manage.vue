@@ -99,7 +99,7 @@ const doDissolve = () => {
         <tbody>
           <tr v-for="(application, index) in applications" :key="application.id" :class="index % 2 ? 'bg-white' : 'bg-kado-blue-100'">
             <td class="min-w-28 text-left">
-              <RouterLink :to="{ name: 'profile.show', params: { id: application.user.etwin_id } }" class="font-bold">{{ application.user.display_name }}</RouterLink>
+              <RouterLink :to="{ name: 'profile.show', params: { id: application.user.etwin_id } }" class="font-bold"><UserName :user="application.user" /></RouterLink>
               <div v-if="application.message" class="text-sm italic whitespace-pre-line">{{ application.message }}</div>
             </td>
             <td class="whitespace-nowrap">
@@ -155,7 +155,7 @@ const doDissolve = () => {
                    :alt="$t('clan_manage.leader_icon')"
                    :title="$t('clan_manage.leader_icon')"
                    class="mr-1" />
-              {{ m.user.display_name }}
+              <UserName :user="m.user" />
             </td>
             <td class="whitespace-nowrap">
               <template v-if="m.is_leader">{{ $t('clan_manage.leader') }}</template>

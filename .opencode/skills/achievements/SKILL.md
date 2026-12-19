@@ -102,6 +102,7 @@ return $this->best($progress, data_get($event->stats, 'w'));
 
 - Le seeder se relance sur une base existante (bouton admin « Mettre à jour les succès », ou `php artisan db:seed --class=AchievementsSeeder --force`) : il ajoute ce qui manque et met à jour titres, descriptions, seuils et récompenses, sans toucher à la progression des joueurs. Il écrase donc ce qui a été modifié à la main dans l'admin : le seeder est la référence.
 - Il ne supprime rien : un succès ou un palier retiré du seeder reste en base. Renommer une `key` crée un nouveau succès, la progression ne suit pas.
+- Skins de pseudo: le seeder ne connait que les premiers liens (`FIRST_SKINS`), poses a la creation du palier et jamais reecrits: un admin les change ensuite (voir « Skins donnes par un palier »).
 - Deux paliers d'un même succès ne peuvent pas avoir le même `target` (contrainte unique), même le temps d'un échange.
 
 - Utiliser les titres, descriptions, targets et rewards du Sheet, en corrigeant le français: orthographe, accents, espace avant `!` `?` `:` `;` et avant les unites (`500 m`), guillemets « ». Garder les jeux de mots, l'argot voulu et les titres en anglais tels quels.
@@ -159,6 +160,17 @@ Les parties comptees sont dans `achievement_events`. `AchievementService::takeBa
 - `VerifyRunReplay` compare ce que les rules tirent des stats envoyees et de celles du replay (pas les stats brutes: Tubulo envoie des temps reels que le replay ne redonne pas). Ecart: la partie est recomptee avec les stats du replay et va dans « Runs suspectes », sans sanction.
 - Une partie qui n'a pas compte (une rule a plante): `php artisan kado:achievements:catch-up --since=<date> --dry-run`. `--since` est obligatoire: les parties d'avant l'activation des succes paieraient leurs recompenses.
 - Reglage `verifier_achievements` (« Parametres > Anti-triche »): verifie aussi les parties qui debloquent un palier recompense. Eteint par defaut: une partie dont le replay finit sur un autre score est marquee comme triche, donc mettre d'abord les jeux dont les replays divergent dans `verifier_untrusted_games`.
+
+## Skins donnes par un palier
+
+Un palier peut donner un skin de pseudo (`achievement_levels.skin`, cle de `kado.skins`) avec ses points. Les rules n'en savent rien: `AchievementService` le donne et le reprend avec `SkinService` (`grant` / `takeBack`, une fois par palier), dans ses transactions.
+
+- Les progressions sont verrouillees avant le joueur: garder cet ordre. Les skins sont repris en dernier, seulement pour les paliers que le joueur n'a plus: une partie recomptee (`correctRunStats`) qui garde le palier garde le skin porte, sans deuxieme notification.
+- Partie marquee trichee: le skin du palier perdu est repris et n'est plus porte, sauf s'il vient aussi d'ailleurs (autre palier, achat, don). Retablie: il est redonne avec une notification, mais pas reporte.
+- Skin retire par un admin: sa ligne reste (`revoked_at`), meme si le palier est perdu puis repris: ce palier ne le redonne pas.
+- Succes par periode (`PER_PERIOD`): le skin est donne une fois, a la premiere periode qui atteint le palier. `takeBackRun` ne reprend rien a ces succes, ni points ni skin.
+- Lier un skin a un palier deja atteint: le formulaire annonce le nombre de joueurs (`SkinService::receivers`), puis `App\Jobs\GiveLevelSkin` le donne par paquets de 200. Un job en echec se relance (`queue:retry`); sinon enlever le lien, enregistrer, le remettre: le nombre annonce est celui des joueurs qui restent. Changer le numero ou l'objectif d'un palier ne donne rien.
+- Un palier qui donne un skin sans points compte comme recompense pour `verifier_achievements`.
 
 ## Points d'attention
 

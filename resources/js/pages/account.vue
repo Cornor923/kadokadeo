@@ -1,8 +1,8 @@
 <script setup>
 import { t } from '@/i18n'
 
-// "Mon compte": the theme of the site, bought with Kado points (App\Http\Controllers\Api\ThemeController); the preferences
-// of the player (components/account/Preferences.vue)
+// "Mon compte": the theme of the site, bought with Kado points (App\Http\Controllers\Api\ThemeController), and the skins of
+// the name of the player (components/account/Skins.vue); his preferences (components/account/Preferences.vue)
 const route = useRoute()
 const authStore = useAuthStore()
 const tab = computed(() => route.meta.tab ?? 'account')
@@ -10,6 +10,8 @@ const tabs = [
   { label: t('account.title'), value: 'account', route: { name: 'account' } },
   { label: t('account.preferences'), value: 'preferences', route: { name: 'account.preferences' } },
 ]
+// (App\Settings\SkinSettings::$enabled)
+const skinsEnabled = window.Kado.skins_enabled
 const { fetchThemes, buyTheme, chooseTheme, isLoading, error } = useAccount()
 
 const themes = ref([])
@@ -45,22 +47,23 @@ const use = (theme) => {
 <template>
   <NavTabs :items="tabs" :selected-index="tabs.findIndex((t) => t.value === tab)" />
 
-  <div class="relative px-2 space-y-4">
-    <div v-if="tab === 'preferences'" class="relative px-2 space-y-4">
-      <KadoPageTitle>{{ $t('account.preferences') }}</KadoPageTitle>
-      <AccountPreferences />
-    </div>
+  <div v-if="tab === 'preferences'" class="relative px-2 space-y-4">
+    <KadoPageTitle>{{ $t('account.preferences') }}</KadoPageTitle>
+    <AccountPreferences />
+  </div>
 
+  <div v-else class="relative px-2 space-y-4">
     <KadoPageTitle>{{ $t('account.title') }}</KadoPageTitle>
 
-    <KadoSectionTitle>{{ $t('account.theme_title') }}</KadoSectionTitle>
-    <p>
-      {{ $t('account.theme_intro', { site: $t('common.site_name') }) }}
-    </p>
     <p>
       {{ $t('account.your_points') }}
       <strong>{{ formatScore(authStore.user?.kado_points ?? 0) }}</strong>
       <img src="/gfx/skpoint.gif" :alt="$t('account.points_alt')" class="ml-1 inline size-5" />
+    </p>
+
+    <KadoSectionTitle>{{ $t('account.theme_title') }}</KadoSectionTitle>
+    <p>
+      {{ $t('account.theme_intro', { site: $t('common.site_name') }) }}
     </p>
 
     <MessageError v-if="error">{{ error }}</MessageError>
@@ -102,5 +105,10 @@ const use = (theme) => {
         </div>
       </div>
     </div>
+
+    <template v-if="skinsEnabled">
+      <KadoSectionTitle>{{ $t('account.skins_title') }}</KadoSectionTitle>
+      <AccountSkins />
+    </template>
   </div>
 </template>

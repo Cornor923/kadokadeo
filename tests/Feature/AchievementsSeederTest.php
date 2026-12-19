@@ -4,12 +4,17 @@ namespace Tests\Feature;
 
 use App\Enums\AchievementCategory;
 use App\Enums\AchievementProgressScope;
+use App\Enums\SkinOrigin;
 use App\Filament\Widgets\MaintenanceActions;
 use App\Models\Achievement;
 use App\Models\AchievementLevel;
 use App\Models\Game;
 use App\Models\User;
 use App\Models\UserAchievementProgress;
+use App\Models\UserNotification;
+use App\Models\UserSkin;
+use App\Services\SkinService;
+use App\Settings\SkinSettings;
 use Database\Seeders\AchievementsSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -19,6 +24,33 @@ use Tests\TestCase;
 class AchievementsSeederTest extends TestCase
 {
     use RefreshDatabase;
+
+    private const FIRST_SKINS = [
+        'Interwheel elevation 3' => 'encre',
+        'Iron Chouquette lapinvincibles_wave 1' => 'chouquette',
+        'Opalus 2 rainbow 1' => 'arc-en-ciel',
+        'Tubulo green_paint 3' => 'tubulo',
+    ];
+
+    private function games(): void
+    {
+        foreach (['Interwheel', 'Iron Chouquette', 'Opalus 2', 'Piou-Piou', 'Tubulo'] as $name) {
+            Game::factory()->create(['name' => $name]);
+        }
+    }
+
+    private function level(string $game, string $key, int $level): AchievementLevel
+    {
+        return Game::query()->where('name', $game)->sole()->achievements()->where('key', $key)->sole()->levels()->where('level', $level)->sole();
+    }
+
+    /** @return array<string, string> */
+    private function linkedSkins(): array
+    {
+        return AchievementLevel::query()->with('achievement.game')->whereNotNull('skin')->get()
+            ->mapWithKeys(fn (AchievementLevel $level) => ["{$level->achievement->game->name} {$level->achievement->key} {$level->level}" => $level->skin])
+            ->sortKeys()->all();
+    }
 
     public function test_running_it_again_keeps_the_achievements_and_the_progress(): void
     {
@@ -58,6 +90,56 @@ class AchievementsSeederTest extends TestCase
         $this->assertSame(1, $game->achievements()->where('key', 'min_score')->count());
     }
 
+    // on a new database: the migration found no achievement
+    public function test_it_gives_the_first_skins_to_the_levels_it_creates_only(): void
+    {
+        $this->games();
+        $this->seed(AchievementsSeeder::class);
+        $this->assertSame(self::FIRST_SKINS, $this->linkedSkins());
+
+        $this->level('Interwheel', 'elevation', 3)->update(['skin' => null]);
+        $this->level('Opalus 2', 'rainbow', 1)->update(['skin' => 'lave']);
+        $this->seed(AchievementsSeeder::class);
+
+        $this->assertSame(['Iron Chouquette lapinvincibles_wave 1' => 'chouquette', 'Opalus 2 rainbow 1' => 'lave', 'Tubulo green_paint 3' => 'tubulo'], $this->linkedSkins());
+    }
+
+    // on a database that has its achievements
+    public function test_the_migration_links_the_first_skins_and_gives_them_to_the_players_who_have_the_level(): void
+    {
+        $this->setSettings(SkinSettings::class, ['enabled' => true]);
+        $this->games();
+        $this->seed(AchievementsSeeder::class);
+        AchievementLevel::query()->update(['skin' => null]);
+        $this->level('Opalus 2', 'rainbow', 1)->update(['skin' => 'lave']);
+        $everest = $this->level('Interwheel', 'elevation', 3);
+        [$has, $almost] = User::factory()->count(2)->create()->all();
+        foreach ([[$has, $everest, 3], [$almost, $everest, 2], [$almost, $this->level('Opalus 2', 'rainbow', 1), 1]] as [$user, $level, $completed]) {
+            UserAchievementProgress::create(['user_id' => $user->id, 'achievement_id' => $level->achievement_id, 'scope_key' => 'lifetime', 'current_value' => 1, 'completed_level' => $completed]);
+        }
+        $migration = require database_path('migrations/2026_12_19_000003_link_first_skins_to_achievement_levels.php');
+
+        $migration->up();
+        $migration->up();
+
+        // (a level an admin linked already is left alone)
+        $this->assertSame(array_merge(self::FIRST_SKINS, ['Opalus 2 rainbow 1' => 'lave']), $this->linkedSkins());
+        $given = UserSkin::query()->sole();
+        $this->assertSame([$has->id, 'encre', SkinOrigin::ACHIEVEMENT, $everest->id], [$given->user_id, $given->skin, $given->origin, $given->source_id]);
+        $this->assertSame(0, UserNotification::query()->count());
+        // the level knows it gave it
+        $this->assertSame(0, app(SkinService::class)->receivers($everest, 'encre')->count());
+    }
+
+    public function test_the_migration_needs_neither_the_games_nor_the_levels(): void
+    {
+        Game::factory()->create(['name' => 'Interwheel'])->achievements()->create(['key' => 'elevation', 'category' => AchievementCategory::GAME, 'progress_scope' => AchievementProgressScope::LIFETIME]);
+
+        (require database_path('migrations/2026_12_19_000003_link_first_skins_to_achievement_levels.php'))->up();
+
+        $this->assertSame(0, AchievementLevel::query()->whereNotNull('skin')->count());
+    }
+
     public function test_it_creates_the_achievements_of_xian_xiang_from_a_table_with_others_already_there(): void
     {
         $game = Game::factory()->create(['name' => 'Xian-Xiang']);
@@ -87,5 +169,41 @@ class AchievementsSeederTest extends TestCase
 
         $this->assertSame($reward, $achievement->levels()->where('level', 1)->sole()->reward);
         $this->assertNotNull($achievement->fresh());
+    }
+
+    public function test_the_achievements_deleted_and_created_again_keep_the_skins_chosen_by_the_admins(): void
+    {
+        $this->games();
+        $this->seed(AchievementsSeeder::class);
+        $this->level('Interwheel', 'elevation', 3)->update(['skin' => null]);
+        $jumps = $this->level('Interwheel', 'total_jumps', 1);
+        $jumps->update(['skin' => 'lave']);
+        // one who has the skin of a level, one from whom an admin removed it
+        [$owner, $removed] = User::factory()->count(2)->create()->all();
+        $skins = app(SkinService::class);
+        $skins->grant($owner, 'lave', $jumps);
+        $skins->grant($removed, 'lave', $jumps);
+        $skins->revoke($removed, 'lave');
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+            ->test(MaintenanceActions::class)
+            ->call('deleteAchievements')
+            ->assertNotified('Succès supprimés et recréés.');
+
+        $this->assertSame([
+            'Interwheel total_jumps 1' => 'lave',
+            'Iron Chouquette lapinvincibles_wave 1' => 'chouquette',
+            'Opalus 2 rainbow 1' => 'arc-en-ciel',
+            'Tubulo green_paint 3' => 'tubulo',
+        ], $this->linkedSkins());
+
+        // the new level knows both
+        $new = $this->level('Interwheel', 'total_jumps', 1);
+        $this->assertNotSame($jumps->id, $new->id);
+        $this->assertFalse($skins->grant($removed, 'lave', $new));
+        $this->assertSame([], $skins->ownedBy($removed));
+        $skins->takeBack($owner, $new);
+        $this->assertSame([], $skins->ownedBy($owner));
     }
 }

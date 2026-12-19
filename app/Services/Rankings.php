@@ -255,6 +255,7 @@ class Rankings
 
     /**
      * The V1 ranking of a period: the 12 best scores of each player, each one brought between 0 and 1500 (scoreV1).
+     * Cached by the page, so without the skins of the names (SkinService::dress).
      */
     public function leaderboardV1(?int $periodId): Collection
     {

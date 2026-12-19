@@ -25,6 +25,23 @@ return [
         'karbon' => ['name' => 'Karbon', 'price' => 10000],
     ],
 
+    // the skins of the names of the players (App\Services\SkinService), by key (32 characters at most, written on the
+    // players: never changed): their prices and the ones for sale are in App\Settings\SkinSettings, this price when a skin
+    // has none there; their names in resources/lang/*/site.json (skin.*), their looks in components/UserName.vue
+    'skins' => [
+        'piou-frais' => ['price' => 2000],
+        'splash' => ['price' => 2000],
+        'mandapomme' => ['price' => 2000],
+        'lave' => ['price' => 5000],
+        'medusa' => ['price' => 8000],
+        'galaxie' => ['price' => 15000],
+        'encre' => ['price' => 0],
+        'chouquette' => ['price' => 0],
+        'arc-en-ciel' => ['price' => 0],
+        'tubulo' => ['price' => 0],
+        'premium' => ['price' => 0],
+    ],
+
     // tools to try the clans without other players (/clans/debug: fake attacks, defenses and mission steps, time going by,
     // end of the period). Never in production.
     'debug_tools' => (bool) env('KADO_DEBUG_TOOLS', false) && env('APP_ENV') !== 'production',

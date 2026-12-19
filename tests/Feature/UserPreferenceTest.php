@@ -23,6 +23,7 @@ class UserPreferenceTest extends TestCase
                 'notify_run_comments' => true,
                 'notify_comment_replies' => true,
                 'notify_comment_likes' => true,
+                'show_skins' => true,
             ]);
 
         $this->putJson('/api/user/preferences', ['notify_run_comments' => false])->assertOk()

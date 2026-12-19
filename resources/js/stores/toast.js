@@ -23,7 +23,7 @@ export const useToastStore = defineStore('toast', () => {
     setTimeout(() => dismiss(id), DURATION)
   }
 
-  // { title, text, to (a route), icon }
+  // { title, text (components/TextWithNames.vue), to (a route), icon }
   const show = (toast) => {
     if (held) {
       waiting = [...waiting, toast].slice(-MAX)
