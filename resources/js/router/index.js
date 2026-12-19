@@ -33,8 +33,8 @@ const router = createRouter({
   routes: [
     { path: '/', redirect: '/games', meta: {} },
     { path: '/login', name: 'login', component: Login, meta: {} },
-    // the forum of Eternaltwin, embedded: the page shown is in the address after #! (#!t/123)
-    { path: '/forum', name: 'forum.index', component: ForumIndex, meta: { middleware: ['auth'], title: 'Forum - KadoKadéo' } },
+    // the forum of Eternaltwin, embedded, open to guests: the page shown is in the address after #! (#!t/123)
+    { path: '/forum', name: 'forum.index', component: ForumIndex, meta: { title: 'Forum - KadoKadéo' } },
     // the addresses of the former forum pages of the site
     { path: '/forum/sections/:section', redirect: '/forum' },
     { path: '/forum/threads/:thread', redirect: '/forum' },

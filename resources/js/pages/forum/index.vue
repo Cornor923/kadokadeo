@@ -24,11 +24,12 @@ function loadScript(src) {
   })
 }
 
-// the token of the player, or none: the forum is then read as a guest and says to log in on the game
+// the token of the player, or none (a guest, answered without content): the forum is then read as a guest and shows its
+// own banner to log in on the game; it is also the only banner (the mount options cannot hide it), a player logged in without the scope to write sees it too
 async function token() {
   try {
     const response = await getToken('/etwin-forum/token')
-    return response.data.access_token
+    return response.data?.access_token ?? null
   } catch {
     return null
   }
@@ -62,10 +63,6 @@ onBeforeUnmount(() => {
 
   <div class="px-2 pb-2">
     <MessageError v-if="error">{{ error }}</MessageError>
-    <p v-if="status?.needs_login" class="mb-2 italic">
-      Pour écrire sur le forum, <RouterLink :to="{ name: 'login' }">reconnectez-vous</RouterLink> et autorisez KadoKadéo à
-      poster pour vous.
-    </p>
     <div ref="container" />
   </div>
 </template>

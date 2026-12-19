@@ -80,9 +80,13 @@ class EtwinForumTest extends TestCase
             ->assertJsonPath('needs_login', true);
     }
 
-    public function test_the_token_is_not_given_to_a_guest(): void
+    public function test_a_guest_reads_the_forum_without_a_token(): void
     {
-        $this->getJson('/api/etwin-forum/token')->assertUnauthorized();
+        $this->getJson('/api/etwin-forum/token')->assertNoContent();
+        $this->getJson('/api/etwin-forum/status')
+            ->assertOk()
+            ->assertJsonPath('data.can_write', false)
+            ->assertJsonPath('data.needs_login', false);
     }
 
     // the old proxy of the forum is gone: a write meets only the fallback of the pages (GET), and nothing is sent to
