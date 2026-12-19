@@ -1507,12 +1507,6 @@ parameters:
 			path: app/Services/LeagueService.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Services/LeagueService.php
-
-		-
 			message: '#^Relation ''league'' is not found in App\\Models\\LeagueMembership model\.$#'
 			identifier: larastan.relationExistence
 			count: 2

@@ -139,7 +139,7 @@ class ClanRunService
             if ($closed !== null) {
                 $action?->update(['result' => 'too_late', 'completed_at' => now()]);
 
-                throw ClanException::closed($closed, 'closed_back_to_missions');
+                throw ClanException::closedBackToMissions($closed);
             }
 
             // (refused out of the clan)
@@ -155,7 +155,7 @@ class ClanRunService
         if ($closed !== null) {
             $action->update(['result' => 'too_late', 'completed_at' => now()]);
 
-            throw ClanException::closed($closed, 'closed_back_to_clan');
+            throw ClanException::closedBackToClan($closed);
         }
 
         return $action;
@@ -245,14 +245,14 @@ class ClanRunService
             if ($closed !== null) {
                 $action->update(['result' => 'too_late', 'completed_at' => now()]);
 
-                throw ClanException::closed($closed, 'closed_back_to_missions');
+                throw ClanException::closedBackToMissions($closed);
             }
         }
 
         if ($action?->type === ClanActionType::ATTACK && $this->attacksClosed($action)) {
             $action->update(['result' => 'too_late', 'completed_at' => now()]);
 
-            throw ClanException::closed(ClanClosedReason::ATTACKS_CLOSED, 'closed_back_to_clan');
+            throw ClanException::closedBackToClan(ClanClosedReason::ATTACKS_CLOSED);
         }
 
         // a new attack checked again when it begins (out of the clan, or the maximum of attacks reached meanwhile: his seat
