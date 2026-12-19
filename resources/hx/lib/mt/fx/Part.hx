@@ -154,8 +154,8 @@ class Part<T:arkadeo.DisplayObject> extends mt.fx.Fx {
 	// SHORTCUT
 	public function twist(n, ?fr:Null<Float>) {
 		if( fr != null ) rfr = fr;
-		root.rotation = Math.random() * 360;
-		vr = (Math.random() * 2 - 1) * n;
+		root.rotation = kado.Seed.randVfx() * 360;
+		vr = (kado.Seed.randVfx() * 2 - 1) * n;
 	}
 
 	public function shortrun(n) {
