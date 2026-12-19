@@ -108,6 +108,7 @@ fetchGames()
   .catch(() => null)
 
 const selectedGame = computed(() => games.value.find((game) => String(game.id) === selectedGameId.value))
+// mirror of Rankings::scoreV1 (app/Services/Rankings.php) for the interactive calculator
 const scoreOn1500 = computed(() => {
   if (!selectedGame.value || scoreInput.value === '') return ''
 

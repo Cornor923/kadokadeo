@@ -2,17 +2,34 @@
 
 namespace App\Exceptions;
 
+use App\Enums\ClanClosedReason;
 use Illuminate\Http\JsonResponse;
 use RuntimeException;
 
 // a rule of the clans not respected (App\Services\ClanService): its message is shown to the player
 class ClanException extends RuntimeException
 {
+    public readonly ?ClanClosedReason $reason;
+
+    public function __construct(string $message = '', ?ClanClosedReason $reason = null)
+    {
+        parent::__construct($message);
+        $this->reason = $reason;
+    }
+
+    public static function closed(ClanClosedReason $reason, string $context): self
+    {
+        return new self(__("server.clans.runs.$context", ['reason' => $reason->label()]), $reason);
+    }
+
     // a rule of the game, not an error to log
     public function report(): void {}
 
     public function render(): JsonResponse
     {
-        return response()->json(['message' => $this->getMessage()], 422);
+        return response()->json([
+            'message' => $this->getMessage(),
+            ...($this->reason ? ['reason' => $this->reason->value] : []),
+        ], 422);
     }
 }

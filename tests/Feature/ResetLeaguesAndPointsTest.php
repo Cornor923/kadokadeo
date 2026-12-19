@@ -59,8 +59,8 @@ class ResetLeaguesAndPointsTest extends TestCase
         $this->artisan('kado:reset-leagues-and-points')->assertSuccessful();
 
         $leagues = app(LeagueService::class);
-        $this->assertSame(1, $leagues->getCurrentLeagueFor($playing, $game, $this->current)->level);
-        $this->assertSame(1, $leagues->getCurrentLeagueFor($away, $game, $this->current)->level);
+        $this->assertSame(1, $leagues->leagueFor($playing, $this->current, [$game])[$game->id]->level);
+        $this->assertSame(1, $leagues->leagueFor($away, $this->current, [$game])[$game->id]->level);
     }
 
     // the runs already played in the period are ranked in the beginner league, the one still played ends there
