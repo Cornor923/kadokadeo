@@ -72,10 +72,11 @@ class AchievementTakeBackTest extends TestCase
     {
         $this->countedRun(self::HONEST);
         $this->countedRun(self::HONEST);
-        // total_stars at 10: its first level, 40 points
+        // total_stars at 10: its first level (40 points)
         $this->assertSame(40, $this->points());
 
         $forged = $this->countedRun(self::FORGED);
+        // + stones level 1 (400) + few_bacteria levels 1-3 (40 + 200 + 400)
         $this->assertSame(1080, $this->points());
         $this->assertSame(70, $this->progress('stones')->current_value);
 
