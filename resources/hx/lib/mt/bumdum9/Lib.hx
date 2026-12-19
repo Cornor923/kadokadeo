@@ -382,6 +382,81 @@ class Filt {
 		mc.filters = a;
 	}
 }
+#else
+// (JS: the filters of arkadeo, the AS3 display list of the Arkadeo games)
+class Filt {
+	static public function glow(mc:arkadeo.DisplayObject, ?bl:Float, ?str:Float, ?col:Int, ?inner:Bool) {
+		if (bl == null)
+			bl = 2;
+		if (str == null)
+			str = 10;
+		if (col == null)
+			col = 0;
+		if (inner == null)
+			inner = false;
+		var fl = new arkadeo.GlowFilter();
+		fl.blurX = bl;
+		fl.blurY = bl;
+		fl.strength = str;
+		fl.color = col;
+		fl.inner = inner;
+
+		var a = mc.filters;
+		a.push(fl);
+		mc.filters = a;
+	}
+
+	static public function blur(mc:arkadeo.DisplayObject, ?blx:Float, ?bly:Float) {
+		if (blx == null)
+			blx = 0;
+		if (bly == null)
+			bly = 0;
+
+		var fl = new arkadeo.BlurFilter(blx, bly);
+
+		var a = mc.filters;
+		a.push(fl);
+		mc.filters = a;
+	}
+
+	static public function grey(mc:arkadeo.DisplayObject, ?c:Float, ?inc:Int, ?o:{r:Int, g:Int, b:Int}, ?m1:Array<Float>) {
+		if (c == null)
+			c = 1;
+		if (inc == null)
+			inc = 0;
+		if (o == null)
+			o = {r: 0, g: 0, b: 0};
+
+		var m0 = [
+			1, 0, 0, 0, 0,
+			0, 1, 0, 0, 0,
+			0, 0, 1, 0, 0,
+			0, 0, 0, 1, 0
+		];
+
+		if (m1 == null) {
+			var r = 0.35;
+			var g = 0.45;
+			var b = 0.2;
+
+			m1 = [
+				r, g, b, 0, o.r + inc,
+				r, g, b, 0, o.g + inc,
+				r, g, b, 0, o.b + inc,
+				0, 0, 0, 1,         0,
+			];
+		}
+
+		var m:Array<Float> = [];
+		for (i in 0...m0.length) {
+			m[i] = m0[i] * (1 - c) + m1[i] * c;
+		}
+
+		var a = mc.filters;
+		a.push(new arkadeo.ColorMatrixFilter(m));
+		mc.filters = a;
+	}
+}
 #end // flash
 
 class Arr {
