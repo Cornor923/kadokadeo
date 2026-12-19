@@ -24,6 +24,18 @@ class SiteSettings extends Settings
     // kado points of a point of the daily ranking, paid at the close of the period (App\Services\DailyRankingService)
     public int $daily_ranking_kado_per_point;
 
+    // the contract of the daily game (App\Services\DailyContract), drawn between the orange star and the "Score 1500" of the
+    // game. The slope of the draw: the higher, the more easy contracts
+    public float $daily_contract_lambda;
+
+    // its Kado points, from the minimum (orange star) to the maximum ("Score 1500"): the higher the exponent, the fewer
+    // points between the two
+    public float $daily_contract_kado_exponent;
+
+    public int $daily_contract_kado_min;
+
+    public int $daily_contract_kado_max;
+
     // kado points of a star of each colour won on a game in a period, paid when the run that wins it ends and taken back
     // with it (App\Services\RunOutcome): a star also brings the points of the colours below it. All at 0: nothing is paid
     public int $star_reward_green;
