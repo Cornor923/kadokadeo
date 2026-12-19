@@ -2,7 +2,7 @@ package mt.fx;
 
 class Blink extends Fx{//}
 
-	var mc:flash.display.DisplayObject;
+	var mc:arkadeo.DisplayObject;
 	var timer:Int;
 	var on:Int;
 	var off:Int;
@@ -14,7 +14,7 @@ class Blink extends Fx{//}
 	 * @param	on = 2		Duration of 'on' phase in frames
 	 * @param	off = 2		Duration of 'off' phase in frames
 	 */
-	public function new(mc, timer = 10, on = 2, off = 2) {
+	public function new(mc:arkadeo.DisplayObject, timer = 10, on = 2, off = 2) {
 		super();
 		this.mc = mc;
 		this.timer = timer;
