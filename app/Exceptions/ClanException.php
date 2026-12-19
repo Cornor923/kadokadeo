@@ -17,9 +17,14 @@ class ClanException extends RuntimeException
         $this->reason = $reason;
     }
 
-    public static function closed(ClanClosedReason $reason, string $context): self
+    public static function closedBackToMissions(ClanClosedReason $reason): self
     {
-        return new self(__("server.clans.runs.$context", ['reason' => $reason->label()]), $reason);
+        return new self(__('server.clans.runs.closed_back_to_missions', ['reason' => $reason->label()]), $reason);
+    }
+
+    public static function closedBackToClan(ClanClosedReason $reason): self
+    {
+        return new self(__('server.clans.runs.closed_back_to_clan', ['reason' => $reason->label()]), $reason);
     }
 
     // a rule of the game, not an error to log
