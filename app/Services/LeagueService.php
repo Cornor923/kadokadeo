@@ -11,7 +11,6 @@ use App\Models\LeaguePromotion;
 use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
