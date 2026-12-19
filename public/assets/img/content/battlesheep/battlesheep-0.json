@@ -1,0 +1,55 @@
+{"frames": {
+
+"bg/1.png":
+{
+	"frame": {"x":839,"y":420,"w":640,"h":80},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":640,"h":80},
+	"sourceSize": {"w":640,"h":80},
+	"anchor": {"x":0,"y":0}
+},
+"plateau/1.png":
+{
+	"frame": {"x":839,"y":1,"w":640,"h":417},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":640,"h":417},
+	"sourceSize": {"w":640,"h":417},
+	"anchor": {"x":0,"y":0}
+},
+"tiles/1.png":
+{
+	"frame": {"x":1,"y":1,"w":836,"h":913},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":0,"y":0,"w":836,"h":913},
+	"sourceSize": {"w":848,"h":928},
+	"anchor": {"x":0,"y":0}
+},
+"tooltip/1.png":
+{
+	"frame": {"x":839,"y":502,"w":640,"h":53},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":640,"h":53},
+	"sourceSize": {"w":640,"h":53},
+	"anchor": {"x":0,"y":0}
+}
+},
+"animations": {
+	"bg": ["bg/1.png"],
+	"plateau": ["plateau/1.png"],
+	"tiles": ["tiles/1.png"],
+	"tooltip": ["tooltip/1.png"]
+},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.1",
+	"image": "battlesheep-0.png",
+	"format": "RGBA8888",
+	"size": {"w":1480,"h":915},
+	"scale": "1",
+	"related_multi_packs": ["battlesheep-1.json"]
+}
+}

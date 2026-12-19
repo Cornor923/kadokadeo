@@ -1,0 +1,20 @@
+{
+  "bld_Bunker_name": "Bunker",
+  "bld_Watch_name": "Mirador",
+  "bld_Fast_name": "Patinage",
+  "bld_Rage_name": "Rage",
+  "bld_Plague_name": "Pesticide",
+  "bld_MoreSex_name": "Love Hotel",
+  "bld_Slow_name": "Gadoue",
+  "bld_Bonus_name": "Toison d'or",
+  "bld_Bunker": "Chaque ennemi a {_PC}% de chance de faire demi-tour en arrivant dans l'enclos.",
+  "bld_Watch": "Révèle la population des enclos ennemis.",
+  "bld_Fast": "Les animaux de l'enclos se déplacent 2 fois plus vite.",
+  "bld_Rage": "Chaque animal de l'enclos a {_PC}% de chance de détruire deux ennemis quand il attaque.",
+  "bld_Plague": "Autour de l'enclos, un animal ennemi meurt toutes les demi-secondes. L'enclos est stérile.",
+  "bld_MoreSex": "La population de l'enclos augmente 50% plus rapidement.",
+  "bld_Slow": "Autour de l'enclos, les animaux ennemis se déplacent 2 fois plus lentement.",
+  "bld_Bonus": "Vos points de score sont doublés.",
+  "bld_Box_Unknown": "Prenez le contrôle de l'enclos pour révéler son bâtiment.",
+  "victory": "Niveau {_LVL} réussi !"
+}
