@@ -230,6 +230,9 @@ memopsy.Game
 -js ./resources/js/games/mel.js
 mel.Game
 --next
+-js ./resources/js/games/battlesheep.js
+battlesheep.Game
+--next
 -js ./resources/js/games/hammerfest.js
 hammerfest.Game
 --next
