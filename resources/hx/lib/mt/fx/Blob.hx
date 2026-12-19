@@ -18,7 +18,7 @@ class Blob extends Fx{//}
 	public var dec:Int;
 	public var speedDec:Int;
 
-	var root:flash.display.DisplayObject;
+	var root:arkadeo.DisplayObject;
 
 	public var blobX = true;
 	public var blobY = true;
@@ -28,7 +28,7 @@ class Blob extends Fx{//}
 	 * @param	spc=0.05 step on a 0 1 scale, higher mean faster
 	 * @param	exp=0.5 mul of radius param, lesser mean less blobby
 	 */
-	public function new(mc,spc=0.05,exp=0.5) {
+	public function new(mc:arkadeo.DisplayObject,spc=0.05,exp=0.5) {
 		super();
 		root = mc;
 		this.spc = spc;

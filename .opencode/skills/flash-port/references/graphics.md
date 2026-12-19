@@ -317,6 +317,10 @@ Look at the pages (and show them to the user) before saying the graphics are rig
 - A picture in the blend mode OVERLAY over a whole game (Trigo: gfx.Render, the paper above every plane): PIXI cannot read
   what is under a sprite; `arkadeo.OverlayFilter` draws it as a filter of the game (the Flash formula on what the game
   drew), exact where `OverlayBlend` only fits a dark background.
+- Pixel art and smooth texts in one game (Battle Sheep: the tiles of SpriteLib shown without smoothing, the glyphs of the
+  embedded fonts scaled 1.5 to 1.6): two packs of the asset script, `<game>-0` and `<game>-1`, each listing the other in
+  `meta.related_multi_packs` (KadoKadeo loads `<game>-0.json`, PIXI the other one); the game sets `scaleMode = 0` on the
+  base texture of the first only. Keep the same `meta.scale` in both.
 - Nested clips with a blend mode or a drop shadow driven by the code (Trigo: the `_blink` / `_hili` of a block in "add",
   the hand of the clock turned by the code with its drop shadow): `Exporter.effects` (+ `shadows` for the drop shadows),
   applied by `arkadeo.Clip` (`bl`, `fl`); a nested clip the code colours (`mt.fx.Radiate` on the `_col` of the clock)

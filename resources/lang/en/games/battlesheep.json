@@ -1,0 +1,20 @@
+{
+  "bld_Bunker_name": "Bunker",
+  "bld_Watch_name": "Watchtower",
+  "bld_Fast_name": "Ice Rink",
+  "bld_Rage_name": "Rage",
+  "bld_Plague_name": "Pesticide",
+  "bld_MoreSex_name": "Love Shack",
+  "bld_Slow_name": "Mudpit",
+  "bld_Bonus_name": "Golden Fleece",
+  "bld_Bunker": "Each enemy has a {_PC}% chance of turning back before reaching the target enclosure.",
+  "bld_Watch": "Shows the population of each enemy enclosure.",
+  "bld_Fast": "Animals from this enclosure will move twice as quickly.",
+  "bld_Rage": "Every animal from this enclosure has a {_PC}% chance of destroying two enemies when it attacks.",
+  "bld_Plague": "An animal dies every half-second within a certain range of this enclosure. The enclosure is sterile.",
+  "bld_MoreSex": "The population of this enclosure increases 50% more quickly.",
+  "bld_Slow": "Enemy animals move half as quickly within a certain range of this enclosure.",
+  "bld_Bonus": "Any points scored are doubled.",
+  "bld_Box_Unknown": "Take control of the enclosure to reveal its building.",
+  "victory": "Level {_LVL} cleared!"
+}

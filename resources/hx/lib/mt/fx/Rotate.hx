@@ -6,10 +6,10 @@ class Rotate extends Fx{//}
 	public var speed:Float;
 	public var frict:Float;
 
-	var root:flash.display.DisplayObject;
+	var root:arkadeo.DisplayObject;
 
 
-	public function new(mc, speed=10.0, frict = 1.0 ) {
+	public function new(mc:arkadeo.DisplayObject, speed=10.0, frict = 1.0 ) {
 		super();
 		root = mc;
 		this.speed = speed;

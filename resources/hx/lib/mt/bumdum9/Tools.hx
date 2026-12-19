@@ -1,14 +1,16 @@
 package mt.bumdum9;
 import mt.bumdum9.Lib;
 
-class Tools implements haxe.Public{//}
+// (JS: the pictures of arkadeo, the AS3 display list of the Arkadeo games; the random of the cuts is the effects random
+// of KadoKadeo)
+class Tools {//}
 
 
 
-	static function slice(mc:flash.display.DisplayObject, max):Array < mt.fx.Part < flash.display.Sprite >> {
+	public static function slice(mc:arkadeo.DisplayObject, max):Array < mt.fx.Part < arkadeo.Sprite >> {
 
 
-		var b = mc.getBounds(mc.parent);
+		var b = mc.getRect(mc.parent);
 		b.x -= mc.x;
 		b.y -= mc.y;
 
@@ -29,7 +31,7 @@ class Tools implements haxe.Public{//}
 		}
 
 
-		var bmp = new BMD( Math.ceil(b.width), Math.ceil(b.height), true, 0);
+		var bmp = new arkadeo.BitmapData( Math.ceil(b.width), Math.ceil(b.height), true, 0);
 		var m = mc.transform.matrix;
 		m.translate( -mc.x, -mc.y );
 		m.translate( -b.x, -b.y );
@@ -41,7 +43,7 @@ class Tools implements haxe.Public{//}
 		for( pol in pols ) {
 
 			var ce = pol.getCenter();
-			var p = new mt.fx.Part(new SP());
+			var p = new mt.fx.Part(new arkadeo.Sprite());
 			p.setPos(mc.x + ce.x, mc.y + ce.y);
 			m.identity();
 			m.translate(b.x,b.y);
@@ -52,6 +54,12 @@ class Tools implements haxe.Public{//}
 			a.push(p);
 
 		}
+
+		// (JS: the pieces share one texture of the GPU, which no garbage collector frees: disposed when the last piece
+		// ends; a caller that sets their onFinish must dispose it itself)
+		var left = a.length;
+		for( p in a )
+			p.onFinish = function() { if( --left == 0 ) bmp.dispose(); };
 
 		return a;
 
@@ -115,25 +123,15 @@ class Tools implements haxe.Public{//}
 
 	*/
 
-	static function getMcPos(mc:SP,tryMax=10) {
-		var b = mc.getBounds(mc.parent);
-		for ( i in 0...tryMax ) {
-			var x = Std.random(Math.ceil(b.width));
-			var y = Std.random(Math.ceil(b.height));
-			if ( mc.hitTestPoint(x, y, true) )
-				return { x:x, y:y };
-		}
-		return null;
-
-	}
+	// (getMcPos: hitTestPoint of a shape, not in arkadeo)
 
 
-	static function getScreenshot(mc:SP) {
-		var b = mc.getBounds(mc);
+	public static function getScreenshot(mc:arkadeo.DisplayObject) {
+		var b = mc.getRect(mc);
 
-		var ss = new flash.display.Bitmap();
-		ss.bitmapData = new BMD(Math.ceil(b.width), Math.ceil(b.height), true, 0x00FF0000);
-		var m = new MX();
+		var ss = new arkadeo.Bitmap();
+		ss.bitmapData = new arkadeo.BitmapData(Math.ceil(b.width), Math.ceil(b.height), true, 0x00FF0000);
+		var m = new arkadeo.Matrix();
 		m.rotate( mc.rotation * 0.0174);
 		m.scale(mc.scaleX, mc.scaleY);
 		m.translate( -b.x, -b.y);
@@ -244,7 +242,7 @@ class Polygon {
 
 	// SLICE
 	public function equiSlice2(?a:Float) {
-		if( a == null ) a = Math.random();
+		if( a == null ) a = kado.Seed.randVfx();
 		var b = (a + 0.5) % 1;
 		return slice(a, b);
 	}
@@ -256,7 +254,7 @@ class Polygon {
 		var a = [];
 		for ( i in 0...2 ) {
 			var p = segments[i];
-			var np = insertPointAt(p, 0.5 + (Math.random() * 2 - 1) * rnd);
+			var np = insertPointAt(p, 0.5 + (kado.Seed.randVfx() * 2 - 1) * rnd);
 			a.push(np);
 		}
 		return spliceInTwo(a[0], a[1]);
@@ -305,7 +303,7 @@ class Polygon {
 		return pol;
 	}
 
-	public function draw(mc:flash.display.Sprite, dx=0.0, dy=0.0) {
+	public function draw(mc:arkadeo.Sprite, dx=0.0, dy=0.0) {
 		var p = first;
 		mc.graphics.moveTo( p.x+dx, p.y+dy );
 		while(true){
@@ -326,31 +324,31 @@ class Polygon {
 	}
 
 	public function getBox() {
-		var rect = new flash.geom.Rectangle();
-		rect.left = 9999;
-		rect.top = 9999;
-		rect.right = -9999;
-		rect.bottom = -9999;
+		// (the sides of arkadeo.Rectangle are read only)
+		var left = 9999.0;
+		var top = 9999.0;
+		var right = -9999.0;
+		var bottom = -9999.0;
 
 		var p = first;
 		while( true ) {
-			rect.left = Math.min( p.x, rect.left );
-			rect.top = Math.min( p.y, rect.top );
-			rect.right = Math.max( p.x, rect.right );
-			rect.bottom = Math.max( p.y, rect.bottom );
+			left = Math.min( p.x, left );
+			top = Math.min( p.y, top );
+			right = Math.max( p.x, right );
+			bottom = Math.max( p.y, bottom );
 			p = p.next;
 			if( p == first ) break;
 		}
-		return rect;
+		return new arkadeo.Rectangle(left, top, right - left, bottom - top);
 
 	}
 
 
 
 
-	public function traceIn( mc:flash.display.Sprite, ?color, pray=2, pcol=0x0000FF ) {
+	public function traceIn( mc:arkadeo.Sprite, ?color, pray=2, pcol=0x0000FF ) {
 		if( first == null ) return;
-		if( color == null ) color = Std.random(0xFFFFFF);// Col.shuffle(0xFF0000, 150);
+		if( color == null ) color = kado.Seed.randomVfx(0xFFFFFF);// Col.shuffle(0xFF0000, 150);
 		var gfx = mc.graphics;
 
 		// SHAPE
