@@ -55,6 +55,12 @@ class Tools {//}
 
 		}
 
+		// (JS: the pieces share one texture of the GPU, which no garbage collector frees: disposed when the last piece
+		// ends; a caller that sets their onFinish must dispose it itself)
+		var left = a.length;
+		for( p in a )
+			p.onFinish = function() { if( --left == 0 ) bmp.dispose(); };
+
 		return a;
 
 	}
