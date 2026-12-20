@@ -1,0 +1,80 @@
+{
+  "shuttle_launches": {
+    "name": "Shuttles launched",
+    "levels": {
+      "1": {
+        "title": "Apollo",
+        "description": "Launch a total of :target shuttles."
+      },
+      "2": {
+        "title": "Discovery",
+        "description": "Launch a total of :target shuttles."
+      },
+      "3": {
+        "title": "Artemis",
+        "description": "Launch a total of :target shuttles."
+      }
+    }
+  },
+  "total_astronauts": {
+    "name": "Astronauts dropped off",
+    "levels": {
+      "1": {
+        "title": "Space carpool",
+        "description": "Drop off a total of :target astronauts on the platforms."
+      },
+      "2": {
+        "title": "Interstellar taxi",
+        "description": "Drop off a total of :target astronauts on the platforms."
+      },
+      "3": {
+        "title": "Space Uber",
+        "description": "Drop off a total of :target astronauts on the platforms."
+      }
+    }
+  },
+  "shuttles_one_game": {
+    "name": "Shuttles in one run",
+    "levels": {
+      "1": {
+        "title": "Baikonur",
+        "description": "Launch :target shuttles in a single run."
+      },
+      "2": {
+        "title": "Kourou",
+        "description": "Launch :target shuttles in a single run."
+      },
+      "3": {
+        "title": "Cape Canaveral",
+        "description": "Launch :target shuttles in a single run."
+      }
+    }
+  },
+  "out_of_fuel": {
+    "name": "Out of fuel",
+    "levels": {
+      "1": {
+        "title": "Overloaded",
+        "description": "Run out of fuel."
+      }
+    }
+  },
+  "vip": {
+    "name": "Three-colour crew",
+    "levels": {
+      "1": {
+        "title": "VIP",
+        "description": "Launch a shuttle with at least one green, one blue and one red astronaut."
+      }
+    }
+  },
+  "full_shuttle": {
+    "name": "Full shuttle",
+    "levels": {
+      "1": {
+        "title": "Fill her up!",
+        "description": "Drop off 8 astronauts at the same time on a platform."
+      }
+    }
+  }
+}

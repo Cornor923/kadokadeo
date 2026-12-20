@@ -1,0 +1,97 @@
+{
+  "total_pops": {
+    "name": "Balloons popped",
+    "levels": {
+      "1": {
+        "title": "Balloon popper",
+        "description": "Pop a total of :target balloons."
+      },
+      "2": {
+        "title": "Anti-helium",
+        "description": "Pop a total of :target balloons."
+      },
+      "3": {
+        "title": "Terror of the balloons",
+        "description": "Pop a total of :target balloons."
+      }
+    }
+  },
+  "mini_score": {
+    "name": "Zero combos",
+    "levels": {
+      "1": {
+        "title": "10,000 on the dot!",
+        "description": "Finish a run with 0 combos."
+      }
+    }
+  },
+  "black_balloons_popped": {
+    "name": "Black balloons popped",
+    "levels": {
+      "1": {
+        "title": "Death worshipper",
+        "description": "Pop :target black balloon."
+      },
+      "2": {
+        "title": "Hello darkness",
+        "description": "Pop :target black balloons."
+      },
+      "3": {
+        "title": "Black is black",
+        "description": "Pop :target black balloons."
+      }
+    }
+  },
+  "fast_finish": {
+    "name": "Express run",
+    "levels": {
+      "1": {
+        "title": "I didn't get the game",
+        "description": "Finish a run in fewer than 23 shots."
+      }
+    }
+  },
+  "empty_shots": {
+    "name": "Shots into thin air",
+    "levels": {
+      "1": {
+        "title": "Am I supposed to aim at the balloons?",
+        "description": "Fire :target shots into thin air."
+      },
+      "2": {
+        "title": "Oops, I slipped",
+        "description": "Fire :target shots into thin air."
+      },
+      "3": {
+        "title": "Argh, why does it have to move too!",
+        "description": "Fire :target shots into thin air."
+      }
+    }
+  },
+  "five_thousand_combo": {
+    "name": "5,000-point balloons",
+    "levels": {
+      "1": {
+        "title": "Combo!",
+        "description": "Get :target 5,000-point balloon in one shot."
+      },
+      "2": {
+        "title": "A double!",
+        "description": "Get :target 5,000-point balloons in one shot."
+      },
+      "3": {
+        "title": "Points on a skewer",
+        "description": "Get :target 5,000-point balloons in one shot."
+      }
+    }
+  },
+  "risk_lover": {
+    "name": "Black balloons spared",
+    "levels": {
+      "1": {
+        "title": "I like risk",
+        "description": "Finish a run without dying while there are at least 3 black balloons when at least 50 balloons are left to pop."
+      }
+    }
+  }
+}

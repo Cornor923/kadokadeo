@@ -137,12 +137,24 @@ _À éviter_ : score 1500, points (seul)
 ### Succès
 
 **Succès** :
-Un objectif propre à un jeu, atteint par une ou plusieurs runs.
+Un objectif atteint par une ou plusieurs runs : propre à un jeu, ou au site entier (succès du site).
 _À éviter_ : achievement, trophée, badge
+
+**Succès du site** :
+Un succès sans jeu, dont les paliers comptent les jeux différents sur lesquels le joueur a obtenu quelque chose (une étoile, la ligue Paradis), toutes périodes confondues.
+_À éviter_ : succès commun, succès global
 
 **Palier** :
 Un échelon d'un succès, avec son objectif et sa récompense : des points Kado et, pour certains, un skin de pseudo.
 _À éviter_ : niveau
+
+**Progression** :
+Le nombre auquel un joueur en est sur un succès (620 transformations), comparé à l'objectif de chaque palier ; un total, que le site envoie à Eternaltwin. Elle peut baisser, quand une run est trichée ou supprimée.
+_À éviter_ : valeur, stat, score
+
+**Catalogue** :
+La liste des succès du site et des jeux ouverts, avec leurs paliers et leurs textes traduits, que le site envoie à Eternaltwin ; il ne dit pas qui a débloqué quoi.
+_À éviter_ : liste des succès, catalogue de skins
 
 ### Clans
 

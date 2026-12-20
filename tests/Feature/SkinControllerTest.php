@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
-// the section « Skins de pseudo » of « Mon compte » (App\Http\Controllers\Api\SkinController), the rules are in SkinServiceTest
+// the tab « Skins de pseudo » of the page « Kado » (App\Http\Controllers\Api\SkinController), the rules are in SkinServiceTest
 class SkinControllerTest extends TestCase
 {
     use RefreshDatabase;
@@ -40,7 +40,7 @@ class SkinControllerTest extends TestCase
     {
         return Achievement::query()
             ->firstOrCreate(['key' => 'elevation', 'game_id' => $this->game->id, ...$achievement], ['category' => 'game', 'progress_scope' => 'lifetime'])
-            ->levels()->create(['level' => $level, 'target' => $level * 1000, 'reward' => 0, 'skin' => $skin, 'title' => "Palier {$level}", 'description' => "Monter à {$level} km"]);
+            ->levels()->create(['level' => $level, 'target' => $level * 1000, 'reward' => 0, 'skin' => $skin]);
     }
 
     /** @return array<string, array<string, mixed>> */
@@ -62,7 +62,7 @@ class SkinControllerTest extends TestCase
 
         $this->assertSame([
             'key' => 'encre', 'price' => null, 'owned' => false, 'active' => false,
-            'levels' => [['game' => 'Interwheel', 'level' => 3, 'title' => 'Palier 3', 'description' => 'Monter à 3 km']],
+            'levels' => [['game' => 'Interwheel', 'level' => 3, 'title' => 'Everest', 'description' => 'Monter d\'une hauteur de 3.000 mètres en une seule ascension.']],
         ], $this->shown()['encre']);
     }
 
@@ -74,7 +74,7 @@ class SkinControllerTest extends TestCase
 
         $skin = $this->shown()['splash'];
         $this->assertSame(2000, $skin['price']);
-        $this->assertSame([['Interwheel', 'Palier 1'], ['Interwheel', 'Palier 2'], [null, 'Palier 1']], array_map(fn (array $level) => [$level['game'], $level['title']], $skin['levels']));
+        $this->assertSame([['Interwheel', 'Mont-Blanc'], ['Interwheel', 'Kilimanjaro'], [null, 'all_games 1']], array_map(fn (array $level) => [$level['game'], $level['title']], $skin['levels']));
     }
 
     public function test_a_skin_that_only_the_admins_give_is_not_revealed(): void
@@ -114,7 +114,7 @@ class SkinControllerTest extends TestCase
         $this->assertArrayNotHasKey('encre', $this->shown());
 
         $this->level('encre', 2);
-        $this->assertSame(['Palier 2'], array_column($this->shown()['encre']['levels'], 'title'));
+        $this->assertSame(['Kilimanjaro'], array_column($this->shown()['encre']['levels'], 'title'));
 
         Sanctum::actingAs(User::factory()->create());
         $this->assertCount(2, $this->shown()['encre']['levels']);

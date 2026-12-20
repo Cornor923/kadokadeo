@@ -1,5 +1,5 @@
 {{-- the contracts that the settings of the form give on a game, drawn again in the browser at each key typed
-     (App\Filament\Pages\ManageSiteSettings). The formulas are those of App\Services\DailyContract: change both. --}}
+     (App\Filament\Pages\ManageDailyContractSettings). The formulas are those of App\Services\DailyContract: change both. --}}
 @php
     $ticks = [0, 1, 2, 3, 4];
     $probabilityColor = '#257de0';
@@ -90,11 +90,11 @@
 
     <div style="display: flex; flex-wrap: wrap; gap: .25rem 1.5rem">
         <span><span style="display: inline-block; width: 1.25rem; height: 3px; vertical-align: middle; background: {{ $probabilityColor }}"></span> Probabilité relative (axe de gauche)</span>
-        <span><span style="display: inline-block; width: 1.25rem; height: 3px; vertical-align: middle; background: {{ $pointsColor }}"></span> Points kado (axe de droite)</span>
+        <span><span style="display: inline-block; width: 1.25rem; height: 3px; vertical-align: middle; background: {{ $pointsColor }}"></span> Points Kado (axe de droite)</span>
     </div>
 
     <div style="overflow-x: auto">
-        <svg viewBox="0 0 760 340" role="img" aria-label="Probabilité et points kado d'un contrat selon son score" style="width: 100%; min-width: 34rem; height: auto" fill="currentColor" font-size="12">
+        <svg viewBox="0 0 760 340" role="img" aria-label="Probabilité et points Kado d'un contrat selon son score" style="width: 100%; min-width: 34rem; height: auto" fill="currentColor" font-size="12">
             @foreach ($ticks as $tick)
                 <line x1="60" x2="690" x-bind:y1="y({{ $tick / 4 }})" x-bind:y2="y({{ $tick / 4 }})" stroke="currentColor" stroke-opacity=".15" />
                 <text x="52" x-bind:y="y({{ $tick / 4 }}) + 4" text-anchor="end" opacity=".75">{{ $tick * 25 }} %</text>
@@ -121,7 +121,7 @@
             <tr style="text-align: left; border-bottom: 1px solid rgba(127, 127, 127, .3)">
                 <th style="padding: .25rem .5rem">Difficulté</th>
                 <th style="padding: .25rem .5rem">Score</th>
-                <th style="padding: .25rem .5rem">Points kado</th>
+                <th style="padding: .25rem .5rem">Points Kado</th>
                 <th style="padding: .25rem .5rem">Contrats au moins aussi difficiles</th>
             </tr>
         </thead>

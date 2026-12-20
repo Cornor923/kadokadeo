@@ -1,0 +1,80 @@
+{
+  "missiles_destroyed": {
+    "name": "Missiles destroyed",
+    "levels": {
+      "1": {
+        "title": "Skirmisher",
+        "description": "Destroy :target missiles."
+      },
+      "2": {
+        "title": "Fusilier",
+        "description": "Destroy :target missiles."
+      },
+      "3": {
+        "title": "Sniper",
+        "description": "Destroy :target missiles."
+      }
+    }
+  },
+  "ammo_used": {
+    "name": "Ammo used",
+    "levels": {
+      "1": {
+        "title": "Gunner",
+        "description": "Use :target rounds of ammo."
+      },
+      "2": {
+        "title": "Artilleryman",
+        "description": "Use :target rounds of ammo."
+      },
+      "3": {
+        "title": "Ammo supplier",
+        "description": "Use :target rounds of ammo."
+      }
+    }
+  },
+  "missiles_in_one_explosion": {
+    "name": "Missiles in one explosion",
+    "levels": {
+      "1": {
+        "title": "Five in one",
+        "description": "Destroy :target missiles in one explosion."
+      },
+      "2": {
+        "title": "Six in one",
+        "description": "Destroy :target missiles in one explosion."
+      },
+      "3": {
+        "title": "Seven in one",
+        "description": "Destroy :target missiles in one explosion."
+      }
+    }
+  },
+  "machine_gun": {
+    "name": "Full reload",
+    "levels": {
+      "1": {
+        "title": "Machine Gun",
+        "description": "Use up all your ammo, then reload to the maximum."
+      }
+    }
+  },
+  "surgical_strike": {
+    "name": "Beaten by 3 missiles",
+    "levels": {
+      "1": {
+        "title": "Surgical strike",
+        "description": "Lose a run in which only 3 missiles hit the ground."
+      }
+    }
+  },
+  "rainbow": {
+    "name": "Missiles of every colour",
+    "levels": {
+      "1": {
+        "title": "Fireworks",
+        "description": "Destroy a missile of each colour with a single shot."
+      }
+    }
+  }
+}

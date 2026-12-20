@@ -3,11 +3,22 @@ import GreenStar from '@svg/greenStar.svg'
 import OrangeStar from '@svg/orangeStar.svg'
 import RedStar from '@svg/redStar.svg'
 
+import { t } from '@/i18n'
+
 const route = useRoute()
 const authStore = useAuthStore()
 // the player of the page: the one of the url, or the player logged in (/profile)
 const playerId = computed(() => route.params.id ?? authStore.user?.etwin_id)
 const isMe = computed(() => playerId.value === authStore.user?.etwin_id)
+const tabs = computed(() => {
+  const [name, params] = route.params.id ? ['profile.show', { id: route.params.id }] : ['profile.index', {}]
+  return [
+    { label: t('profile.tab_me'), value: 'me', route: { name, params } },
+    { label: t('profile.tab_last'), value: 'last', route: { name: `${name}.last`, params } },
+    { label: t('profile.tab_scores'), value: 'scores', route: { name: `${name}.scores`, params } },
+  ]
+})
+const selectedTab = computed(() => tabs.value.findIndex((tab) => tab.value === (route.meta.tab ?? 'me')))
 const { isLoading: isHistoryLoading, error: historyError, results: historyResults, hasNextPage: historyHasNextPage, loadMore: loadMoreHistory } = useUserGameHistory(playerId)
 
 const { fetchProfile, isLoading, error } = useProfile()
@@ -41,7 +52,7 @@ function sortRankingsBy(key) {
   }
 }
 
-// the profile and the records (the stats) of the player, loaded again when the page shows another one; an answer for
+// the profile and the records (the scores) of the player, loaded again when the page shows another one; an answer for
 // the previous player is ignored
 let request = 0
 watch(playerId, (id) => {
@@ -109,13 +120,13 @@ function getProgressPercent(record) {
   return Math.min(100, Math.round((record.current_score / record.score) * 100))
 }
 
-// the levels reached by the player of the page, by achievement
-const achievementLevels = computed(() => Object.fromEntries(
-  (profile.value?.achievements ?? []).map((progress) => [progress.achievement_id, progress.completed_level]),
+// the progress of the player of the page, by achievement
+const achievementProgress = computed(() => Object.fromEntries(
+  (profile.value?.achievements ?? []).map((progress) => [progress.achievement_id, progress]),
 ))
 
 const gameAchievements = computed(() => {
-  return achievementStore.achievements?.reduce((acc, achievement) => {
+  return achievementStore.achievements?.filter((achievement) => achievement.game).reduce((acc, achievement) => {
     if (!acc[achievement.game.name]) {
       acc[achievement.game.name] = []
     }
@@ -126,13 +137,7 @@ const gameAchievements = computed(() => {
 </script>
 
 <template>
-  <NavTabs
-    :items="[
-      { label: $t('profile.tab_me'), value: 'me' },
-      { label: $t('profile.tab_last'), value: 'last' },
-      { label: $t('profile.tab_stats'), value: 'stats' },
-    ]"
-  >
+  <NavTabs :items="tabs" :selected-index="selectedTab">
     <template #panel="{ item }">
       <div>
         <div v-if="isLoading">{{ $t('profile.loading') }}</div>
@@ -281,28 +286,22 @@ const gameAchievements = computed(() => {
             <template v-if="achievementStore.enabled">
               <KadoSectionTitle>{{ $t('common.achievements') }}</KadoSectionTitle>
               <div class="px-4" v-lazy-container="{ selector: 'img', attempt: 1 }">
+                <div v-if="achievementStore.siteAchievements.length">
+                  <h3 class="text-2xl font-semibold text-kado-blue-800">{{ $t('profile.site_achievements') }}</h3>
+                  <div class="grid gap-x-6 gap-y-3 py-2 sm:grid-cols-2">
+                    <AchievementsSiteProgress v-for="ac in achievementStore.siteAchievements"
+                                              :key="ac.id"
+                                              :achievement="ac"
+                                              :progress="achievementProgress[ac.id]" />
+                  </div>
+                </div>
                 <div v-for="(gameAs, game) in gameAchievements" :key="game">
                   <h3 class="text-2xl font-semibold text-kado-blue-800">{{ game }}</h3>
                   <div class="flex flex-wrap gap-2 py-2">
-                    <div v-for="ac in gameAs" :key="ac.id" class="flex flex-wrap">
-                      <div class="relative"
-                           v-for="level of ac.levels"
-                           :key="level.id"
-                           :title="`${level.title}\n${level.description}`"
-                           :class="{'grayscale-90': (achievementLevels[ac.id] ?? 0) < level.level }"
-                      >
-                        <img :data-src="`/gfx/achievements/bg${ac.levels.length === 3 ? level.level - 1 : ''}.png`" class="size-10 justify-self-center"/>
-                        <img
-                          :data-src="level.icon"
-                          data-loading="/gfx/achievements/loading.png"
-                          data-error="/gfx/achievements/error.png"
-                          class="absolute top-[2.5px] left-[2.5px] grid size-[35px] rounded-sm"
-                        />
-                      </div>
-                      <div v-if="ac.levels.some((level) => level.skin)" class="flex flex-col justify-center gap-0.5 px-2 text-sm leading-4">
-                        <AchievementsSkin v-for="level of ac.levels" :key="level.id" :skin="level.skin" />
-                      </div>
-                    </div>
+                    <AchievementsLevels v-for="ac in gameAs"
+                                        :key="ac.id"
+                                        :levels="ac.levels"
+                                        :completed="achievementProgress[ac.id]?.completed_level" />
                   </div>
 
                 </div>
@@ -329,7 +328,7 @@ const gameAchievements = computed(() => {
           <div v-else-if="item.value === 'last'">
             <ProfileLastPeriod :player="profile.data" :is-me="isMe" />
           </div>
-          <div v-else-if="item.value === 'stats'">
+          <div v-else-if="item.value === 'scores'">
             <KadoPageTitle class="mb-5">
               <i18n-t keypath="profile.records_title" tag="span">
                 <template #player><UserName :user="profile.data" size="lg" /></template>

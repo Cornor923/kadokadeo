@@ -99,6 +99,37 @@ export function findServerCatalogProblems(french, translations) {
   return problems
 }
 
+// { transformations: { name, levels: { 1: { title, description } } } }
+const ACHIEVEMENT_TEXT = /^[^.]+\.(?:(name)|levels\.\d+\.(title|description))$/
+// the ones of Eternaltwin, where these texts are published
+const ACHIEVEMENT_TEXT_LIMITS = { name: 100, title: 100, description: 500 }
+// what App\Support\AchievementTexts writes in them, at its longest
+const ACHIEVEMENT_VALUES = { target: '10.000.000' }
+
+function achievementTextProblems(language, key, message) {
+  const match = key.match(ACHIEVEMENT_TEXT)
+  if (!match || typeof message !== 'string') {
+    return [`${language}: ${key} is not a text of an achievement (name, levels.<number>.title, levels.<number>.description)`]
+  }
+  const field = match[1] ?? match[2]
+  const allowed = field === 'name' ? [] : Object.keys(ACHIEVEMENT_VALUES)
+  const shown = Object.entries(ACHIEVEMENT_VALUES).reduce((text, [name, value]) => text.replaceAll(`:${name}`, value), message)
+  return [
+    ...serverVariablesOf(message).split(', ').filter((name) => name && !allowed.includes(name))
+      .map((name) => `${language}: ${key} has the variable :${name}, only :target is replaced in a title or a description`),
+    ...(shown.length > ACHIEVEMENT_TEXT_LIMITS[field]
+      ? [`${language}: ${key} has ${shown.length} characters, at most ${ACHIEVEMENT_TEXT_LIMITS[field]}`]
+      : []),
+  ]
+}
+
+export const findAchievementCatalogProblems = (french, translations) => [
+  ...findServerCatalogProblems(french, translations),
+  ...Object.entries({ [SOURCE_LANGUAGE]: french, ...translations }).flatMap(([language, messages]) =>
+    flatten(messages).flatMap(([key, message]) => achievementTextProblems(language, key, message)),
+  ),
+]
+
 const SERVER_KEY = /^(['"])server\.([^'"$]+)\1$/
 const OTHER_LITERAL_KEY = /^(['"])[^'"$]+\1$/
 
@@ -160,7 +191,7 @@ export function parseCatalog(text, file) {
   }
 }
 
-function catalogOf(language, name) {
+export function catalogOf(language, name) {
   const path = join(LANG, language, `${name}.json`)
   return parseCatalog(readFileSync(path, 'utf8'), relative(ROOT, path))
 }
@@ -177,6 +208,9 @@ function gameCatalogNames() {
   const games = readdirSync(join(LANG, SOURCE_LANGUAGE, 'games'))
   return ['kado', ...games.map((file) => `games/${file.replace(/\.json$/, '')}`)]
 }
+
+export const achievementCatalogNames = () =>
+  readdirSync(join(LANG, SOURCE_LANGUAGE, 'achievements')).map((file) => `achievements/${file.replace(/\.json$/, '')}`)
 
 function problemsOfCatalog(name, findProblems) {
   const french = catalogOf(SOURCE_LANGUAGE, name)
@@ -214,6 +248,7 @@ function findAllProblems() {
     ...phpFiles(APP).flatMap((file) => findServerUsageProblems(readFileSync(file, 'utf8'), frenchServerKeys, relative(ROOT, file))),
     ...problemsOfCatalog('site', findCatalogProblems),
     ...gameCatalogNames().flatMap((name) => problemsOfCatalog(name, findGameCatalogProblems)),
+    ...achievementCatalogNames().flatMap((name) => problemsOfCatalog(name, findAchievementCatalogProblems)),
     ...siteFiles(JS).flatMap((file) => findUsageProblems(readFileSync(file, 'utf8'), frenchKeys, relative(ROOT, file))),
   ]
 }

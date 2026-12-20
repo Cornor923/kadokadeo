@@ -1,0 +1,140 @@
+{
+  "total_elevation": {
+    "name": "Hauteur cumulée",
+    "levels": {
+      "1": {
+        "title": "Apprenti grimpeur",
+        "description": "Monter d'une hauteur cumulée de :target mètres."
+      },
+      "2": {
+        "title": "Grimpeur expérimenté",
+        "description": "Monter d'une hauteur cumulée de :target mètres."
+      },
+      "3": {
+        "title": "Grimpeur légendaire",
+        "description": "Monter d'une hauteur cumulée de :target mètres."
+      }
+    }
+  },
+  "total_jumps": {
+    "name": "Sauts",
+    "levels": {
+      "1": {
+        "title": "Enjoué",
+        "description": "Effectuer un total cumulé de :target sauts."
+      },
+      "2": {
+        "title": "Hyperactif",
+        "description": "Effectuer un total cumulé de :target sauts."
+      },
+      "3": {
+        "title": "Infatigable",
+        "description": "Effectuer un total cumulé de :target sauts."
+      }
+    }
+  },
+  "total_dives": {
+    "name": "Plongeons",
+    "levels": {
+      "1": {
+        "title": "Baptême de plongée",
+        "description": "Plonger un total cumulé de :target fois dans l'eau."
+      },
+      "2": {
+        "title": "N'oublie pas les bouteilles",
+        "description": "Plonger un total cumulé de :target fois dans l'eau."
+      },
+      "3": {
+        "title": "Sous-marin",
+        "description": "Plonger un total cumulé de :target fois dans l'eau."
+      }
+    }
+  },
+  "elevation": {
+    "name": "Hauteur en une ascension",
+    "levels": {
+      "1": {
+        "title": "Mont-Blanc",
+        "description": "Monter d'une hauteur de :target mètres en une seule ascension."
+      },
+      "2": {
+        "title": "Kilimanjaro",
+        "description": "Monter d'une hauteur de :target mètres en une seule ascension."
+      },
+      "3": {
+        "title": "Everest",
+        "description": "Monter d'une hauteur de :target mètres en une seule ascension."
+      }
+    }
+  },
+  "total_pastilles": {
+    "name": "Pastilles",
+    "levels": {
+      "1": {
+        "title": "Amateur",
+        "description": "Collecter un total cumulé de :target pastilles."
+      },
+      "2": {
+        "title": "Collectionneur",
+        "description": "Collecter un total cumulé de :target pastilles."
+      },
+      "3": {
+        "title": "Aspirateur",
+        "description": "Collecter un total cumulé de :target pastilles."
+      }
+    }
+  },
+  "total_dodged_enemies": {
+    "name": "Mines esquivées",
+    "levels": {
+      "1": {
+        "title": "Amis ?",
+        "description": "Esquiver un total cumulé de :target mines."
+      },
+      "2": {
+        "title": "Ennemis...",
+        "description": "Esquiver un total cumulé de :target mines."
+      },
+      "3": {
+        "title": "Inoffensifs !",
+        "description": "Esquiver un total cumulé de :target mines."
+      }
+    }
+  },
+  "water_score": {
+    "name": "Points après l'eau",
+    "levels": {
+      "1": {
+        "title": "Tout propre !",
+        "description": "Passer dans l'eau puis récupérer au moins :target points."
+      }
+    }
+  },
+  "max_fall_height": {
+    "name": "Plus longue chute",
+    "levels": {
+      "1": {
+        "title": "Chute libre",
+        "description": "Faire une chute ininterrompue de :target mètres."
+      }
+    }
+  },
+  "five_mine_wheel": {
+    "name": "Roue minée",
+    "levels": {
+      "1": {
+        "title": "Salut la compagnie !",
+        "description": "Atterrir sur une roue avec :target mines et survivre."
+      }
+    }
+  },
+  "bottom_wheel_elevation": {
+    "name": "Hauteur depuis la roue du bas",
+    "levels": {
+      "1": {
+        "title": "Challenge accepted",
+        "description": "Toucher la roue du bas puis monter à plus de :target mètres."
+      }
+    }
+  }
+}

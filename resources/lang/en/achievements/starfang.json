@@ -1,0 +1,97 @@
+{
+  "total_levels_finished": {
+    "name": "Levels finished",
+    "levels": {
+      "1": {
+        "title": "Let's see what's over there",
+        "description": "Finish :target levels."
+      },
+      "2": {
+        "title": "Space explorer",
+        "description": "Finish :target levels."
+      },
+      "3": {
+        "title": "To infinity and beyond",
+        "description": "Finish :target levels."
+      }
+    }
+  },
+  "total_purple_asteroids_destroyed": {
+    "name": "Purple asteroids",
+    "levels": {
+      "1": {
+        "title": "Mauve apprentice",
+        "description": "Destroy :target purple asteroids."
+      },
+      "2": {
+        "title": "Ultraviolet expert",
+        "description": "Destroy :target purple asteroids."
+      },
+      "3": {
+        "title": "Master of octarine",
+        "description": "Destroy :target purple asteroids."
+      }
+    }
+  },
+  "no_main_weapon_levels": {
+    "name": "Levels without the main weapon",
+    "levels": {
+      "1": {
+        "title": "One-handed",
+        "description": "Finish :target level without firing the main weapon in a single run."
+      },
+      "2": {
+        "title": "One-fingered",
+        "description": "Finish :target levels without firing the main weapon in a single run."
+      },
+      "3": {
+        "title": "Look, no hands",
+        "description": "Finish :target levels without firing the main weapon in a single run."
+      }
+    }
+  },
+  "fast_level": {
+    "name": "Fast level",
+    "levels": {
+      "1": {
+        "title": "Speedy, my friend",
+        "description": "Finish a level in less than 35 seconds after level 6."
+      },
+      "2": {
+        "title": "Supersonic speed",
+        "description": "Finish a level in less than 25 seconds after level 6."
+      },
+      "3": {
+        "title": "Faster than light",
+        "description": "Finish a level in less than 15 seconds after level 6."
+      }
+    }
+  },
+  "laser_overkill": {
+    "name": "Asteroid with a laser",
+    "levels": {
+      "1": {
+        "title": "Overkill",
+        "description": "Destroy a dirt asteroid with a laser."
+      }
+    }
+  },
+  "all_weapon_upgrades": {
+    "name": "Upgrade of each type",
+    "levels": {
+      "1": {
+        "title": "Indecisive",
+        "description": "Get a weapon upgrade of each type in a single run."
+      }
+    }
+  },
+  "same_weapon_upgrades": {
+    "name": "Identical upgrades",
+    "levels": {
+      "1": {
+        "title": "Powerful",
+        "description": "Get :target identical weapon upgrades in a single run."
+      }
+    }
+  }
+}

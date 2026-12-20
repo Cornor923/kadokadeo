@@ -1,0 +1,97 @@
+{
+  "ghosts_killed": {
+    "name": "Fantômes tués",
+    "levels": {
+      "1": {
+        "title": "Bouh !",
+        "description": "Tuer :target fantôme."
+      },
+      "2": {
+        "title": "Massacre ectoplasmique",
+        "description": "Tuer :target fantômes."
+      },
+      "3": {
+        "title": "Chasseur sans tête",
+        "description": "Tuer :target fantômes."
+      }
+    }
+  },
+  "boxes_moved": {
+    "name": "Caisses déplacées",
+    "levels": {
+      "1": {
+        "title": "Brocanteur",
+        "description": "Déplacer :target caisses."
+      },
+      "2": {
+        "title": "Déménageur",
+        "description": "Déplacer :target caisses."
+      },
+      "3": {
+        "title": "Transporteur",
+        "description": "Déplacer :target caisses."
+      }
+    }
+  },
+  "water_deaths": {
+    "name": "Chutes dans l'eau",
+    "levels": {
+      "1": {
+        "title": "Parachutiste",
+        "description": "Tomber :target fois dans l'eau."
+      },
+      "2": {
+        "title": "Base-jumper",
+        "description": "Tomber :target fois dans l'eau."
+      },
+      "3": {
+        "title": "Baumgartner",
+        "description": "Tomber :target fois dans l'eau."
+      }
+    }
+  },
+  "level_reached": {
+    "name": "Niveau atteint",
+    "levels": {
+      "1": {
+        "title": "Promeneur",
+        "description": "Atteindre le niveau :target."
+      },
+      "2": {
+        "title": "Randonneur",
+        "description": "Atteindre le niveau :target."
+      },
+      "3": {
+        "title": "Explorateur",
+        "description": "Atteindre le niveau :target."
+      }
+    }
+  },
+  "bonus_boxes": {
+    "name": "Bonus de caisses",
+    "levels": {
+      "1": {
+        "title": "On encaisse",
+        "description": "Récupérer :target points bonus de caisses en un seul niveau."
+      }
+    }
+  },
+  "push_box_on_ghost": {
+    "name": "Caisse sur un fantôme",
+    "levels": {
+      "1": {
+        "title": "Prends ça !",
+        "description": "Pousser une caisse sur un fantôme."
+      }
+    }
+  },
+  "ghost_buster": {
+    "name": "Fantômes percutés",
+    "levels": {
+      "1": {
+        "title": "Ghost buster",
+        "description": "Foncer dans :target fantômes dans un même niveau puis le réussir."
+      }
+    }
+  }
+}

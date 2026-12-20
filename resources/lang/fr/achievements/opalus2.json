@@ -1,0 +1,107 @@
+{
+  "mini_score": {
+    "name": "Score minimal",
+    "levels": {
+      "1": {
+        "title": "Minimaliste",
+        "description": "Faire un score de 6.750."
+      }
+    }
+  },
+  "total_fallen_bubbles": {
+    "name": "Billes tombées",
+    "levels": {
+      "1": {
+        "title": "Dégringolade",
+        "description": "Faire tomber un total cumulé de :target billes."
+      },
+      "2": {
+        "title": "Effondrement",
+        "description": "Faire tomber un total cumulé de :target billes."
+      },
+      "3": {
+        "title": "Avalanche",
+        "description": "Faire tomber un total cumulé de :target billes."
+      }
+    }
+  },
+  "destroyed_bubbles": {
+    "name": "Billes détruites",
+    "levels": {
+      "1": {
+        "title": "Éclateur de billes",
+        "description": "Détruire un total cumulé de :target billes."
+      },
+      "2": {
+        "title": "Destructeur de balles",
+        "description": "Détruire un total cumulé de :target billes."
+      },
+      "3": {
+        "title": "Annihilateur d'exosphères",
+        "description": "Détruire un total cumulé de :target billes."
+      }
+    }
+  },
+  "same_color_destroyed_bubbles": {
+    "name": "Billes d'une couleur en un coup",
+    "levels": {
+      "1": {
+        "title": "Éclatement",
+        "description": "Détruire :target billes d'une couleur en un seul coup."
+      },
+      "2": {
+        "title": "Massacre",
+        "description": "Détruire :target billes d'une couleur en un seul coup."
+      },
+      "3": {
+        "title": "Strike monochrome",
+        "description": "Détruire :target billes d'une couleur en un seul coup."
+      }
+    }
+  },
+  "no_fallen_bubbles": {
+    "name": "Aucune bille tombée",
+    "levels": {
+      "1": {
+        "title": "Solide sur les appuis",
+        "description": "Finir une partie sans une seule bille tombée."
+      }
+    }
+  },
+  "fallen_bubbles": {
+    "name": "Billes tombées en un coup",
+    "levels": {
+      "1": {
+        "title": "Chute dans le peloton",
+        "description": "Faire tomber :target billes d'un coup."
+      }
+    }
+  },
+  "magellan": {
+    "name": "Quatre bords du plateau",
+    "levels": {
+      "1": {
+        "title": "Magellan",
+        "description": "Atteindre les 4 bords du plateau dans une seule partie."
+      }
+    }
+  },
+  "color_blindness": {
+    "name": "Deux couleurs seulement",
+    "levels": {
+      "1": {
+        "title": "Daltonisme",
+        "description": "Finir une partie en ne cliquant que sur des billes de 2 couleurs différentes."
+      }
+    }
+  },
+  "rainbow": {
+    "name": "Couleurs tombées en un coup",
+    "levels": {
+      "1": {
+        "title": "Arc-en-ciel",
+        "description": "Faire tomber une bille de chaque couleur en un seul coup."
+      }
+    }
+  }
+}

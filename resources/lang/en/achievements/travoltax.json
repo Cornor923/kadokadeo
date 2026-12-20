@@ -1,0 +1,89 @@
+{
+  "destroy_lines": {
+    "name": "Lines destroyed",
+    "levels": {
+      "1": {
+        "title": "Paragraph 2000",
+        "description": "Destroy a total of :target lines."
+      },
+      "2": {
+        "title": "Clause :target",
+        "description": "Destroy a total of :target lines."
+      },
+      "3": {
+        "title": "Line :target",
+        "description": "Destroy a total of :target lines."
+      }
+    }
+  },
+  "use_calm": {
+    "name": "\"Calm\" bonuses",
+    "levels": {
+      "1": {
+        "title": "Take a breather",
+        "description": "Use :target \"calm\" bonus."
+      },
+      "2": {
+        "title": "Calm as a pancake",
+        "description": "Use a total of :target \"calm\" bonuses."
+      },
+      "3": {
+        "title": "Zen attitude",
+        "description": "Use a total of :target \"calm\" bonuses."
+      }
+    }
+  },
+  "use_psycho": {
+    "name": "\"Psycho\" bonuses in one run",
+    "levels": {
+      "1": {
+        "title": "Upside down",
+        "description": "Use :target \"psycho\" bonus in a single run."
+      },
+      "2": {
+        "title": "Raving mad",
+        "description": "Use :target \"psycho\" bonuses in a single run."
+      },
+      "3": {
+        "title": "The Joker",
+        "description": "Use :target \"psycho\" bonuses in a single run."
+      }
+    }
+  },
+  "destroy_ten_lines": {
+    "name": "Lines in one go",
+    "levels": {
+      "1": {
+        "title": "Linear decimation",
+        "description": "Destroy :target lines in one go."
+      }
+    }
+  },
+  "clear_grid": {
+    "name": "Grid cleared",
+    "levels": {
+      "1": {
+        "title": "Total reset",
+        "description": "Clear the grid completely."
+      }
+    }
+  },
+  "cold_sweats": {
+    "name": "Survival under the ceiling",
+    "levels": {
+      "1": {
+        "title": "Cold sweats",
+        "description": "Survive for :target seconds while there are pieces up to the ceiling."
+      }
+    }
+  },
+  "mafia": {
+    "name": "Big contract",
+    "levels": {
+      "1": {
+        "title": "Mafioso",
+        "description": "Complete a contract worth at least 8,000 points."
+      }
+    }
+  }
+}

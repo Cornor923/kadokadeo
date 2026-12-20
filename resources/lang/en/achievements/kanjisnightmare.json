@@ -1,0 +1,93 @@
+{
+  "total_blue_turtles_killed": {
+    "name": "Blue turtles killed",
+    "levels": {
+      "1": {
+        "title": "Ninja vs Turtles",
+        "description": "Kill a total of :target blue turtles."
+      },
+      "2": {
+        "title": "Blue extinction",
+        "description": "Kill a total of :target blue turtles."
+      },
+      "3": {
+        "title": "Blue nemesis",
+        "description": "Kill a total of :target blue turtles."
+      }
+    }
+  },
+  "turtles_killed": {
+    "name": "Turtles in one run",
+    "levels": {
+      "1": {
+        "title": "Leatherback turtle",
+        "description": "Kill :target turtles in a single run."
+      },
+      "2": {
+        "title": "Ninja turtle",
+        "description": "Kill :target turtles in a single run."
+      },
+      "3": {
+        "title": "Turtlenator",
+        "description": "Kill :target turtles in a single run."
+      }
+    }
+  },
+  "get_hooks": {
+    "name": "Permanent grappling hooks",
+    "levels": {
+      "1": {
+        "title": "Hepta-cool bonus!",
+        "description": "Get 7 permanent grappling hooks in a single run."
+      },
+      "2": {
+        "title": "Octo-turbo method",
+        "description": "Get 8 permanent grappling hooks in a single run."
+      }
+    }
+  },
+  "repair_broken_armor": {
+    "name": "Armour repaired",
+    "levels": {
+      "1": {
+        "title": "Laundry's done!",
+        "description": "Repair a broken suit of armour."
+      }
+    }
+  },
+  "get_three_permanent_opts": {
+    "name": "Permanent bonuses",
+    "levels": {
+      "1": {
+        "title": "Operation Triforce",
+        "description": "Have :target permanent bonuses at the same time."
+      }
+    }
+  },
+  "get_all_permanent_opts": {
+    "name": "All the permanent bonuses",
+    "levels": {
+      "1": {
+        "title": "Military equipment",
+        "description": "Have all the permanent bonuses at the same time."
+      }
+    }
+  },
+  "total_graphins_used": {
+    "name": "Grappling hook shots",
+    "levels": {
+      "1": {
+        "title": "Marmoset level",
+        "description": "Use the grappling hook :target times."
+      },
+      "2": {
+        "title": "Gibbon level",
+        "description": "Use the grappling hook :target times."
+      },
+      "3": {
+        "title": "Orangutan level",
+        "description": "Use the grappling hook :target times."
+      }
+    }
+  }
+}

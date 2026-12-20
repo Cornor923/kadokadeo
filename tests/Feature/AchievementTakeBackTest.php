@@ -119,7 +119,7 @@ class AchievementTakeBackTest extends TestCase
         $this->countedRun(self::HONEST);
         $this->countedRun(self::HONEST);
         $run = $this->countedRun(self::HONEST);
-        AchievementLevel::query()->where('title', 'Admirateur d\'astres')->update(['target' => 50]);
+        AchievementLevel::query()->whereRelation('achievement', 'key', 'total_stars')->where('level', 1)->update(['target' => 50]);
 
         app(AchievementService::class)->takeBackRun($run);
 

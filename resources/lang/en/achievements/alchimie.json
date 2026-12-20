@@ -1,0 +1,80 @@
+{
+  "transformations": {
+    "name": "Transformations",
+    "levels": {
+      "1": {
+        "title": "Lab assistant",
+        "description": "Make :target transformations."
+      },
+      "2": {
+        "title": "Master Alchemist",
+        "description": "Make :target transformations."
+      },
+      "3": {
+        "title": "Doctor of Transmutation",
+        "description": "Make :target transformations."
+      }
+    }
+  },
+  "chain": {
+    "name": "Longest chain",
+    "levels": {
+      "1": {
+        "title": "Cascade apprentice",
+        "description": "Make a chain of :target transformations."
+      },
+      "2": {
+        "title": "Alchemist unchained",
+        "description": "Make a chain of :target transformations."
+      },
+      "3": {
+        "title": "Master of the great chain",
+        "description": "Make a chain of :target transformations."
+      }
+    }
+  },
+  "pious": {
+    "name": "Pious dropped",
+    "levels": {
+      "1": {
+        "title": "Amateur ornithologist",
+        "description": "Drop :target Pious."
+      },
+      "2": {
+        "title": "Poultry farmer",
+        "description": "Drop :target Pious."
+      },
+      "3": {
+        "title": "Piou-kemon master",
+        "description": "Drop :target Pious."
+      }
+    }
+  },
+  "leaf_rush": {
+    "name": "Express leaf",
+    "levels": {
+      "1": {
+        "title": "Green fingers",
+        "description": "Reach the leaf in fewer than 10 moves."
+      }
+    }
+  },
+  "flasks_screen": {
+    "name": "Basic flasks only",
+    "levels": {
+      "1": {
+        "title": "Never mind the flask, as long as it goes to your head",
+        "description": "Finish a run with nothing but basic flasks on the screen."
+      }
+    }
+  },
+  "gold": {
+    "name": "Nugget",
+    "levels": {
+      "1": {
+        "title": "Gold panner",
+        "description": "Reach the nugget."
+      }
+    }
+  }
+}

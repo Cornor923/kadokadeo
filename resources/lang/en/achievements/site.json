@@ -1,0 +1,70 @@
+{
+  "green_stars": {
+    "name": "Green stars",
+    "levels": {
+      "1": {
+        "title": "Green light",
+        "description": "Get the green star in :target different games."
+      },
+      "2": {
+        "title": "Organic Milky Way",
+        "description": "Get the green star in :target different games."
+      },
+      "3": {
+        "title": "Little green man",
+        "description": "Get the green star in :target different games."
+      }
+    }
+  },
+  "orange_stars": {
+    "name": "Orange stars",
+    "levels": {
+      "1": {
+        "title": "Star zest",
+        "description": "Get the orange star in :target different games."
+      },
+      "2": {
+        "title": "Vitamin boost",
+        "description": "Get the orange star in :target different games."
+      },
+      "3": {
+        "title": "100% pure star juice",
+        "description": "Get the orange star in :target different games."
+      }
+    }
+  },
+  "red_stars": {
+    "name": "Red stars",
+    "levels": {
+      "1": {
+        "title": "It's getting hot in here",
+        "description": "Get the red star in :target different games."
+      },
+      "2": {
+        "title": "Red giant",
+        "description": "Get the red star in :target different games."
+      },
+      "3": {
+        "title": "Supernova",
+        "description": "Get the red star in :target different games."
+      }
+    }
+  },
+  "paradise_league": {
+    "name": "Paradise league",
+    "levels": {
+      "1": {
+        "title": "First cloud on the left",
+        "description": "Reach the Paradise league in :target different games."
+      },
+      "2": {
+        "title": "In seventh heaven",
+        "description": "Reach the Paradise league in :target different games."
+      },
+      "3": {
+        "title": "Saint Peter left me the keys",
+        "description": "Reach the Paradise league in :target different games."
+      }
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "witches": {
+    "name": "Sorcières tuées",
+    "levels": {
+      "1": {
+        "title": "Vade retro satanas",
+        "description": "Tuer un total de :target sorcières."
+      },
+      "2": {
+        "title": "Sorcière ! Au bûcher !",
+        "description": "Tuer un total de :target sorcières."
+      },
+      "3": {
+        "title": "Nobody expects the Spanish Inquisition",
+        "description": "Tuer un total de :target sorcières."
+      }
+    }
+  },
+  "steps": {
+    "name": "Nombre de pas",
+    "levels": {
+      "1": {
+        "title": "Marcheur",
+        "description": "Faire un total de :target pas."
+      },
+      "2": {
+        "title": "Promeneur",
+        "description": "Faire un total de :target pas."
+      },
+      "3": {
+        "title": "Randonneur",
+        "description": "Faire un total de :target pas."
+      }
+    }
+  },
+  "gold_spent": {
+    "name": "Pièces d'or dépensées",
+    "levels": {
+      "1": {
+        "title": "Dépensier",
+        "description": "Dépenser un total de :target pièces d'or."
+      },
+      "2": {
+        "title": "Dilapideur",
+        "description": "Dépenser un total de :target pièces d'or."
+      },
+      "3": {
+        "title": "Richissime",
+        "description": "Dépenser un total de :target pièces d'or."
+      }
+    }
+  },
+  "food": {
+    "name": "Nourriture",
+    "levels": {
+      "1": {
+        "title": "Survivaliste",
+        "description": "Atteindre :target de nourriture."
+      }
+    }
+  },
+  "scrolls": {
+    "name": "Types de parchemins",
+    "levels": {
+      "1": {
+        "title": "Archimage",
+        "description": "Obtenir les :target types de parchemins dans le sac."
+      }
+    }
+  },
+  "bear_paws": {
+    "name": "Pattes d'ours",
+    "levels": {
+      "1": {
+        "title": "Grigri en doublon",
+        "description": "Avoir :target pattes d'ours dans son sac."
+      }
+    }
+  }
+}

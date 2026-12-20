@@ -133,24 +133,24 @@ class SkinService
     }
 
     /**
-     * A skin given by an admin or by a level of an achievement, not worn: the player is told of it, unless he had it
-     * already or the skins are turned off. Once by source: false when nothing was given (again, or no such skin: a level
+     * A skin given by an admin or by a level of an achievement, not worn: the player is told of it ($notify), unless he had
+     * it already or the skins are turned off. Once by source: false when nothing was given (again, or no such skin: a level
      * may still name a skin withdrawn from the catalogue).
      */
-    public function grant(User $user, string $skin, User|AchievementLevel $source): bool
+    public function grant(User $user, string $skin, User|AchievementLevel $source, bool $notify = true): bool
     {
         if (!$this->exists($skin)) {
             return false;
         }
 
-        return DB::transaction(function () use ($user, $skin, $source) {
+        return DB::transaction(function () use ($user, $skin, $source, $notify) {
             $this->lock($user);
             $owned = $this->owns($user, $skin);
             $origin = $source instanceof User ? SkinOrigin::ADMIN : SkinOrigin::ACHIEVEMENT;
             if (!$this->addOrigin($user, $skin, $origin, $source->id)) {
                 return false;
             }
-            if (!$owned && $this->settings()->enabled) {
+            if ($notify && !$owned && $this->settings()->enabled) {
                 $this->notifications->skinReceived($user, $skin);
             }
 

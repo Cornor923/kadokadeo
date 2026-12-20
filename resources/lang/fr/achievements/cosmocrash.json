@@ -1,0 +1,80 @@
+{
+  "shuttle_launches": {
+    "name": "Navettes lancées",
+    "levels": {
+      "1": {
+        "title": "Apollo",
+        "description": "Faire partir un total de :target navettes."
+      },
+      "2": {
+        "title": "Discovery",
+        "description": "Faire partir un total de :target navettes."
+      },
+      "3": {
+        "title": "Artemis",
+        "description": "Faire partir un total de :target navettes."
+      }
+    }
+  },
+  "total_astronauts": {
+    "name": "Astronautes déposés",
+    "levels": {
+      "1": {
+        "title": "Blablacar aérien",
+        "description": "Déposer un total de :target astronautes sur les plateformes."
+      },
+      "2": {
+        "title": "G7 interstellaire",
+        "description": "Déposer un total de :target astronautes sur les plateformes."
+      },
+      "3": {
+        "title": "Uber de l'espace",
+        "description": "Déposer un total de :target astronautes sur les plateformes."
+      }
+    }
+  },
+  "shuttles_one_game": {
+    "name": "Navettes en une run",
+    "levels": {
+      "1": {
+        "title": "Baïkonour",
+        "description": "Faire décoller :target navettes en une seule partie."
+      },
+      "2": {
+        "title": "Kourou",
+        "description": "Faire décoller :target navettes en une seule partie."
+      },
+      "3": {
+        "title": "Cap Canaveral",
+        "description": "Faire décoller :target navettes en une seule partie."
+      }
+    }
+  },
+  "out_of_fuel": {
+    "name": "Panne sèche",
+    "levels": {
+      "1": {
+        "title": "Surchargé",
+        "description": "Se retrouver à court de carburant."
+      }
+    }
+  },
+  "vip": {
+    "name": "Équipage tricolore",
+    "levels": {
+      "1": {
+        "title": "VIP",
+        "description": "Faire partir une navette avec au moins un astronaute vert, un bleu et un rouge."
+      }
+    }
+  },
+  "full_shuttle": {
+    "name": "Navette pleine",
+    "levels": {
+      "1": {
+        "title": "Va chez Total !",
+        "description": "Déposer 8 astronautes en même temps sur une plateforme."
+      }
+    }
+  }
+}

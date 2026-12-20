@@ -46,7 +46,7 @@ export function notificationLink(notification) {
     case 'clan_refused':
       return notification.clan ? { name: 'clans.show', params: { id: notification.clan.id } } : null
     case 'skin_received':
-      return { name: 'account' }
+      return { name: 'kado.skins' }
     default:
       return null
   }

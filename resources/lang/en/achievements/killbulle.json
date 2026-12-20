@@ -1,0 +1,97 @@
+{
+  "total_bubbles_popped": {
+    "name": "Bubbles popped",
+    "levels": {
+      "1": {
+        "title": "Splitter",
+        "description": "Pop :target bubbles."
+      },
+      "2": {
+        "title": "Legend of Pop",
+        "description": "Pop :target bubbles."
+      },
+      "3": {
+        "title": "Master of division",
+        "description": "Pop :target bubbles."
+      }
+    }
+  },
+  "total_ying_yangs": {
+    "name": "Yin-yang bonuses",
+    "levels": {
+      "1": {
+        "title": "Calm",
+        "description": "Collect :target yin-yang bonuses."
+      },
+      "2": {
+        "title": "Peaceful",
+        "description": "Collect :target yin-yang bonuses."
+      },
+      "3": {
+        "title": "Zen",
+        "description": "Collect :target yin-yang bonuses."
+      }
+    }
+  },
+  "total_time_bonuses": {
+    "name": "Clock bonuses",
+    "levels": {
+      "1": {
+        "title": "Nap lover",
+        "description": "Use :target clock bonuses."
+      },
+      "2": {
+        "title": "Master of tempo",
+        "description": "Use :target clock bonuses."
+      },
+      "3": {
+        "title": "Time Lord",
+        "description": "Use :target clock bonuses."
+      }
+    }
+  },
+  "big_bubbles": {
+    "name": "Big bubbles in one run",
+    "levels": {
+      "1": {
+        "title": "Balloon popper",
+        "description": "Pop :target big bubble in a single run."
+      },
+      "2": {
+        "title": "Hot-air balloon wrecker",
+        "description": "Pop :target big bubbles in a single run."
+      },
+      "3": {
+        "title": "Zeppelin slayer",
+        "description": "Pop :target big bubbles in a single run."
+      }
+    }
+  },
+  "ten_with_kunai": {
+    "name": "Bubbles with kunais",
+    "levels": {
+      "1": {
+        "title": "Butcher",
+        "description": "Pop :target bubbles with a single kunai bonus."
+      }
+    }
+  },
+  "ten_with_shuriken": {
+    "name": "Bubbles with a shuriken",
+    "levels": {
+      "1": {
+        "title": "Ninja",
+        "description": "Pop :target bubbles with a single shuriken bonus."
+      }
+    }
+  },
+  "ten_with_time_bonus": {
+    "name": "Bubbles during a time bonus",
+    "levels": {
+      "1": {
+        "title": "Time is a bubble",
+        "description": "Pop :target bubbles during a single time bonus."
+      }
+    }
+  }
+}

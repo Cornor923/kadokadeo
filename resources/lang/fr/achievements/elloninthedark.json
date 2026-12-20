@@ -1,0 +1,80 @@
+{
+  "spiders": {
+    "name": "Araignées tuées",
+    "levels": {
+      "1": {
+        "title": "Menthe poivrée",
+        "description": "Tuer un total de :target araignées."
+      },
+      "2": {
+        "title": "Anti-arthropode",
+        "description": "Tuer un total de :target araignées."
+      },
+      "3": {
+        "title": "Arachnophobe",
+        "description": "Tuer un total de :target araignées."
+      }
+    }
+  },
+  "secondary_upgrades": {
+    "name": "Améliorations secondaires",
+    "levels": {
+      "1": {
+        "title": "Surplus militaire",
+        "description": "Attraper un total de :target améliorations secondaires."
+      },
+      "2": {
+        "title": "Balai survolté",
+        "description": "Attraper un total de :target améliorations secondaires."
+      },
+      "3": {
+        "title": "Arsenal maximal",
+        "description": "Attraper un total de :target améliorations secondaires."
+      }
+    }
+  },
+  "weapon_level": {
+    "name": "Niveau d'arme",
+    "levels": {
+      "1": {
+        "title": "Modèle de base",
+        "description": "Obtenir le niveau :target des armes bleues ou violettes en une seule partie."
+      },
+      "2": {
+        "title": "Package en option",
+        "description": "Obtenir le niveau :target des armes bleues ou violettes en une seule partie."
+      },
+      "3": {
+        "title": "Tout équipé",
+        "description": "Obtenir le niveau :target des armes bleues ou violettes en une seule partie."
+      }
+    }
+  },
+  "gum": {
+    "name": "Boule de chewing-gum",
+    "levels": {
+      "1": {
+        "title": "Gardez le sourire frais",
+        "description": "Se prendre une boule de chewing-gum."
+      }
+    }
+  },
+  "tentacles": {
+    "name": "Tentacules",
+    "levels": {
+      "1": {
+        "title": "Tentaculaire",
+        "description": "Obtenir les :target tentacules."
+      }
+    }
+  },
+  "charged_head": {
+    "name": "Grosse tête verte",
+    "levels": {
+      "1": {
+        "title": "Dans ta face !",
+        "description": "Tuer une grosse tête verte avec le tir chargé."
+      }
+    }
+  }
+}

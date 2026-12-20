@@ -5,6 +5,8 @@ namespace App\Filament\Resources\Users\RelationManagers;
 use App\Filament\Concerns\WarnsWhenAchievementsDisabled;
 use App\Models\Achievement;
 use App\Models\Game;
+use App\Models\UserAchievementProgress;
+use App\Support\AchievementTexts;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -85,6 +87,7 @@ class AchievementProgressRelationManager extends RelationManager
                     ->sortable(),
                 TextColumn::make('achievement.key')
                     ->label('Succès')
+                    ->description(fn (UserAchievementProgress $record): string => self::nameOf($record->achievement))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('game.name')
@@ -164,7 +167,12 @@ class AchievementProgressRelationManager extends RelationManager
             ->orderBy('key')
             ->get()
             ->mapWithKeys(fn (Achievement $achievement): array => [
-                $achievement->id => ($achievement->game?->name ?? 'Tous les jeux').' / '.$achievement->key,
+                $achievement->id => ($achievement->game?->name ?? 'Tous les jeux').' / '.self::nameOf($achievement)." ({$achievement->key})",
             ]);
+    }
+
+    private static function nameOf(Achievement $achievement): string
+    {
+        return app(AchievementTexts::class)->name($achievement, AchievementTexts::SOURCE_LANGUAGE);
     }
 }

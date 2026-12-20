@@ -1,0 +1,159 @@
+{
+  "kill_shield": {
+    "name": "Champ magnétique",
+    "levels": {
+      "1": {
+        "title": "Tous tes bonus ne m'atteignent pas",
+        "description": "Détruire un champ magnétique."
+      }
+    }
+  },
+  "kill_total_blocks": {
+    "name": "Blocks détruits",
+    "levels": {
+      "1": {
+        "title": "Chatouilleur",
+        "description": "Détruire :target Blocks cumulés."
+      },
+      "2": {
+        "title": "Killer",
+        "description": "Détruire :target Blocks cumulés."
+      },
+      "3": {
+        "title": "Destroyer",
+        "description": "Détruire :target Blocks cumulés."
+      }
+    }
+  },
+  "kill_storms": {
+    "name": "Storms en une run",
+    "levels": {
+      "1": {
+        "title": "Rookie",
+        "description": "Détruire :target Storms en une seule partie."
+      },
+      "2": {
+        "title": "Pilote",
+        "description": "Détruire :target Storms en une seule partie."
+      },
+      "3": {
+        "title": "Élite",
+        "description": "Détruire :target Storms en une seule partie."
+      }
+    }
+  },
+  "sacrifices": {
+    "name": "Bonus sacrifiés",
+    "levels": {
+      "1": {
+        "title": "Question de survie",
+        "description": "Sacrifier :target bonus en une seule partie."
+      },
+      "2": {
+        "title": "Question de maladresse",
+        "description": "Sacrifier :target bonus en une seule partie."
+      },
+      "3": {
+        "title": "Question de principes",
+        "description": "Sacrifier :target bonus en une seule partie."
+      }
+    }
+  },
+  "five_empty_slots": {
+    "name": "Emplacements vides",
+    "levels": {
+      "1": {
+        "title": "Chargeurs vides",
+        "description": "Avoir :target emplacements de bonus mais aucun bonus."
+      }
+    }
+  },
+  "same_bonus": {
+    "name": "Bonus de la même couleur",
+    "levels": {
+      "1": {
+        "title": "Pourvu que ça soit pas du rose...",
+        "description": "Avoir :target bonus de la même couleur en même temps."
+      }
+    }
+  },
+  "six_bonuses": {
+    "name": "Bonus différents",
+    "levels": {
+      "1": {
+        "title": "Rainbow Color x15 !",
+        "description": "Avoir :target bonus différents dans une partie."
+      }
+    }
+  },
+  "surgromphs_killed": {
+    "name": "Surgromphs en une run",
+    "levels": {
+      "1": {
+        "title": "Un Surgromph de moins",
+        "description": "Détruire :target Surgromph en une seule partie."
+      },
+      "2": {
+        "title": "Surgromph killer",
+        "description": "Détruire :target Surgromphs en une seule partie."
+      },
+      "3": {
+        "title": "Les Surgromphs s'écartent de mon chemin !",
+        "description": "Détruire :target Surgromphs en une seule partie."
+      }
+    }
+  },
+  "cutty_closed_killed": {
+    "name": "Cuttys fermés",
+    "levels": {
+      "1": {
+        "title": "Cutty vite parti",
+        "description": "Détruire :target Cutty avant qu'il ne s'ouvre en une seule partie."
+      },
+      "2": {
+        "title": "Cutty cutter",
+        "description": "Détruire :target Cuttys avant qu'ils ne s'ouvrent en une seule partie."
+      },
+      "3": {
+        "title": "Un Cutty ? Kézako ?",
+        "description": "Détruire :target Cuttys avant qu'ils ne s'ouvrent en une seule partie."
+      }
+    }
+  },
+  "pink_bonus_kills": {
+    "name": "Ennemis au bonus rose",
+    "levels": {
+      "1": {
+        "title": "C'est pas si mal finalement",
+        "description": "Détruire :target ennemis avec le bonus rose dans une seule partie."
+      }
+    }
+  },
+  "black_hole_projectiles": {
+    "name": "Projectiles aspirés",
+    "levels": {
+      "1": {
+        "title": "Ménage de printemps",
+        "description": "Aspirer :target projectiles avec un seul trou noir."
+      }
+    }
+  },
+  "lapinvincibles_wave": {
+    "name": "Vague des lapinvincibles",
+    "levels": {
+      "1": {
+        "title": "Ça existe ??",
+        "description": "Passer la vague des lapinvincibles."
+      }
+    }
+  },
+  "max_enemy_shots": {
+    "name": "Projectiles à l'écran",
+    "levels": {
+      "1": {
+        "title": "J'y vois plus rien !",
+        "description": "Avoir au moins :target projectiles ennemis à l'écran."
+      }
+    }
+  }
+}

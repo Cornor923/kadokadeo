@@ -18,8 +18,10 @@ export const useAchievementStore = defineStore('achievement', () => {
   if (achievementsEnabled) {
     get('/achievements').then((response) => {
       achievements.value = response.data.data.sort((a, b) => {
-        if (a.game.name < b.game.name) return -1
-        if (a.game.name > b.game.name) return 1
+        // (the ones of the site, without a game, first)
+        const [gameA, gameB] = [a.game?.name ?? '', b.game?.name ?? '']
+        if (gameA < gameB) return -1
+        if (gameA > gameB) return 1
         if (a.id < b.id) return -1
         if (a.id > b.id) return 1
         return 0
@@ -31,7 +33,8 @@ export const useAchievementStore = defineStore('achievement', () => {
     if (!achievements.value) return {}
 
     return achievements.value.reduce((acc, achievement) => {
-      const gameId = achievement.game.id
+      const gameId = achievement.game?.id
+      if (!gameId) return acc
       if (!acc[gameId]) {
         acc[gameId] = []
       }
@@ -39,6 +42,9 @@ export const useAchievementStore = defineStore('achievement', () => {
       return acc
     }, {})
   })
+
+  // the ones counted over all the games
+  const siteAchievements = computed(() => achievements.value?.filter((achievement) => !achievement.game) ?? [])
 
   function getAchievementProgress(achievementId) {
     return authStore.achievementProgress.find(
@@ -118,6 +124,7 @@ export const useAchievementStore = defineStore('achievement', () => {
     enabled: achievementsEnabled,
     achievements,
     achievementsByGame,
+    siteAchievements,
     isLoading,
     completedAchievements,
     getAchievementProgress,

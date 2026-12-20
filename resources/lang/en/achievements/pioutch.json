@@ -1,0 +1,80 @@
+{
+  "furies_used": {
+    "name": "Furies used",
+    "levels": {
+      "1": {
+        "title": "Fly, little Pious",
+        "description": "Use :target furies."
+      },
+      "2": {
+        "title": "Piou storm",
+        "description": "Use :target furies."
+      },
+      "3": {
+        "title": "Piouesque levitation",
+        "description": "Use :target furies."
+      }
+    }
+  },
+  "saved": {
+    "name": "Pious brought in",
+    "levels": {
+      "1": {
+        "title": "Nothing but net",
+        "description": "Bring in :target Pious."
+      },
+      "2": {
+        "title": "Trampoline pro",
+        "description": "Bring in :target Pious."
+      },
+      "3": {
+        "title": "Sharpshooter",
+        "description": "Bring in :target Pious."
+      }
+    }
+  },
+  "lost": {
+    "name": "Pious dropped",
+    "levels": {
+      "1": {
+        "title": "Botched landing",
+        "description": "Drop :target Pious."
+      },
+      "2": {
+        "title": "The ground is hard",
+        "description": "Drop :target Pious."
+      },
+      "3": {
+        "title": "Pioutch omelette",
+        "description": "Drop :target Pious."
+      }
+    }
+  },
+  "violet_lost": {
+    "name": "Purple Piou dropped",
+    "levels": {
+      "1": {
+        "title": "Fragile parcel",
+        "description": "Drop a purple Piou."
+      }
+    }
+  },
+  "clean_score": {
+    "name": "Score without a loss or a fury",
+    "levels": {
+      "1": {
+        "title": "Master of the bouncing frame of reference",
+        "description": "Score :target points without losing a life or using a fury."
+      }
+    }
+  },
+  "fury_stock": {
+    "name": "Furies in reserve",
+    "levels": {
+      "1": {
+        "title": "Fury road",
+        "description": "Have :target furies in reserve at the same time."
+      }
+    }
+  }
+}

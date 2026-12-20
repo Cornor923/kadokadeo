@@ -1,0 +1,80 @@
+{
+  "black_balls": {
+    "name": "Black balls",
+    "levels": {
+      "1": {
+        "title": "Blacklisted",
+        "description": "Drop a total of :target black balls."
+      },
+      "2": {
+        "title": "Black Friday",
+        "description": "Drop a total of :target black balls."
+      },
+      "3": {
+        "title": "Back in black",
+        "description": "Drop a total of :target black balls."
+      }
+    }
+  },
+  "board_points": {
+    "name": "Board points",
+    "levels": {
+      "1": {
+        "title": "Clean slate",
+        "description": "Reach the board that gives :target points."
+      },
+      "2": {
+        "title": "Spring cleaning",
+        "description": "Reach the board that gives :target points."
+      },
+      "3": {
+        "title": "Pressure washer pro",
+        "description": "Reach the board that gives :target points."
+      }
+    }
+  },
+  "combo": {
+    "name": "Biggest combo",
+    "levels": {
+      "1": {
+        "title": "Domino effect",
+        "description": "Reach a combo of :target."
+      },
+      "2": {
+        "title": "Magic combo",
+        "description": "Reach a combo of :target."
+      },
+      "3": {
+        "title": "Legendary cascade",
+        "description": "Reach a combo of :target."
+      }
+    }
+  },
+  "clear_board": {
+    "name": "Board cleared",
+    "levels": {
+      "1": {
+        "title": "Squeaky clean",
+        "description": "Clear a board."
+      }
+    }
+  },
+  "navy_ball": {
+    "name": "Navy blue ball",
+    "levels": {
+      "1": {
+        "title": "Last colour",
+        "description": "Place a frozen dark navy blue ball."
+      }
+    }
+  },
+  "black_group": {
+    "name": "Group of black balls",
+    "levels": {
+      "1": {
+        "title": "Total blackout",
+        "description": "Drop a group of :target black balls."
+      }
+    }
+  }
+}
