@@ -31,8 +31,19 @@ class ManageSiteSettings extends SettingsPage
     {
         return $schema
             ->components([
+                Section::make('Fonctionnalités')
+                    ->columnSpanFull()
+                    ->schema([
+                        Toggle::make('i18n_enabled')
+                            ->label('Choix de la langue')
+                            ->helperText('Désactivé : tout le site reste en français et le sélecteur de langue est masqué.'),
+                        Toggle::make('game_builds_enabled')
+                            ->label('Rejouer les replays avec leur version du jeu')
+                            ->helperText('Les anciennes versions des jeux sont archivées à chaque build (storage/app/game-builds). Désactivé : chaque replay est rejoué par la version actuelle. À laisser désactivé tant que la production vide storage/ à chaque déploiement.'),
+                    ]),
                 Section::make('Annonce')
                     ->description('Message affiché en haut de chaque page. Une langue sans texte montre le texte français ; sans texte français, pas d\'annonce.')
+                    ->columnSpanFull()
                     ->schema([
                         Toggle::make('announcement_enabled')
                             ->label('Activée'),
@@ -74,15 +85,6 @@ class ManageSiteSettings extends SettingsPage
                             ->minValue(1)
                             ->required()
                             ->suffix('minutes'),
-                    ]),
-                Section::make('Fonctionnalités')
-                    ->schema([
-                        Toggle::make('i18n_enabled')
-                            ->label('Choix de la langue')
-                            ->helperText('Désactivé : tout le site reste en français et le sélecteur de langue est masqué.'),
-                        Toggle::make('game_builds_enabled')
-                            ->label('Rejouer les replays avec leur version du jeu')
-                            ->helperText('Les anciennes versions des jeux sont archivées à chaque build (storage/app/game-builds). Désactivé : chaque replay est rejoué par la version actuelle. À laisser désactivé tant que la production vide storage/ à chaque déploiement.'),
                     ]),
                 Section::make('Poids plume')
                     ->description('Récompenses versées à la clôture de chaque période aux joueurs ayant des plumes (une plume par jeu dominé en ligue Paradis).')
