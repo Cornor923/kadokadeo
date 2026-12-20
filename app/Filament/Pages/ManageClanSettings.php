@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\ClanBonusType;
+use App\Filament\Clusters\ClansCluster;
 use App\Services\ClanMissionPaliers;
 use App\Services\ClanMissionService;
 use App\Settings\ClanSettings;
@@ -17,18 +18,21 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\HtmlString;
-use UnitEnum;
 
 // the rules of the clans, shown as they are on the help page
 class ManageClanSettings extends SettingsPage
 {
     protected static string $settings = ClanSettings::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
+    protected static ?string $cluster = ClansCluster::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Paramètres';
+    protected static ?int $navigationSort = 1;
 
-    protected static ?string $navigationLabel = 'Clans';
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
+    protected static ?string $slug = 'settings';
+
+    protected static ?string $navigationLabel = 'Paramètres';
 
     protected static ?string $title = 'Paramètres des clans';
 

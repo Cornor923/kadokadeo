@@ -26,7 +26,7 @@ Here are the configuration variables specific to the project (the standard Larav
 | « Paramètres > Site »       | `App\Settings\SiteSettings`      | Announcement, games per day (`-1`: unlimited), games in parallel, versions of the games for the replays, prices of the themes, Poids plume |
 | « Paramètres > Anti-triche » | `App\Settings\AntiCheatSettings` | What the replays must hold, the detections of the game (marked as cheated / to examine / ignored), the queue « Runs suspectes », the replay verifier, the analyzers of the moves and their thresholds by game |
 | « Paramètres > Replays »    | `App\Settings\ReplaySettings`    | Comments, views, longest replay accepted                                                    |
-| « Paramètres > Clans »      | `App\Settings\ClanSettings`      | All the rules of the clans (see [Clans](#clans))                                            |
+| « Clans > Paramètres »      | `App\Settings\ClanSettings`      | All the rules of the clans (see [Clans](#clans))                                            |
 | « Paramètres > Skins »      | `App\Settings\SkinSettings`      | The skins of the names: on/off, their prices, the ones for sale                             |
 | « Succès > Paramètres »    | `App\Settings\SiteSettings`      | The achievements on/off, « Mettre à jour les succès » (the seeder), « Supprimer et recréer les succès » |
 | « Succès > Eternaltwin »   | `App\Settings\EternaltwinSettings` | The catalogue of the achievements and the progress of the players sent to Eternaltwin: on/off, « Publier le catalogue », the results of the last sendings |
@@ -49,7 +49,7 @@ The players can change the look of the site on the page « Kado »: the KadoKado
 
 The tournament of the clans lasts a period (`App\Services\ClanService`), with two rankings at the same time as on KadoKado since 2011: the attacks (the score of a run becomes an attack, the attacked clan has some hours to beat it) and the missions (a series of games to complete in a given time, more games in a bigger clan, harder scores with each mission: a completed mission gives points and opens the next one, a mission not finished in time loses a point by game not completed, minus one). Clan runs of missions are free, attacks and defenses have their own free games each day (given again by `kado:reset-daily-games`), then a paid clan game (bought by packs with Kado points, which their owner uses or gives to his clan, distributed by the leader and the right hands). The scores, the missions and the options start again from 0 on the first day of the next period (the clans and their members stay). It is closed with the period by `kado:prepare-new-period`, and `kado:clans:resolve-attacks` (scheduled every 5 minutes) gives their points to the attacks not repelled in time, `kado:clans:expire-missions` (every 5 minutes too) fails the missions not finished in time.
 
-All the rules (durations, points, steps, options, packs of paid games, rewards...) are settings of `App\Settings\ClanSettings` changed in the admin, « Paramètres > Clans », with their default values in [`database/settings`](database/settings). The help page shows them as they are set (`GET /api/clans/overview`, `rules`).
+All the rules (durations, points, steps, options, packs of paid games, rewards...) are settings of `App\Settings\ClanSettings` changed in the admin, « Clans > Paramètres », with their default values in [`database/settings`](database/settings). The help page shows them as they are set (`GET /api/clans/overview`, `rules`).
 
 ### Security and anti-cheat
 
