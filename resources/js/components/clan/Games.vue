@@ -68,7 +68,7 @@ const distribute = () => {
         <FormButton v-for="pack in data.packs"
                     :key="pack.count"
                     :disabled="data.kado_points < pack.price"
-                    :title="data.kado_points < pack.price ? $t('account.not_enough_points') : $t('clan_games.unit_price', { price: pack.unit_price })"
+                    :title="data.kado_points < pack.price ? $t('shop.not_enough_points') : $t('clan_games.unit_price', { price: pack.unit_price })"
                     @click="buy(pack)"
                     class="flex items-center gap-1">
           {{ $t('clan_games.pack', { count: pack.count, price: formatScore(pack.price) }, pack.count) }} <KadoPoints class="inline size-4"/>

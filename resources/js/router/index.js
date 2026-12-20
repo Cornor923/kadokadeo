@@ -24,6 +24,7 @@ import GamesRanking from '@/pages/games/ranking.vue'
 import GamesRecords from '@/pages/games/records.vue'
 import GamesShow from '@/pages/games/show.vue'
 import Help from '@/pages/help.vue'
+import Kado from '@/pages/kado.vue'
 import Login from '@/pages/login.vue'
 import LoginCallback from '@/pages/loginCallback.vue'
 import MessagesIndex from '@/pages/messages/index.vue'
@@ -46,8 +47,13 @@ const router = createRouter({
     { path: '/games', name: 'games.index', component: GamesIndex, meta: { middleware: ['auth'] } },
     { path: '/competition', name: 'competition.index', component: Competition, meta: { middleware: ['auth'] } },
     { path: '/site-records', name: 'site-records', component: BestsScores, meta: { middleware: ['auth'] } },
+    // (the profile of the player logged in, then the one of any player: the same tabs)
     { path: '/profile', name: 'profile.index', component: ProfileShow, meta: { middleware: ['auth'] } },
+    { path: '/profile/last', name: 'profile.index.last', component: ProfileShow, meta: { middleware: ['auth'], tab: 'last' } },
+    { path: '/profile/scores', name: 'profile.index.scores', component: ProfileShow, meta: { middleware: ['auth'], tab: 'scores' } },
     { path: '/profile/:id', name: 'profile.show', component: ProfileShow, meta: { middleware: ['auth'] } },
+    { path: '/profile/:id/last', name: 'profile.show.last', component: ProfileShow, meta: { middleware: ['auth'], tab: 'last' } },
+    { path: '/profile/:id/scores', name: 'profile.show.scores', component: ProfileShow, meta: { middleware: ['auth'], tab: 'scores' } },
     { path: '/games/:id', name: 'games.show', component: GamesShow, meta: { middleware: ['auth'] } },
     { path: '/games/:id/ranking', name: 'games.ranking', component: GamesRanking, meta: { middleware: ['auth'] } },
     { path: '/games/:id/records', name: 'games.records', component: GamesRecords, meta: { middleware: ['auth'] } },
@@ -58,8 +64,10 @@ const router = createRouter({
     { path: '/messages/new', name: 'messages.new', component: MessagesIndex, meta: { middleware: ['auth'], box: 'new', title: () => t('titles.messages') } },
     { path: '/messages/notifications', name: 'messages.notifications', component: MessagesIndex, meta: { middleware: ['auth'], box: 'notifications', title: () => t('titles.notifications') } },
     { path: '/messages/:id(\\d+)', name: 'messages.show', component: MessagesShow, meta: { middleware: ['auth'], title: () => t('titles.messages') } },
-    { path: '/account', name: 'account', component: Account, meta: { middleware: ['auth'], title: () => t('titles.account') } },
-    { path: '/account/preferences', name: 'account.preferences', component: Account, meta: { middleware: ['auth'], tab: 'preferences', title: () => t('titles.preferences') } },
+    { path: '/account', name: 'account', component: Account, meta: { middleware: ['auth'], title: () => t('titles.preferences') } },
+    { path: '/account/preferences', redirect: '/account', meta: {} },
+    { path: '/kado', name: 'kado', component: Kado, meta: { middleware: ['auth'], title: () => t('titles.kado') } },
+    { path: '/kado/skins', name: 'kado.skins', component: Kado, meta: { middleware: ['auth'], tab: 'skins', title: () => t('titles.kado') } },
     { path: '/clans', name: 'clans.index', component: ClansIndex, meta: { middleware: ['auth', 'clans'], title: () => t('titles.clans') } },
     { path: '/clans/debug', name: 'clans.debug', component: ClansDebug, meta: { middleware: ['auth', 'clans'], title: () => t('titles.clans_debug') } },
     { path: '/clans/play/:action', name: 'clans.play', component: ClansPlay, meta: { middleware: ['auth', 'clans'] } },

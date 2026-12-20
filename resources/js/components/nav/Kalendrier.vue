@@ -37,7 +37,7 @@ const bottomButton = `${button} mr-1.25`
     </div>
     <aside>
       <p class="absolute top-2 left-3.75">
-        <RouterLink :to="{ name: 'account' }" :title="$t('nav.account_preferences')"><UserName :user="authStore.user" /></RouterLink>
+        <RouterLink :to="{ name: 'profile.index' }" :title="$t('titles.profile')"><UserName :user="authStore.user" /></RouterLink>
       </p>
       <p class="absolute top-[87px] left-[54px] h-3 w-[103px] text-center text-[0.8em] text-kado-slate-400">{{ $t('nav.period_day', { period: periodStore.period?.id, day: periodStore.dayCount + 1 }) }}</p>
     </aside>
@@ -56,7 +56,7 @@ const bottomButton = `${button} mr-1.25`
         </span>
       </li>
       <li><RouterLink :class="rightButton" :to="{ name: 'forum.index' }" :title="$t('titles.forum')"><img src="/gfx/kalendarIconForum.gif" :alt="$t('nav.forum_alt')"></RouterLink></li>
-      <li><RouterLink :class="rightButton" :to="{ name: 'profile.index' }"><img src="/gfx/kalendarIconScore.gif" :alt="$t('nav.scores_alt')"></RouterLink></li>
+      <li><RouterLink :class="rightButton" :to="{ name: 'profile.index.scores' }" :title="$t('side.my_scores')"><img src="/gfx/kalendarIconScore.gif" :alt="$t('side.my_scores')"></RouterLink></li>
       <li>
         <RouterLink :class="rightButton"
                     v-if="clanStore.enabled"
@@ -74,33 +74,25 @@ const bottomButton = `${button} mr-1.25`
       </li>
     </ul>
     <ul class="absolute top-[110px] left-[7px] flex">
-      <li><RouterLink :class="bottomButton" to="/" class="grayscale"><img src="/gfx/kalendarIconKado.gif" :alt="$t('nav.kado_points_alt')"></RouterLink></li>
+      <li><RouterLink :class="bottomButton" :to="{ name: 'kado' }" :title="$t('titles.kado')"><img src="/gfx/kalendarIconKado.gif" :alt="$t('titles.kado')"></RouterLink></li>
       <li><RouterLink :class="bottomButton" :to="{ name: 'help' }"><img src="/gfx/kalendarIconHelp.gif" :alt="$t('nav.help_alt')"></RouterLink></li>
+      <li>
+        <RouterLink :class="bottomButton"
+                    :to="{ name: 'account' }"
+                    :title="$t('titles.preferences')"
+                    :aria-label="$t('titles.preferences')"
+                    class="text-kado-orange-500 hover:text-kado-orange-700">
+          <NavGear class="inline-block align-middle" />
+        </RouterLink>
+      </li>
       <!-- the admin panel (Filament), outside of the SPA -->
       <li v-if="authStore.user.is_admin">
         <a :class="bottomButton"
            href="/admin"
            :title="$t('nav.administration')"
-           class="text-kado-orange-500 hover:text-kado-pink-600">
-          <svg viewBox="0 0 24 24"
-               width="15"
-               height="15"
-               class="inline-block align-middle"
-               :aria-label="$t('nav.admin_label')">
-            <circle cx="12"
-                    cy="12"
-                    r="8.5"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="4"
-                    stroke-dasharray="3.34 3.34" />
-            <circle cx="12"
-                    cy="12"
-                    r="5.5"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="3" />
-          </svg>
+           :aria-label="$t('nav.administration')"
+           class="text-kado-pink-600 hover:text-kado-pink-900">
+          <NavGear class="inline-block align-middle" />
         </a>
       </li>
     </ul>

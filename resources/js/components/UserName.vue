@@ -10,7 +10,7 @@ const props = defineProps({
   size: { type: String, default: 'sm', validator: (value) => ['sm', 'lg'].includes(value) },
   // in small on a dark background
   dark: { type: Boolean, default: false },
-  // the preview of a skin (components/account/SkinPreview.vue): shown to a player who turned the skins off too
+  // the preview of a skin (components/shop/SkinPreview.vue): shown to a player who turned the skins off too
   preview: { type: Boolean, default: false },
 })
 

@@ -41,7 +41,7 @@ The settings that were variables of the env until 2026-10 (`KADO_GAMES_PER_DAY`,
 
 ### Themes
 
-The players can change the look of the site in « Mon compte »: the KadoKado theme for everyone, the Karbon theme (the second theme of KadoKado, `resources/css/themes/karbon.css`, images in `public/gfx/themes/karbon`) bought once with Kado points (`kado.themes` in [`config/kado.php`](config/kado.php), its price in « Paramètres > Site »).
+The players can change the look of the site on the page « Kado »: the KadoKado theme for everyone, the Karbon theme (the second theme of KadoKado, `resources/css/themes/karbon.css`, images in `public/gfx/themes/karbon`) bought once with Kado points (`kado.themes` in [`config/kado.php`](config/kado.php), its price in « Paramètres > Site »).
 
 ### Clans
 

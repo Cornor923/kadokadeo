@@ -355,9 +355,9 @@ class AchievementsSeeder extends Seeder
                 [500, 400, 'Sous-marin', 'Plonger un total cumulé de 500 fois dans l\'eau.'],
             ],
             'elevation' => [
-                [2500, 40, 'Mont-Blanc', 'Monter d\'une hauteur de 2.500 mètres en une seule ascension.'],
-                [3500, 200, 'Kilimanjaro', 'Monter d\'une hauteur de 3.500 mètres en une seule ascension.'],
-                [4500, 400, 'Everest', 'Monter d\'une hauteur de 4.500 mètres en une seule ascension.'],
+                [1500, 40, 'Mont-Blanc', 'Monter d\'une hauteur de 1.500 mètres en une seule ascension.'],
+                [2500, 200, 'Kilimanjaro', 'Monter d\'une hauteur de 2.500 mètres en une seule ascension.'],
+                [3500, 400, 'Everest', 'Monter d\'une hauteur de 3.500 mètres en une seule ascension.'],
             ],
             'total_pastilles' => [
                 [750, 40, 'Amateur', 'Collecter un total cumulé de 750 pastilles.'],

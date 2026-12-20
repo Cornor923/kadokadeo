@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
-// the section « Skins de pseudo » of « Mon compte » (App\Http\Controllers\Api\SkinController), the rules are in SkinServiceTest
+// the tab « Skins de pseudo » of the page « Kado » (App\Http\Controllers\Api\SkinController), the rules are in SkinServiceTest
 class SkinControllerTest extends TestCase
 {
     use RefreshDatabase;

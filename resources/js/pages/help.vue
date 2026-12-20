@@ -1,4 +1,6 @@
 <script setup>
+import KadoPoints from '@svg/k.svg'
+
 import { t } from '@/i18n'
 import { intlLocale } from '@/i18n/locale'
 
@@ -31,7 +33,7 @@ const sections = [
   { id: 'options', title: t('help.sections.options'), short: t('help.sections.options_short'), level: 3, art: art('clan'), clan: true },
   { id: 'classement', title: t('help.sections.clan_ranking'), short: t('help.sections.clan_ranking_short'), level: 3, art: art('clan'), clan: true },
   { id: 'classementv1', title: t('help.sections.v1_ranking'), level: 2, art: art('general') },
-  { id: 'compte', title: t('help.sections.account'), level: 2, art: art('pks') },
+  { id: 'kado', title: t('help.sections.kado'), level: 2, art: art('pks') },
   { id: 'questions', title: t('help.sections.questions'), level: 2, art: art('gem') },
 ].filter((section) => clanStore.enabled || !section.clan)
 
@@ -138,7 +140,7 @@ const gamePacks = computed(() => (rules.value.game_packs ?? []).map((pack) => t(
               </i18n-t>
               <i18n-t keypath="help.welcome.contract" tag="p">
                 <template #points><strong>{{ $t('help.kado_points') }}</strong></template>
-                <template #icon><img src="/gfx/skpoint.gif" :alt="$t('help.kado_alt')" class="inline size-4" /></template>
+                <template #icon><KadoPoints role="img" :aria-label="$t('help.kado_alt')" class="inline size-4" /></template>
               </i18n-t>
               <p>{{ clanStore.enabled ? $t('help.welcome.navigation_with_clans') : $t('help.welcome.navigation') }}</p>
             </template>
@@ -154,7 +156,7 @@ const gamePacks = computed(() => (rules.value.game_packs ?? []).map((pack) => t(
               <i18n-t keypath="help.daily.draw" tag="p">
                 <template #same><strong>{{ $t('help.daily.same') }}</strong></template>
                 <template #attempt><strong>{{ $t('help.daily.attempt') }}</strong></template>
-                <template #icon><img src="/gfx/skpoint.gif" :alt="$t('help.kado_alt')" class="inline size-4" /></template>
+                <template #icon><KadoPoints role="img" :aria-label="$t('help.kado_alt')" class="inline size-4" /></template>
               </i18n-t>
               <i18n-t keypath="help.daily.top10" tag="p">
                 <template #ranking_points><strong>{{ $t('help.daily.ranking_points') }}</strong></template>
@@ -162,7 +164,7 @@ const gamePacks = computed(() => (rules.value.game_packs ?? []).map((pack) => t(
               <i18n-t keypath="help.daily.reward" tag="p">
                 <template #every_player><strong>{{ $t('help.daily.every_player') }}</strong></template>
                 <template #kado>{{ dailyKadoPerPoint }}</template>
-                <template #icon><img src="/gfx/skpoint.gif" :alt="$t('help.kado_alt')" class="inline size-4" /></template>
+                <template #icon><KadoPoints role="img" :aria-label="$t('help.kado_alt')" class="inline size-4" /></template>
               </i18n-t>
             </template>
 
@@ -204,7 +206,7 @@ const gamePacks = computed(() => (rules.value.game_packs ?? []).map((pack) => t(
                            class="inline h-5">
                     </td>
                     <td class="text-right whitespace-nowrap">
-                      {{ formatScore(league.promotion_reward) }} <img src="/gfx/skpoint.gif" :alt="$t('help.kado_alt')" class="inline size-4">
+                      {{ formatScore(league.promotion_reward) }} <KadoPoints role="img" :aria-label="$t('help.kado_alt')" class="inline size-4" />
                     </td>
                   </tr>
                 </tbody>
@@ -353,7 +355,7 @@ const gamePacks = computed(() => (rules.value.game_packs ?? []).map((pack) => t(
                   <tbody>
                     <tr v-for="reward in ranking.rewards" :key="reward.from">
                       <td class="text-left">{{ ranks(reward) }}</td>
-                      <td class="text-right">{{ formatScore(reward.points) }} <img src="/gfx/skpoint.gif" :alt="$t('help.kado_alt')" class="inline size-4"></td>
+                      <td class="text-right">{{ formatScore(reward.points) }} <KadoPoints role="img" :aria-label="$t('help.kado_alt')" class="inline size-4" /></td>
                     </tr>
                   </tbody>
                 </KadoTable>
@@ -392,12 +394,15 @@ const gamePacks = computed(() => (rules.value.game_packs ?? []).map((pack) => t(
               </KadoTable>
             </template>
 
-            <template v-else-if="section.id === 'compte'">
-              <i18n-t keypath="help.account.look" tag="p">
-                <template #link><RouterLink :to="{ name: 'account' }">{{ $t('help.account.look_link') }}</RouterLink></template>
+            <template v-else-if="section.id === 'kado'">
+              <i18n-t keypath="help.kado.look" tag="p">
+                <template #link><RouterLink :to="{ name: 'kado' }">{{ $t('titles.kado') }}</RouterLink></template>
               </i18n-t>
-              <i18n-t keypath="help.account.karbon" tag="p">
-                <template #theme><strong>{{ $t('help.account.karbon_theme') }}</strong></template>
+              <i18n-t keypath="help.kado.karbon" tag="p">
+                <template #theme><strong>{{ $t('help.kado.karbon_theme') }}</strong></template>
+              </i18n-t>
+              <i18n-t keypath="help.kado.preferences" tag="p">
+                <template #link><RouterLink :to="{ name: 'account' }">{{ $t('help.kado.preferences_link') }}</RouterLink></template>
               </i18n-t>
             </template>
 

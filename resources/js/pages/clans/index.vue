@@ -108,7 +108,7 @@ const selectedIndex = computed(() => tabs.value.findIndex((item) => item.value =
         <FormButton type="submit"
                     size="lg"
                     :disabled="isCreating || !canPayCreation"
-                    :title="canPayCreation ? '' : $t('account.not_enough_points')">
+                    :title="canPayCreation ? '' : $t('shop.not_enough_points')">
           <template v-if="!isCreating"><Number :value="creationPrice" color="green" /> <KadoPoints class="inline size-5" /></template>
           {{ isCreating ? $t('clans_index.creating') : $t('clans_index.create') }}
         </FormButton>

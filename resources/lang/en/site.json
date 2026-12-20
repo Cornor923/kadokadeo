@@ -157,7 +157,7 @@
     "profile": "Profile",
     "messages": "Messages",
     "notifications": "Notifications",
-    "account": "My account",
+    "kado": "Kado",
     "preferences": "Preferences",
     "clans": "Clans",
     "clans_debug": "Clan debug",
@@ -214,9 +214,8 @@
     "tubulo": "Tubulo",
     "premium": "Premium"
   },
-  "account": {
-    "title": "My account",
-    "preferences": "Preferences",
+  "shop": {
+    "themes": "Themes",
     "theme_title": "Site theme",
     "theme_intro": "Change the look of {site}! The KadoKado theme is free for all players; the other themes are bought once with your Kado points. You can then switch themes whenever you like.",
     "your_points": "Your Kado points:",
@@ -247,7 +246,9 @@
     "confirm_buy_skin": "Buy the {skin} skin for {price} Kado points?",
     "skin_bought": "The {skin} skin is yours! Your name now wears it.",
     "skin_used": "Your name now wears the {skin} skin.",
-    "skin_taken_off": "Your name no longer wears a skin.",
+    "skin_taken_off": "Your name no longer wears a skin."
+  },
+  "account": {
     "preferences_saved": "Your preferences have been saved.",
     "names": "Player names",
     "show_skins": "Show the name skins",
@@ -302,21 +303,17 @@
     "announcement": "Announcement"
   },
   "nav": {
-    "account_preferences": "Account preferences",
     "period_day": "Period {period} - Day {day}",
     "logout": "Log out",
     "unread_messages": "{count} new message(s)",
     "unread_notifications": "{count} notification(s)",
     "mail_alt": "mail",
     "forum_alt": "forum",
-    "scores_alt": "scores",
     "my_clan": "My clan",
     "my_clan_soon": "My clan: coming soon",
     "clans_alt": "clans",
-    "kado_points_alt": "kado points",
     "help_alt": "help",
     "administration": "Administration",
-    "admin_label": "admin",
     "kado_points": "Kado points",
     "green_star": "Green Star",
     "orange_star": "Orange Star",
@@ -350,7 +347,7 @@
   "profile": {
     "tab_me": "me",
     "tab_last": "last period",
-    "tab_stats": "stats",
+    "tab_scores": "scores",
     "loading": "Loading...",
     "title": "Profile of {player}",
     "send_message": "Send a message to {player}",
@@ -519,7 +516,7 @@
       "clan_ranking": "The clan ranking",
       "clan_ranking_short": "Clan ranking",
       "v1_ranking": "The V1 ranking",
-      "account": "My account",
+      "kado": "Kado",
       "questions": "Questions"
     },
     "welcome": {
@@ -648,11 +645,12 @@
       "red_star": "Red star",
       "v1_score": "V1 score"
     },
-    "account": {
-      "look": "In {link}, you can change the look of the site.",
-      "look_link": "My account",
+    "kado": {
+      "look": "On the {link} page, you can spend your Kado points to change the look of the site.",
       "karbon": "The {theme} theme is bought once with your Kado points: you can then switch from one theme to the other whenever you like.",
-      "karbon_theme": "Karbon"
+      "karbon_theme": "Karbon",
+      "preferences": "Your notifications are set in your {link}.",
+      "preferences_link": "preferences"
     },
     "questions": {
       "other": "Do you have other questions? The players of KadoKadéo and the Eternaltwin team will answer you on the {discord}.",

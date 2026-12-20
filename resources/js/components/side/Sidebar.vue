@@ -2,16 +2,16 @@
 import { t } from '@/i18n'
 
 const clanStore = useClanStore()
-// the menu: each link with its icon
+// the menu: each link with its icon (gear: the cog of the Kalendrier)
 const menu = [
   { label: t('side.news'), to: '/', icon: 'bg-[url(/gfx/menuIconNews.gif)] bg-[position:0_2px]', disabled: true },
-  { label: t('side.my_scores'), to: { name: 'profile.index' }, icon: 'bg-[url(/gfx/menuIconScores.gif)] bg-[position:-2px_3px]' },
+  { label: t('side.my_scores'), to: { name: 'profile.index.scores' }, icon: 'bg-[url(/gfx/menuIconScores.gif)] bg-[position:-2px_3px]' },
   { label: t('site_records.title'), to: { name: 'site-records' }, icon: 'bg-[url(/gfx/iconKingPiou.png)] bg-[position:-2px_-1px] bg-size-[auto_22px]' },
-  { label: t('account.title'), to: { name: 'account' }, icon: 'bg-[url(/gfx/menuIconAccount.gif)] bg-[position:0_3px]' },
+  { label: t('titles.preferences'), to: { name: 'account' }, gear: true },
   { label: t('side.discord'), href: 'https://discord.gg/cqasFsD', icon: 'bg-[url(/gfx/menuIconForum.gif)] bg-[position:0_1px]' },
   { label: t('side.help'), to: { name: 'help' }, icon: 'bg-[url(/gfx/menuIconHelp.gif)] bg-[position:-3px_0]' },
 ]
-const menuLinkClasses = 'my-px block w-full bg-no-repeat pl-6.25 hover:pl-6.75 hover:no-underline'
+const menuLinkClasses = 'relative my-px block w-full bg-no-repeat pl-6.25 hover:pl-6.75 hover:no-underline'
 </script>
 
 <template>
@@ -28,7 +28,8 @@ const menuLinkClasses = 'my-px block w-full bg-no-repeat pl-6.25 hover:pl-6.75 h
           <RouterLink v-else
                       :to="item.to"
                       :title="item.label"
-                      :class="[menuLinkClasses, item.icon]">{{ item.label }}</RouterLink>
+                      :class="[menuLinkClasses, item.icon]">
+            <NavGear v-if="item.gear" class="absolute top-1/2 left-0.5 -translate-y-1/2 text-kado-orange-500" />{{ item.label }}</RouterLink>
         </li>
       </ul>
     </KadoSideBox>

@@ -3,11 +3,22 @@ import GreenStar from '@svg/greenStar.svg'
 import OrangeStar from '@svg/orangeStar.svg'
 import RedStar from '@svg/redStar.svg'
 
+import { t } from '@/i18n'
+
 const route = useRoute()
 const authStore = useAuthStore()
 // the player of the page: the one of the url, or the player logged in (/profile)
 const playerId = computed(() => route.params.id ?? authStore.user?.etwin_id)
 const isMe = computed(() => playerId.value === authStore.user?.etwin_id)
+const tabs = computed(() => {
+  const [name, params] = route.params.id ? ['profile.show', { id: route.params.id }] : ['profile.index', {}]
+  return [
+    { label: t('profile.tab_me'), value: 'me', route: { name, params } },
+    { label: t('profile.tab_last'), value: 'last', route: { name: `${name}.last`, params } },
+    { label: t('profile.tab_scores'), value: 'scores', route: { name: `${name}.scores`, params } },
+  ]
+})
+const selectedTab = computed(() => tabs.value.findIndex((tab) => tab.value === (route.meta.tab ?? 'me')))
 const { isLoading: isHistoryLoading, error: historyError, results: historyResults, hasNextPage: historyHasNextPage, loadMore: loadMoreHistory } = useUserGameHistory(playerId)
 
 const { fetchProfile, isLoading, error } = useProfile()
@@ -41,7 +52,7 @@ function sortRankingsBy(key) {
   }
 }
 
-// the profile and the records (the stats) of the player, loaded again when the page shows another one; an answer for
+// the profile and the records (the scores) of the player, loaded again when the page shows another one; an answer for
 // the previous player is ignored
 let request = 0
 watch(playerId, (id) => {
@@ -126,13 +137,7 @@ const gameAchievements = computed(() => {
 </script>
 
 <template>
-  <NavTabs
-    :items="[
-      { label: $t('profile.tab_me'), value: 'me' },
-      { label: $t('profile.tab_last'), value: 'last' },
-      { label: $t('profile.tab_stats'), value: 'stats' },
-    ]"
-  >
+  <NavTabs :items="tabs" :selected-index="selectedTab">
     <template #panel="{ item }">
       <div>
         <div v-if="isLoading">{{ $t('profile.loading') }}</div>
@@ -329,7 +334,7 @@ const gameAchievements = computed(() => {
           <div v-else-if="item.value === 'last'">
             <ProfileLastPeriod :player="profile.data" :is-me="isMe" />
           </div>
-          <div v-else-if="item.value === 'stats'">
+          <div v-else-if="item.value === 'scores'">
             <KadoPageTitle class="mb-5">
               <i18n-t keypath="profile.records_title" tag="span">
                 <template #player><UserName :user="profile.data" size="lg" /></template>
