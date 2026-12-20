@@ -27,7 +27,7 @@ final class AchievementTexts
     // what the achievement is about: for the admin, the players read the titles of its levels
     public function name(Achievement $achievement, ?string $language = null): string
     {
-        return $this->text($achievement, [$achievement->key, 'name'], $language) ?? $achievement->key;
+        return $this->text($achievement, self::pathOfName($achievement), $language) ?? $achievement->key;
     }
 
     public function title(AchievementLevel $level, ?string $language = null): string
@@ -40,9 +40,37 @@ final class AchievementTexts
         return $this->textOfLevel($level, 'description', $language) ?? '';
     }
 
+    // the same texts, null when this language does not have them: what is published says which languages it is really in
+    public function translatedName(Achievement $achievement, string $language): ?string
+    {
+        return $this->translation($achievement, self::pathOfName($achievement), $language);
+    }
+
+    public function translatedTitle(AchievementLevel $level, string $language): ?string
+    {
+        return $this->translation($level->achievement, self::pathOfLevel($level, 'title'), $language, $level->target);
+    }
+
+    public function translatedDescription(AchievementLevel $level, string $language): ?string
+    {
+        return $this->translation($level->achievement, self::pathOfLevel($level, 'description'), $language, $level->target);
+    }
+
     private function textOfLevel(AchievementLevel $level, string $field, ?string $language): ?string
     {
-        return $this->text($level->achievement, [$level->achievement->key, 'levels', $level->level, $field], $language, $level->target);
+        return $this->text($level->achievement, self::pathOfLevel($level, $field), $language, $level->target);
+    }
+
+    /** @return list<int|string> */
+    private static function pathOfName(Achievement $achievement): array
+    {
+        return [$achievement->key, 'name'];
+    }
+
+    /** @return list<int|string> */
+    private static function pathOfLevel(AchievementLevel $level, string $field): array
+    {
+        return [$level->achievement->key, 'levels', $level->level, $field];
     }
 
     /** @param  list<int|string>  $path */
@@ -59,10 +87,10 @@ final class AchievementTexts
      *
      * @param  list<int|string>  $path
      */
-    private function translation(Achievement $achievement, array $path, string $language, int $target): ?string
+    private function translation(Achievement $achievement, array $path, string $language, int $target = 0): ?string
     {
         $text = data_get($this->file($language, $achievement->game->game_key ?? self::FILE_WITHOUT_GAME), $path);
-        if (!is_string($text) || $text === '') {
+        if (!is_string($text) || trim($text) === '') {
             return null;
         }
 

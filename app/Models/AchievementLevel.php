@@ -30,14 +30,21 @@ class AchievementLevel extends Model
         return app(AchievementTexts::class)->description($this);
     }
 
-    // (an achievement without a game: the folder site)
     public function getIconAttribute(): ?string
+    {
+        $path = $this->iconPath();
+
+        return $path === null ? null : url($path);
+    }
+
+    // from public/, whether the file exists or not (an achievement without a game: the folder site)
+    public function iconPath(): ?string
     {
         $achievement = $this->achievement;
         if ($achievement === null) {
             return null;
         }
 
-        return url('/gfx/achievements/levels/'.($achievement->game->game_key ?? 'site').'/'.$achievement->key.'-'.$this->level.'.png');
+        return 'gfx/achievements/levels/'.($achievement->game->game_key ?? 'site').'/'.$achievement->key.'-'.$this->level.'.png';
     }
 }

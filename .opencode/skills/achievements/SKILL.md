@@ -149,6 +149,16 @@ En ajouter un:
 
 Les jeux comptes sont gardes dans `user_achievement_progress.state` (`{game_id: 1}`), en plus de l'historique: « Réinitialiser ligues et points Kado » l'efface sans faire perdre un palier atteint. Ne jamais recalculer la progression avec l'historique seul.
 
+## Catalogue Eternaltwin
+
+Les succes montres par le site (`Achievement::shown()`) sont publies chaque heure aupres d'Eternaltwin s'ils ont change: `App\Services\AchievementCatalog` (contenu), `CatalogPublisher` (envoi), page admin « Paramètres > Eternaltwin », eteint par defaut. Un succes y est une « stat » `<game_key>.<key>` (ou `site.<key>`, 64 caracteres au plus), un palier un « goal » identifie par son objectif.
+
+- Ne jamais renommer une `key` publiee, ni un jeu (sa `game_key` vient de son nom): Eternaltwin y verrait un autre succes.
+- Changer l'objectif d'un palier y cree un autre palier: l'ancien reste a ceux qui l'ont, sans ses points. Le faire avant la publication, ou en connaissance de cause.
+- Le nom est precede du jeu (« Alchimie : Transformations »): 100 caracteres au plus en tout, dans chaque langue. `CatalogPublisherTest` verifie le vrai catalogue avec les regles d'Eternaltwin, car une seule erreur le fait refuser en entier.
+- Limites: 500 succes et 2 000 paliers. La page admin previent a 90 %; au-dela, rien n'est envoye.
+- Une nouvelle langue est publiee si elle est dans `AchievementCatalog::LOCALES` (les langues d'Eternaltwin).
+
 ## Ajouter des stats a un jeu
 
 Quand un succes demande une stat que le jeu n'envoie pas encore, il faut modifier le jeu sans changer son comportement: un replay doit donner exactement le meme resultat.

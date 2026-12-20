@@ -148,6 +148,10 @@ _À éviter_ : succès commun, succès global
 Un échelon d'un succès, avec son objectif et sa récompense : des points Kado et, pour certains, un skin de pseudo.
 _À éviter_ : niveau
 
+**Catalogue** :
+La liste des succès du site et des jeux ouverts, avec leurs paliers et leurs textes traduits, que le site envoie à Eternaltwin ; il ne dit pas qui a débloqué quoi.
+_À éviter_ : liste des succès, catalogue de skins
+
 ### Clans
 
 **Clan** :
