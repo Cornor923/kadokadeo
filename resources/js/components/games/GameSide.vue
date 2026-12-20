@@ -180,7 +180,10 @@ const menus = [
         </KadoTable>
 
         <GamesGameSideHeading class="my-2 text-right">{{ $t('games.goals') }}</GamesGameSideHeading>
-        <KadoTable borderless plain-header class="w-full">
+        <KadoTable borderless
+                   plain-header
+                   rows="none"
+                   class="w-full">
           <thead>
             <tr>
               <th scope="col" class="w-7.5"></th>
@@ -189,11 +192,19 @@ const menus = [
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(pallier, index) in palliers" :key="index" :class="{'opacity-35': nextPallierIndex < index}">
-              <td class="py-0">
-                <img v-if="nextPallierIndex === index" src="/gfx/iconOrangeArrow.gif" :alt="$t('games.next_step')" />
+            <!-- a palier reached during a run must not paint its row again (its SVG digits rasterized again by the GPU of the
+                 browser, under the WebGL of the game: a micro-lag): the cells faded on layers of their own (a <tr> gets none),
+                 with the blue and white of the rows (rows="none": on the <tr> they would not fade), the arrow on every row,
+                 only shown on the next one -->
+            <tr v-for="(pallier, index) in palliers"
+                :key="index"
+                :class="[index % 2 ? '*:bg-white' : '*:bg-kado-blue-100', { '*:opacity-35': nextPallierIndex < index }]">
+              <td class="py-0 will-change-[opacity]">
+                <img src="/gfx/iconOrangeArrow.gif"
+                     :alt="nextPallierIndex === index ? $t('games.next_step') : ''"
+                     :class="{ invisible: nextPallierIndex !== index }" />
               </td>
-              <td class="py-0 text-left">
+              <td class="py-0 text-left will-change-[opacity]">
                 <!-- all at the same size: twice the one of the small pixel art icons (17px), which stay sharp; no padding: five steps hold in the panel -->
                 <img :src="pallier.img"
                      :alt="pallier.alt"
@@ -202,7 +213,7 @@ const menus = [
                      :class="{ '[image-rendering:pixelated]': !pallier.isSmooth }" />
                 <Number :value="pallier.score" color="orange" />
               </td>
-              <td class="py-0 text-right">
+              <td class="py-0 text-right will-change-[opacity]">
                 <template v-if="pallier.points !== null">
                   <Number :value="pallier.points" color="green" />
                   <KadoPoints class="inline size-4.25" />
