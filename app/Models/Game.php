@@ -154,11 +154,18 @@ class Game extends Model
      */
     public function starImages(): array
     {
-        return array_map(function (int $star) {
-            $path = "/gfx/stars/{$this->game_key}/{$star}.png";
+        return array_map(fn (int $star) => $this->drawing("stars/{$this->game_key}/{$star}.png"), [1, 2, 3]);
+    }
 
-            return is_file(public_path($path)) ? $path : null;
-        }, [1, 2, 3]);
+    // the drawing of its Paradise league, null when nobody drew it
+    public function paradiseImage(): ?string
+    {
+        return $this->drawing("leagues/paradise/{$this->game_key}.png");
+    }
+
+    private function drawing(string $file): ?string
+    {
+        return is_file(public_path("gfx/{$file}")) ? "/gfx/{$file}" : null;
     }
 
     public function getStarFromScore(int $score): int

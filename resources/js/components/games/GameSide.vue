@@ -55,7 +55,9 @@ const palliers = computed(() => {
     // the promotion also asks for a minimum star
     const minStarScore = props.game.stars?.[league.value.promotion_min_stars] ?? 0
     const score = Math.max((leagueScore.required_score ?? -1) + 1, minStarScore)
-    s.push({ score, points: null, img: `/gfx/leagues/${league.value.level + 1}s.svg`, alt: t('games.next_league') })
+    const nextLevel = league.value.level + 1
+    const drawing = nextLevel === leagueStore.paradiseLeagueId ? props.game.paradise_image : null
+    s.push({ score, points: null, img: drawing ?? `/gfx/leagues/${nextLevel}s.svg`, alt: t('games.next_league'), isSmooth: !!drawing })
   }
   s.push(...props.goals.map((goal) => ({ points: null, ...goal })))
   s.push({ score: 0, points: 0, img: '/gfx/iconContract.png', alt: t('games.contract') })

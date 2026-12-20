@@ -26,6 +26,7 @@ class GameResource extends JsonResource
             'image_path' => $this->image_path,
             'stars' => $this->stars,
             'star_images' => $this->resource->starImages(),
+            'paradise_image' => $this->resource->paradiseImage(),
             'score_rankv1' => $this->score_rankv1,
             'gamedata' => $this->gamedata,
             'controls' => GameControlResource::collection($this->whenLoaded('controls')),
