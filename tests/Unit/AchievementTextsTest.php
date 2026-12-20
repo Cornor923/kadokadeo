@@ -58,15 +58,6 @@ class AchievementTextsTest extends TestCase
         $this->assertSame('Laborantin', $this->texts->title($this->level(1), 'de'));
     }
 
-    public function test_the_achievements_of_every_game_name_the_game(): void
-    {
-        $level = $this->level(1, 1, 'stars', 'Opalus 2');
-
-        $this->assertSame('Étoiles', $this->texts->name($level->achievement, 'fr'));
-        $this->assertSame('Étoile verte Opalus 2', $this->texts->title($level, 'fr'));
-        $this->assertSame('Obtenir l\'étoile verte sur Opalus 2.', $this->texts->description($level, 'en'));
-    }
-
     public function test_an_achievement_without_a_game_has_its_texts_too(): void
     {
         $level = $this->level(1, 20, 'green_stars', null);

@@ -143,14 +143,27 @@ class AchievementsSeederTest extends TestCase
     public function test_it_creates_the_achievements_of_xian_xiang_from_a_table_with_others_already_there(): void
     {
         $game = Game::factory()->create(['name' => 'Xian-Xiang']);
-        $game->achievements()->create(['key' => 'stars', 'category' => AchievementCategory::GAME, 'progress_scope' => AchievementProgressScope::LIFETIME]);
+        $game->achievements()->create(['key' => 'total_tiles', 'category' => AchievementCategory::GAME, 'progress_scope' => AchievementProgressScope::LIFETIME]);
 
         $this->seed(AchievementsSeeder::class);
 
         $this->assertEqualsCanonicalizing(
-            ['stars', 'paradise_league', 'total_tiles', 'perfect_neighbours', 'perfect_pairs', 'no_one_point_pair', 'min_score', 'perfect_colors'],
+            ['total_tiles', 'perfect_neighbours', 'perfect_pairs', 'no_one_point_pair', 'min_score', 'perfect_colors'],
             $game->achievements()->pluck('key')->all(),
         );
+    }
+
+    public function test_it_creates_the_achievements_of_the_site_once(): void
+    {
+        $this->seed(AchievementsSeeder::class);
+        $this->seed(AchievementsSeeder::class);
+
+        $levels = Achievement::query()->with('levels')->whereNull('game_id')->get()
+            ->mapWithKeys(fn (Achievement $achievement) => [$achievement->key => $achievement->levels->pluck('reward', 'target')->all()])
+            ->sortKeys()->all();
+        $stars = [20 => 100, 60 => 500, 80 => 2000];
+        $this->assertSame(['green_stars' => $stars, 'orange_stars' => $stars, 'paradise_league' => [10 => 500, 50 => 2000, 90 => 10000], 'red_stars' => $stars], $levels);
+        $this->assertSame(4, Achievement::query()->where('category', AchievementCategory::GLOBAL)->count());
     }
 
     public function test_the_admin_updates_the_achievements_without_deleting_them(): void

@@ -49,10 +49,10 @@ const achievementsAreRejected = (french, english = {}) =>
 const achievementsAreAccepted = (french, english = {}) =>
   assert.deepEqual(findAchievementCatalogProblems(french, { en: english }), [])
 
-test('an achievement can name its target and its game', () => {
+test('an achievement can name its target', () => {
   achievementsAreAccepted(
-    achievement('Laborantin de :game', 'Faire :target transformations à 12:30.'),
-    achievement(':game lab assistant', 'Make :target transformations at 12:30.'),
+    achievement('Laborantin :target', 'Faire :target transformations à 12:30.'),
+    achievement('Lab assistant :target', 'Make :target transformations at 12:30.'),
   )
 })
 
@@ -80,9 +80,8 @@ test('an achievement text too long for Eternaltwin is rejected', () => {
   achievementsAreRejected(achievement('a', 'a'), achievement('a', 'a'.repeat(501)))
 })
 
-test('an achievement text is measured with its longest values', () => {
+test('an achievement text is measured with its longest target', () => {
   achievementsAreRejected(achievement(`${'a'.repeat(90)} :target`, 'a'))
-  achievementsAreRejected(achievement(`${'a'.repeat(80)} :game`, 'a'))
 })
 
 test('an achievement text out of its place is rejected', () => {

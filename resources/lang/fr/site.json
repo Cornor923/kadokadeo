@@ -360,7 +360,8 @@
     "record": "Record",
     "progress": "Progression",
     "score_progress": "Progression du score de {game}",
-    "percent": "{percent} %"
+    "percent": "{percent} %",
+    "site_achievements": "Succès du site"
   },
   "last_period": {
     "title_me": "Votre dernière période",

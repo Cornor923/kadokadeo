@@ -120,13 +120,13 @@ function getProgressPercent(record) {
   return Math.min(100, Math.round((record.current_score / record.score) * 100))
 }
 
-// the levels reached by the player of the page, by achievement
-const achievementLevels = computed(() => Object.fromEntries(
-  (profile.value?.achievements ?? []).map((progress) => [progress.achievement_id, progress.completed_level]),
+// the progress of the player of the page, by achievement
+const achievementProgress = computed(() => Object.fromEntries(
+  (profile.value?.achievements ?? []).map((progress) => [progress.achievement_id, progress]),
 ))
 
 const gameAchievements = computed(() => {
-  return achievementStore.achievements?.reduce((acc, achievement) => {
+  return achievementStore.achievements?.filter((achievement) => achievement.game).reduce((acc, achievement) => {
     if (!acc[achievement.game.name]) {
       acc[achievement.game.name] = []
     }
@@ -286,28 +286,22 @@ const gameAchievements = computed(() => {
             <template v-if="achievementStore.enabled">
               <KadoSectionTitle>{{ $t('common.achievements') }}</KadoSectionTitle>
               <div class="px-4" v-lazy-container="{ selector: 'img', attempt: 1 }">
+                <div v-if="achievementStore.siteAchievements.length">
+                  <h3 class="text-2xl font-semibold text-kado-blue-800">{{ $t('profile.site_achievements') }}</h3>
+                  <div class="grid gap-x-6 gap-y-3 py-2 sm:grid-cols-2">
+                    <AchievementsSiteProgress v-for="ac in achievementStore.siteAchievements"
+                                              :key="ac.id"
+                                              :achievement="ac"
+                                              :progress="achievementProgress[ac.id]" />
+                  </div>
+                </div>
                 <div v-for="(gameAs, game) in gameAchievements" :key="game">
                   <h3 class="text-2xl font-semibold text-kado-blue-800">{{ game }}</h3>
                   <div class="flex flex-wrap gap-2 py-2">
-                    <div v-for="ac in gameAs" :key="ac.id" class="flex flex-wrap">
-                      <div class="relative"
-                           v-for="level of ac.levels"
-                           :key="level.id"
-                           :title="`${level.title}\n${level.description}`"
-                           :class="{'grayscale-90': (achievementLevels[ac.id] ?? 0) < level.level }"
-                      >
-                        <img :data-src="`/gfx/achievements/bg${ac.levels.length === 3 ? level.level - 1 : ''}.png`" class="size-10 justify-self-center"/>
-                        <img
-                          :data-src="level.icon"
-                          data-loading="/gfx/achievements/loading.png"
-                          data-error="/gfx/achievements/error.png"
-                          class="absolute top-[2.5px] left-[2.5px] grid size-[35px] rounded-sm"
-                        />
-                      </div>
-                      <div v-if="ac.levels.some((level) => level.skin)" class="flex flex-col justify-center gap-0.5 px-2 text-sm leading-4">
-                        <AchievementsSkin v-for="level of ac.levels" :key="level.id" :skin="level.skin" />
-                      </div>
-                    </div>
+                    <AchievementsLevels v-for="ac in gameAs"
+                                        :key="ac.id"
+                                        :levels="ac.levels"
+                                        :completed="achievementProgress[ac.id]?.completed_level" />
                   </div>
 
                 </div>

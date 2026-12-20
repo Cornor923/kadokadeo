@@ -158,6 +158,8 @@ openssl rsa -in keypair.pem -pubout -out public.pem
 | `model:prune --model="App\Models\ReplayVerification" --model="App\Models\UserNotification"` | Removes the replay verifications that went well after 30 days, the notifications of the players two months after their last change | ✅ Everyday at 00:00 |
 | `kado:clans:expire-missions`                     | Fails the clan missions not finished in time: their members are told a new mission is available (it is made when one of them opens the missions) | ✅ Every 5 minutes |
 | `kado:achievements:catch-up --since=`             | Counts for the achievements the finished runs that gave them nothing (a rule failed, the error was reported). `--since=` is required: older runs were not counted either and would pay their rewards. Option: `--dry-run` | ❌                                                             |
+| `kado:achievements:fill-site`                    | Fills the achievements of the site from the stars and the promotions of the players, and pays their levels without a notification. Refused while the achievements are off; run again, it only adds what is missing. Option: `--dry-run` | ❌ (see « Site achievements »)                                 |
+| `kado:achievements:remove-common`                | ⚠️ Deletes the old « stars » and « paradise_league » achievements of each game and the progress of the players. Refused while a player is not filled, or when one of their levels has a reward or a skin (listed). Option: `--dry-run` | ❌ (see « Site achievements »)                                 |
 | `kado:replays:analyze {game}`                    | Runs the move analyzer of a game on the replays of its runs and shows its metrics, to calibrate the thresholds (nothing is stored). Options: `--since=`, `--limit=50`, `--user=` | ❌                                                             |
 | `kado:replays:compare {game}`                    | Compares the replays of a game before and after changing it: `--baseline` records the reference, then without it the same runs are played by the rebuilt bundle and a score or frame count changed fails (the database is not changed). Options: `--limit=1000`, `--parallel=4` | ❌                                                             |
 | `kado:clean-old-runs`                            | Deletes for good the runs older than two months without a score                                                                                                       | ❌ (disabled in `routes/console.php`)                          |
@@ -165,6 +167,18 @@ openssl rsa -in keypair.pem -pubout -out public.pem
 | `kado:worker`                                    | The only worker of the production: runs `queue:work` and `reverb:start` as children and starts again the one that stops. Options: `--queue-args=`, `--reverb-args=` | ❌ (a systemd service)                                         |
 
 The schedule is defined in [`routes/console.php`](routes/console.php) and run by the cron of the app container ([`docker/app/conf/crontab`](docker/app/conf/crontab): `artisan schedule:run` every minute). Times are in UTC.
+
+### Site achievements
+
+They replace the « stars » and « paradise_league » achievements of each game, which the migration hides. Once, in this order:
+
+1. Deploy and run `migrate`.
+2. Admin: « Mettre à jour les succès » (or `db:seed --class=AchievementsSeeder --force`) creates the four achievements of the site. The seeder never creates the old ones again.
+3. Turn the achievements on (« Paramètres > Site ») when they are off: nothing is filled nor paid before.
+4. `php artisan kado:achievements:fill-site --dry-run`, then without the option.
+5. `php artisan kado:achievements:remove-common --dry-run`, then without the option. It refuses by itself when step 4 is not complete.
+
+« Réinitialiser ligues et points Kado » deletes the promotions the fill reads: run the fill before it. Run the fill again when the achievements have been off for a while: the stars won meanwhile are counted then.
 
 ## Installing / Updating games
 

@@ -6,15 +6,13 @@ use App\Models\Achievement;
 use App\Models\AchievementLevel;
 
 /**
- * The texts of the achievements, read from resources/lang/<language>/achievements: a file by game (its game_key), common.json
- * for the achievements of every game and site.json for the ones without a game. A text that is not translated is the French
- * one, a text that is nowhere never breaks anything: the key of the achievement shows instead, and the number of the level.
+ * The texts of the achievements, read from resources/lang/<language>/achievements: a file by game (its game_key), site.json for
+ * the ones without a game. A text that is not translated is the French one, a text that is nowhere never breaks anything: the
+ * key of the achievement shows instead, and the number of the level.
  */
 final class AchievementTexts
 {
     public const SOURCE_LANGUAGE = 'fr';
-
-    private const COMMON_FILE = 'common';
 
     private const FILE_WITHOUT_GAME = 'site';
 
@@ -63,18 +61,12 @@ final class AchievementTexts
      */
     private function translation(Achievement $achievement, array $path, string $language, int $target): ?string
     {
-        $game = $achievement->game;
-        foreach ($game === null ? [self::FILE_WITHOUT_GAME] : [$game->game_key, self::COMMON_FILE] as $file) {
-            $text = data_get($this->file($language, $file), $path);
-            if (is_string($text) && $text !== '') {
-                return strtr($text, [
-                    ':target' => number_format($target, 0, '', self::THOUSANDS_SEPARATORS[$language] ?? '.'),
-                    ':game' => $game->name ?? '',
-                ]);
-            }
+        $text = data_get($this->file($language, $achievement->game->game_key ?? self::FILE_WITHOUT_GAME), $path);
+        if (!is_string($text) || $text === '') {
+            return null;
         }
 
-        return null;
+        return str_replace(':target', number_format($target, 0, '', self::THOUSANDS_SEPARATORS[$language] ?? '.'), $text);
     }
 
     /** @return array<string, mixed> */

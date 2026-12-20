@@ -80,6 +80,7 @@ class UserController extends Controller implements HasMiddleware
                 ? $user->achievementProgress->map(function ($progress) {
                     return [
                         'achievement_id' => $progress->achievement_id,
+                        'current_value' => $progress->current_value,
                         'completed_level' => $progress->completed_level,
                     ];
                 })

@@ -24,6 +24,35 @@ class AchievementsSeeder extends Seeder
     ];
 
     /**
+     * The achievements of the site, in how many different games (App\Achievements\Rules\Site): [target, reward]. Their texts
+     * are in resources/lang/<language>/achievements/site.json.
+     *
+     * @var array<string, list<array{int, int}>>
+     */
+    private const SITE_ACHIEVEMENTS = [
+        'green_stars' => [
+            [20, 100],
+            [60, 500],
+            [80, 2000],
+        ],
+        'orange_stars' => [
+            [20, 100],
+            [60, 500],
+            [80, 2000],
+        ],
+        'red_stars' => [
+            [20, 100],
+            [60, 500],
+            [80, 2000],
+        ],
+        'paradise_league' => [
+            [10, 500],
+            [50, 2000],
+            [90, 10000],
+        ],
+    ];
+
+    /**
      * The achievements of each game (by game_key), with their levels: [target, reward]. Their texts are in
      * resources/lang/<language>/achievements/<game_key>.json (App\Support\AchievementTexts).
      *
@@ -1167,23 +1196,23 @@ class AchievementsSeeder extends Seeder
             }
         }
 
-        // the ones of every game: its stars, and its Paradise league
-        foreach ($games as $game) {
-            $this->achievement($game, 'stars', [[1, 0], [2, 0], [3, 0]]);
-            $this->achievement($game, 'paradise_league', [[1, 0]]);
+        foreach (self::SITE_ACHIEVEMENTS as $key => $levels) {
+            $this->achievement(null, $key, $levels);
         }
     }
 
     /**
      * @param  list<array{int, int}>  $levels  [target, reward]
      */
-    private function achievement(Game $game, string $key, array $levels): void
+    private function achievement(?Game $game, string $key, array $levels): void
     {
-        /** @var Achievement $achievement */
-        $achievement = $game->achievements()->updateOrCreate(['key' => $key], ['category' => AchievementCategory::GAME, 'progress_scope' => AchievementProgressScope::LIFETIME]);
+        $achievement = Achievement::query()->updateOrCreate(['game_id' => $game?->id, 'key' => $key], [
+            'category' => $game === null ? AchievementCategory::GLOBAL : AchievementCategory::GAME,
+            'progress_scope' => AchievementProgressScope::LIFETIME,
+        ]);
         foreach ($levels as $index => [$target, $reward]) {
             $row = $achievement->levels()->updateOrCreate(['level' => $index + 1], ['target' => $target, 'reward' => $reward]);
-            $skin = self::FIRST_SKINS[$game->game_key][$key][$index + 1] ?? null;
+            $skin = self::FIRST_SKINS[$game->game_key ?? ''][$key][$index + 1] ?? null;
             if ($skin !== null && $row->wasRecentlyCreated) {
                 $row->update(['skin' => $skin]);
             }

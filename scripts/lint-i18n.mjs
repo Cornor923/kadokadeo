@@ -104,7 +104,7 @@ const ACHIEVEMENT_TEXT = /^[^.]+\.(?:(name)|levels\.\d+\.(title|description))$/
 // the ones of Eternaltwin, where these texts are published
 const ACHIEVEMENT_TEXT_LIMITS = { name: 100, title: 100, description: 500 }
 // what App\Support\AchievementTexts writes in them, at its longest
-const ACHIEVEMENT_VALUES = { target: '10.000.000', game: 'Brutal Teenage Crisis' }
+const ACHIEVEMENT_VALUES = { target: '10.000.000' }
 
 function achievementTextProblems(language, key, message) {
   const match = key.match(ACHIEVEMENT_TEXT)
@@ -116,7 +116,7 @@ function achievementTextProblems(language, key, message) {
   const shown = Object.entries(ACHIEVEMENT_VALUES).reduce((text, [name, value]) => text.replaceAll(`:${name}`, value), message)
   return [
     ...serverVariablesOf(message).split(', ').filter((name) => name && !allowed.includes(name))
-      .map((name) => `${language}: ${key} has the variable :${name}, only :target and :game are replaced in a title or a description`),
+      .map((name) => `${language}: ${key} has the variable :${name}, only :target is replaced in a title or a description`),
     ...(shown.length > ACHIEVEMENT_TEXT_LIMITS[field]
       ? [`${language}: ${key} has ${shown.length} characters, at most ${ACHIEVEMENT_TEXT_LIMITS[field]}`]
       : []),

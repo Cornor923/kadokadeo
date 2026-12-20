@@ -27,7 +27,7 @@ curl -sSL "https://docs.google.com/spreadsheets/d/1L0VNwws3ZDsALiZrvNQ13Gc1rjZle
 ```
 
 - Colonne `Developpe ?`: `to review` et `new` sont des idees pas encore validees, a confirmer avant de les creer.
-- Les lignes `Etoile` et `Ligue Paradis` sont les succes communs, deja crees pour tous les jeux.
+- Ignorer les lignes `Etoile` et `Ligue Paradis`: ces succes n'existent plus par jeu, les succes du site les remplacent (voir « Succes du site »).
 
 L'utilisateur peut aussi donner directement le jeu, les variables de stats et les validations attendues.
 
@@ -90,7 +90,7 @@ return $this->best($progress, data_get($event->stats, 'w'));
 
 5. Ajouter les achievements au seeder
 
-- Ajouter le jeu (son `game_key`) et ses succes dans la table `ACHIEVEMENTS` de `database/seeders/AchievementsSeeder.php`: un succes par cle, ses paliers dans l'ordre `[target, reward]`. Les succes communs (`stars`, `paradise_league`) sont crees pour tous les jeux par `run()`.
+- Ajouter le jeu (son `game_key`) et ses succes dans la table `ACHIEVEMENTS` de `database/seeders/AchievementsSeeder.php`: un succes par cle, ses paliers dans l'ordre `[target, reward]`. Les succes du site sont dans `SITE_ACHIEVEMENTS`.
 
 ```php
 'bactery' => [
@@ -112,7 +112,7 @@ return $this->best($progress, data_get($event->stats, 'w'));
 
 ## Textes d'un succes
 
-Les fichiers `resources/lang/<langue>/achievements/<game_key>.json` sont leur seule source: rien dans la base, rien de modifiable dans l'admin, qui les montre en francais. Les succes communs (`stars`, `paradise_league`) sont dans `common.json`, un succes sans jeu dans `site.json`.
+Les fichiers `resources/lang/<langue>/achievements/<game_key>.json` sont leur seule source: rien dans la base, rien de modifiable dans l'admin, qui les montre en francais. Les succes du site sont dans `site.json`.
 
 ```json
 {
@@ -125,9 +125,9 @@ Les fichiers `resources/lang/<langue>/achievements/<game_key>.json` sont leur se
 }
 ```
 
-- `name` nomme le succes lui-meme (« Étoiles amassées »), pour l'admin et le catalogue Eternaltwin: les joueurs ne le voient pas sur le site. Court, sans variable, different des autres succes du jeu (« Étoiles » et « Ligue Paradis » sont pris par les communs), avec les mots de `GLOSSARY.md` (« en une run », pas « en une partie »).
+- `name` nomme le succes lui-meme (« Étoiles amassées »), pour l'admin et le catalogue Eternaltwin: les joueurs ne le voient pas sur le site. Court, sans variable, different des autres succes du jeu, avec les mots de `GLOSSARY.md` (« en une run », pas « en une partie »).
 - `:target` est l'objectif du palier, ecrit selon la langue (`3.500` en francais, `3,500` en anglais). L'utiliser partout ou le nombre est l'objectif, et nulle part ailleurs: « Finir une partie en moins de 23 coups » a pour objectif 1, son 23 reste en dur (avec un point ou une virgule selon la langue s'il est grand).
-- `:game` est le nom du jeu. Aucune autre variable.
+- Aucune autre variable.
 - Francais: partir du Sheet, en corrigeant orthographe, accents, espace avant `!` `?` `:` `;` et avant les unites (`500 m`), guillemets « ». Garder les jeux de mots, l'argot voulu et les titres en anglais tels quels.
 - Anglais: a fournir avec chaque nouveau succes (un test le verifie). Orthographe britannique (colour, metres), « run » pour une partie. Adapter les jeux de mots plutot que les traduire mot a mot: « Tubu-low » pour « T'as bu l'eau », « Krusher » pour « Kasseur ». Reprendre les mots des catalogues du jeu (`resources/lang/en/games/`).
 - Un texte sans traduction s'affiche en francais. Un palier sans texte s'affiche avec la cle du succes et son numero.
@@ -135,6 +135,19 @@ Les fichiers `resources/lang/<langue>/achievements/<game_key>.json` sont leur se
 - Cote PHP: `$level->title` et `$level->description` sont dans la langue de la requete; ailleurs, `App\Support\AchievementTexts` avec une langue.
 
 Verifier avec `node scripts/lint-i18n.mjs`, `node --test scripts/lint-i18n.test.mjs` et `AchievementLanguageTest` (chaque succes et palier du seeder a son texte, aucun texte ne vise un palier inexistant).
+
+## Succes du site
+
+Un succes sans jeu (`game_id` null, categorie `GLOBAL`), qui compte les jeux differents ou le joueur a obtenu quelque chose. Il est en tete des succes du profil, et se regle dans la page admin « Succès du site » (meme formulaire que l'onglet « Succès » d'un jeu: `App\Filament\Concerns\ManagesAchievements`).
+
+En ajouter un:
+
+1. Une rule dans `app/Achievements/Rules/Site/`, qui etend `App\Achievements\SiteRule` et donne `achievementKey()`, `supports()` (l'evenement qui fait avancer: fin de run, promotion) et `history()`: les lignes de la base qui disent quels jeux comptent, avec leur `game_id` (exemple: `ParadiseLeagueRule`). Une nouvelle etoile etend `StarsRule`. Un index doit commencer par `user_id`: l'historique est lu a la fin des runs.
+2. Si une run trichee doit faire perdre son jeu, `losesGameWith(Run $run)`. Par defaut rien n'est repris (ligue Paradis: la promotion reste).
+3. Ses paliers dans `SITE_ACHIEVEMENTS` du seeder, ses textes dans `site.json` (fr et en), ses icones `public/gfx/achievements/levels/site/<key>-<palier>.png` (70 x 70, fond transparent).
+4. Le seeder, puis `php artisan kado:achievements:fill-site` pour les joueurs qui ont deja l'historique (README « Site achievements »). La commande ne parcourt que les joueurs qui ont une etoile ou une promotion: l'elargir si l'historique est ailleurs.
+
+Les jeux comptes sont gardes dans `user_achievement_progress.state` (`{game_id: 1}`), en plus de l'historique: « Réinitialiser ligues et points Kado » l'efface sans faire perdre un palier atteint. Ne jamais recalculer la progression avec l'historique seul.
 
 ## Ajouter des stats a un jeu
 
@@ -182,7 +195,9 @@ Le passage de cette commande ne prouve pas que les nouvelles stats sont justes. 
 
 ## Parties qui ne comptent plus
 
-Les parties comptees sont dans `achievement_events`. `AchievementService::takeBackRun` les rejoue avec et sans la partie retiree et ne reprend que la difference, paliers et recompenses compris: une rule doit donc pouvoir etre rejouee depuis zero, avec `evaluate` et ses seules stats (rien d'autre dans `$progress` que `current_value` et `state`).
+Les parties comptees sont dans `achievement_events`. `AchievementService::takeBackRun` les rejoue avec et sans la partie retiree et ne reprend que la difference, paliers et recompenses compris: une rule de jeu doit donc pouvoir etre rejouee depuis zero, avec `evaluate` et ses seules stats (rien d'autre dans `$progress` que `current_value` et `state`).
+
+Les succes du site ne sont pas rejoues: une run trichee ou supprimee retire son jeu si aucune autre etoile du joueur sur ce jeu ne le garde. Retablie, elle le redonne.
 
 - `RunOutcome::markCheated` et `delete` reprennent, `clearCheat` et `restore` recomptent. `deleteScores` (ban) garde, comme les points de contrat.
 - `VerifyRunReplay` compare ce que les rules tirent des stats envoyees et de celles du replay (pas les stats brutes: Tubulo envoie des temps reels que le replay ne redonne pas). Ecart: la partie est recomptee avec les stats du replay et va dans « Runs suspectes », sans sanction.
@@ -207,7 +222,6 @@ Un palier peut donner un skin de pseudo (`achievement_levels.skin`, cle de `kado
 - Les classes PHP doivent avoir le bon namespace `App\Achievements\Rules\Games\<GameName>`.
 - Ne pas creer de compatibilite retroactive inutile.
 - Ne pas renommer des keys d'achievements existantes sans demande explicite.
-- Ne pas modifier les achievements communs (`stars`, `paradise_league`) sauf demande explicite.
 
 ## Verification
 

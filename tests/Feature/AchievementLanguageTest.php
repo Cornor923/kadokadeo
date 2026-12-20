@@ -64,7 +64,10 @@ class AchievementLanguageTest extends TestCase
 
         $this->assertSame(['Adorateur de galaxies', 'Amasser un total de 1.000 étoiles.'], $this->shownIn('fr', $galaxies));
         $this->assertSame(['Galaxy worshipper', 'Gather a total of 1,000 stars.'], $this->shownIn('en', $galaxies));
-        $this->assertSame(['Bactery green star', 'Get the green star in Bactery.'], $this->shownIn('en', $this->level('stars', 1)));
+
+        $site = Achievement::query()->whereNull('game_id')->where('key', 'green_stars')->sole()->levels()->where('level', 1)->sole();
+        $this->assertSame(['Feu vert', 'Obtenir l\'étoile verte sur 20 jeux différents.'], $this->shownIn('fr', $site));
+        $this->assertSame(['Green light', 'Get the green star in 20 different games.'], $this->shownIn('en', $site));
     }
 
     // the target changed in the admin
@@ -143,7 +146,7 @@ class AchievementLanguageTest extends TestCase
         $this->seed([GameSeeder::class, AchievementsSeeder::class]);
         $seeded = [];
         foreach (Achievement::query()->with('levels', 'game')->get() as $achievement) {
-            $file = in_array($achievement->key, ['stars', 'paradise_league'], true) ? 'common' : $achievement->game->game_key;
+            $file = $achievement->game->game_key ?? 'site';
             $seeded[] = "{$file}.{$achievement->key}.name";
             foreach ($achievement->levels as $level) {
                 array_push($seeded, "{$file}.{$achievement->key}.levels.{$level->level}.title", "{$file}.{$achievement->key}.levels.{$level->level}.description");
