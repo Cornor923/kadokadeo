@@ -7,13 +7,11 @@ use App\Filament\Pages\ManageAchievementSettings;
 use App\Filament\Pages\ManageAntiCheatSettings;
 use App\Filament\Pages\ManageReplaySettings;
 use App\Filament\Pages\ManageSiteSettings;
-use App\Filament\Pages\ManageSkinSettings;
 use App\Models\Game;
 use App\Models\User;
 use App\Settings\AntiCheatSettings;
 use App\Settings\ReplaySettings;
 use App\Settings\SiteSettings;
-use App\Settings\SkinSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -117,16 +115,12 @@ class SettingsPagesTest extends TestCase
         Livewire::test(ManageSiteSettings::class)
             ->set('data.games_per_day', 25)
             ->set('data.star_reward_red', 5)
-            ->set('data.theme_prices.karbon', 500)
             ->call('save')
             ->assertHasNoErrors();
 
         $settings = app(SiteSettings::class)->refresh();
         $this->assertSame(25, $settings->games_per_day);
         $this->assertSame(5, $settings->star_reward_red);
-        $this->assertSame(500, $settings->themePrice('karbon'));
-        $this->assertSame(0, $settings->themePrice('base'));
-        $this->assertSame(-1, $settings->themePrice('nope'));
     }
 
     public function test_the_achievements_are_turned_on_in_their_own_page(): void
@@ -139,58 +133,6 @@ class SettingsPagesTest extends TestCase
         $settings = app(SiteSettings::class)->refresh();
         $this->assertTrue($settings->achievements_enabled);
         $this->assertSame(25, $settings->games_per_day);
-    }
-
-    public function test_the_admin_sets_the_sale_of_the_skins(): void
-    {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
-        $this->get('/admin/manage-skin-settings')->assertOk()->assertSee('Chouquette blindée');
-
-        Livewire::test(ManageSkinSettings::class)
-            ->set('data.enabled', true)
-            ->set('data.prices.piou-frais', 2500)
-            ->set('data.for_sale.piou-frais', false)
-            ->set('data.prices.arc-en-ciel', 9000)
-            ->set('data.for_sale.arc-en-ciel', true)
-            ->call('save')
-            ->assertHasNoErrors();
-
-        $settings = app(SkinSettings::class)->refresh();
-        $this->assertTrue($settings->enabled);
-        $this->assertSame([2500, false], [$settings->price('piou-frais'), $settings->isForSale('piou-frais')]);
-        $this->assertSame([9000, true], [$settings->price('arc-en-ciel'), $settings->isForSale('arc-en-ciel')]);
-        // the others are left as they were
-        $this->assertSame([2000, true], [$settings->price('splash'), $settings->isForSale('splash')]);
-        $this->assertSame([0, false], [$settings->price('premium'), $settings->isForSale('premium')]);
-    }
-
-    public function test_the_price_of_a_skin_is_a_positive_integer(): void
-    {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
-
-        Livewire::test(ManageSkinSettings::class)
-            ->set('data.prices.splash', -1)
-            ->set('data.prices.mandapomme', null)
-            ->call('save')
-            ->assertHasErrors(['data.prices.splash', 'data.prices.mandapomme']);
-    }
-
-    public function test_the_page_of_the_skins_follows_the_catalogue(): void
-    {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
-        config(['kado.skins' => ['later' => ['price' => 1234]]]);
-
-        // a skin added later starts with its default price, not for sale
-        Livewire::test(ManageSkinSettings::class)
-            ->assertSet('data.prices.later', 1234)
-            ->assertSet('data.for_sale.later', false)
-            ->call('save')
-            ->assertHasNoErrors();
-
-        // and the ones withdrawn keep their price, for the day they come back
-        $settings = app(SkinSettings::class)->refresh();
-        $this->assertSame([1234, 15000], [$settings->prices['later'], $settings->prices['galaxie']]);
-        $this->assertSame([false, true], [$settings->for_sale['later'], $settings->for_sale['galaxie']]);
     }
 
     public function test_a_replay_stays_under_the_limit_of_php(): void

@@ -93,7 +93,7 @@ trait ManagesAchievements
                             ->label(fn (?AchievementLevel $record, Get $get): string => self::playersText($this->receivers($record, $get), 'recevra', 'recevront').' ce skin dès l\'enregistrement. Je confirme.')
                             ->helperText(fn (): string => app(SkinSettings::class)->enabled
                                 ? 'Ils ont déjà atteint ce palier. Chacun reçoit une notification, sauf s\'il possède déjà ce skin. Enlever le lien ensuite ne le leur reprendra pas.'
-                                : 'Ils ont déjà atteint ce palier. Les skins de pseudo sont désactivés (« Paramètres > Skins ») : ils ne reçoivent pas de notification, même plus tard. Enlever le lien ensuite ne leur reprendra pas le skin.')
+                                : 'Ils ont déjà atteint ce palier. Les skins de pseudo sont désactivés (« Paramètres > Boutique > Skins de pseudo ») : ils ne reçoivent pas de notification, même plus tard. Enlever le lien ensuite ne leur reprendra pas le skin.')
                             ->visible(fn (?AchievementLevel $record, Get $get): bool => $this->receivers($record, $get) > 0)
                             ->accepted()
                             ->validationMessages(['accepted' => 'Confirmez le don du skin, ou remettez le skin d\'avant.'])

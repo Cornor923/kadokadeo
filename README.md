@@ -23,12 +23,12 @@ Here are the configuration variables specific to the project (the standard Larav
 
 | Page                      | Class                           | What                                                                                       |
 | ------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------ |
-| « Paramètres > Site »       | `App\Settings\SiteSettings`      | Announcement, games per day (`-1`: unlimited), games in parallel, versions of the games for the replays, prices of the themes, Poids plume |
+| « Paramètres > Site »       | `App\Settings\SiteSettings`      | Announcement, games per day (`-1`: unlimited), games in parallel, versions of the games for the replays, Poids plume |
 | « Paramètres > Jeu du jour » | `App\Settings\SiteSettings`     | Tab « Classement »: the Kado points of a ranking point, the ranking of the current period or of a closed one; tab « Contrats »: the draw of the contracts and their Kado points, with a preview |
 | « Paramètres > Anti-triche » | `App\Settings\AntiCheatSettings` | What the replays must hold, the detections of the game (marked as cheated / to examine / ignored), the queue « Runs suspectes », the replay verifier, the analyzers of the moves and their thresholds by game |
 | « Paramètres > Replays »    | `App\Settings\ReplaySettings`    | Comments, views, longest replay accepted                                                    |
 | « Clans > Paramètres »      | `App\Settings\ClanSettings`      | All the rules of the clans (see [Clans](#clans))                                            |
-| « Paramètres > Skins »      | `App\Settings\SkinSettings`      | The skins of the names: on/off, their prices, the ones for sale                             |
+| « Paramètres > Boutique »   | `App\Settings\SiteSettings`, `App\Settings\SkinSettings` | Tab « Thèmes »: the prices of the themes of the site; tab « Skins de pseudo »: the skins of the names on/off, their prices, the ones for sale |
 | « Succès > Paramètres »    | `App\Settings\SiteSettings`      | The achievements on/off, « Mettre à jour les succès » (the seeder), « Supprimer et recréer les succès » |
 | « Succès > Eternaltwin »   | `App\Settings\EternaltwinSettings` | The catalogue of the achievements and the progress of the players sent to Eternaltwin: on/off, « Publier le catalogue », the results of the last sendings |
 
@@ -44,7 +44,7 @@ The settings that were variables of the env until 2026-10 (`KADO_GAMES_PER_DAY`,
 
 ### Themes
 
-The players can change the look of the site on the page « Kado »: the KadoKado theme for everyone, the Karbon theme (the second theme of KadoKado, `resources/css/themes/karbon.css`, images in `public/gfx/themes/karbon`) bought once with Kado points (`kado.themes` in [`config/kado.php`](config/kado.php), its price in « Paramètres > Site »).
+The players can change the look of the site on the page « Kado »: the KadoKado theme for everyone, the Karbon theme (the second theme of KadoKado, `resources/css/themes/karbon.css`, images in `public/gfx/themes/karbon`) bought once with Kado points (`kado.themes` in [`config/kado.php`](config/kado.php), its price in « Paramètres > Boutique > Thèmes »).
 
 ### Clans
 

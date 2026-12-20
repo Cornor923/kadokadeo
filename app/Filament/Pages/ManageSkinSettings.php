@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Clusters\ShopCluster;
 use App\Services\SkinService;
 use App\Settings\SkinSettings;
 use BackedEnum;
@@ -12,20 +13,23 @@ use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use UnitEnum;
 
 // the sale of the skins of the names: one price and one switch by skin of the catalogue (config kado.skins)
 class ManageSkinSettings extends SettingsPage
 {
     protected static string $settings = SkinSettings::class;
 
+    protected static ?string $cluster = ShopCluster::class;
+
+    protected static ?int $navigationSort = 2;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSwatch;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Paramètres';
+    protected static ?string $slug = 'skins';
 
-    protected static ?string $navigationLabel = 'Skins';
+    protected static ?string $navigationLabel = 'Skins de pseudo';
 
-    protected static ?string $title = 'Paramètres des skins de pseudo';
+    protected static ?string $title = 'Skins de pseudo';
 
     public function form(Schema $schema): Schema
     {

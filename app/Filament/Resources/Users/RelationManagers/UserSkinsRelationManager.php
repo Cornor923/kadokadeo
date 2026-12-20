@@ -39,7 +39,7 @@ class UserSkinsRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('skin')
-            ->description(fn (): ?string => self::enabled() ? null : 'Les skins de pseudo sont désactivés (« Paramètres > Skins ») : le joueur ne voit ni les siens ni ceux des autres.')
+            ->description(fn (): ?string => self::enabled() ? null : 'Les skins de pseudo sont désactivés (« Paramètres > Boutique > Skins de pseudo ») : le joueur ne voit ni les siens ni ceux des autres.')
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['admin', 'achievementLevel.achievement.game']))
             ->defaultSort('created_at', 'desc')
             ->emptyStateHeading('Aucun skin de pseudo')
@@ -97,7 +97,7 @@ class UserSkinsRelationManager extends RelationManager
             ->modalHeading(fn () => "Donner un skin de pseudo à {$this->player()->display_name}")
             ->modalDescription(fn () => self::enabled()
                 ? 'Le joueur reçoit une notification, sauf s\'il possède déjà ce skin. Il choisit lui-même de le porter.'
-                : 'Les skins de pseudo sont désactivés (« Paramètres > Skins ») : le don est enregistré, mais le joueur ne reçoit pas de notification, même plus tard, et ne verra son skin qu\'une fois les skins activés.')
+                : 'Les skins de pseudo sont désactivés (« Paramètres > Boutique > Skins de pseudo ») : le don est enregistré, mais le joueur ne reçoit pas de notification, même plus tard, et ne verra son skin qu\'une fois les skins activés.')
             ->modalSubmitActionLabel('Donner')
             ->schema([
                 Select::make('skin')
