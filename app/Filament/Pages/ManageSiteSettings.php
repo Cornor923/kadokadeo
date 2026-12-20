@@ -3,7 +3,6 @@
 namespace App\Filament\Pages;
 
 use App\Enums\LocalePreference;
-use App\Models\Game;
 use App\Settings\SiteSettings;
 use BackedEnum;
 use Filament\Forms\Components\Select;
@@ -12,7 +11,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use UnitEnum;
@@ -116,57 +114,6 @@ class ManageSiteSettings extends SettingsPage
                             ->required()
                             ->suffix('points kado'),
                     ]),
-                Section::make('Jeu du jour')
-                    ->description('Chaque jour, le top 10 du jeu du jour gagne des points de classement (10 pour le 1er, 1 pour le 10e). À la clôture de la période, ils sont convertis en points kado pour tous les joueurs qui en ont.')
-                    ->schema([
-                        TextInput::make('daily_ranking_kado_per_point')
-                            ->label('Points kado par point de classement')
-                            ->numeric()
-                            ->integer()
-                            ->minValue(0)
-                            ->required()
-                            ->suffix('points kado'),
-                    ]),
-                Section::make('Contrat du jour')
-                    ->description('Le score à battre sur le jeu du jour pour gagner des points kado, tiré au sort entre l\'étoile orange et le « Score 1500 » du jeu (l\'étoile rouge s\'il n\'est pas renseigné). Un changement compte à partir du prochain jeu du jour.')
-                    ->columns(2)
-                    ->columnSpanFull()
-                    ->schema([
-                        TextInput::make('daily_contract_lambda')
-                            ->label('Pente de la difficulté (λ)')
-                            ->helperText('Plus elle est grande, plus les contrats faciles (proches de l\'étoile orange) sont fréquents. Proche de 0 : toutes les difficultés ont la même chance.')
-                            ->numeric()
-                            ->minValue(0.01)
-                            ->required(),
-                        TextInput::make('daily_contract_kado_exponent')
-                            ->label('Exposant de la récompense')
-                            ->helperText('Plus il est grand, moins les contrats intermédiaires rapportent : les points se concentrent sur les plus difficiles.')
-                            ->numeric()
-                            ->minValue(0.01)
-                            ->required(),
-                        TextInput::make('daily_contract_kado_min')
-                            ->label('Récompense minimum')
-                            ->helperText('Ce que rapporte au moins un contrat. L\'augmenter relève les contrats les plus faciles.')
-                            ->numeric()
-                            ->integer()
-                            ->minValue(1)
-                            ->required()
-                            ->suffix('points kado'),
-                        TextInput::make('daily_contract_kado_max')
-                            ->label('Récompense maximum')
-                            ->helperText('Pour un contrat au « Score 1500 » du jeu. L\'augmenter relève toute la courbe, surtout les contrats les plus difficiles.')
-                            ->numeric()
-                            ->integer()
-                            ->minValue(1)
-                            ->gte('daily_contract_kado_min')
-                            ->validationMessages(['gte' => 'La récompense maximum ne peut pas être en dessous de la récompense minimum.'])
-                            ->required()
-                            ->suffix('points kado'),
-                        // what the settings give, while they are typed
-                        View::make('filament.daily-contract-preview')
-                            ->viewData(fn () => ['games' => $this->contractPreviewGames()])
-                            ->columnSpanFull(),
-                    ]),
                 Section::make('Récompenses d\'étoiles')
                     ->description('Chaque étoile gagnée sur un jeu dans la période rapporte, dès la fin de la partie, les points kado de sa couleur et ceux des couleurs en dessous (une étoile rouge : verte + orange + rouge). Ils sont repris si la partie est déclarée trichée ou supprimée. Tout à 0 : rien n\'est versé.')
                     ->columns(2)
@@ -201,24 +148,5 @@ class ManageSiteSettings extends SettingsPage
                             ->suffix('points kado'),
                     ]),
             ]);
-    }
-
-    /**
-     * The games shown by the preview of the contract, with their stars in order.
-     *
-     * @return list<array{name: string, stars: list<int>, score1500: ?int}>
-     */
-    private function contractPreviewGames(): array
-    {
-        $games = Game::query()->where('is_active', true)->orderBy('name')->get()
-            ->filter(fn (Game $game) => count($game->stars ?? []) === 3)
-            ->map(fn (Game $game) => [
-                'name' => $game->name,
-                'stars' => collect($game->stars)->map(fn ($star) => (int) $star)->sort()->values()->all(),
-                'score1500' => $game->score_rankv1,
-            ])
-            ->values()->all();
-
-        return $games ?: [['name' => 'Jeu d\'exemple', 'stars' => [16847, 28881, 34898], 'score1500' => 58000]];
     }
 }

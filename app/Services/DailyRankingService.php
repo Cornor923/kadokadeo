@@ -128,6 +128,12 @@ class DailyRankingService
         return $players->map(fn (array $player) => ['rank' => $rankOfPoints[$player['points']] + 1] + $player);
     }
 
+    // the Kado points paid at the close for these ranking points
+    public function rewardFor(int $points): int
+    {
+        return $points * max(0, app(SiteSettings::class)->daily_ranking_kado_per_point);
+    }
+
     public function closePeriod(Period $period): void
     {
         if ($period->dailyRankingResults()->exists()) {
@@ -139,16 +145,14 @@ class DailyRankingService
             return;
         }
 
-        $kadoPerPoint = max(0, app(SiteSettings::class)->daily_ranking_kado_per_point);
-
-        DB::transaction(function () use ($period, $standings, $kadoPerPoint) {
+        DB::transaction(function () use ($period, $standings) {
             foreach ($standings as $player) {
                 $result = DailyRankingResult::query()->create([
                     'period_id' => $period->id,
                     'user_id' => $player['user_id'],
                     'rank_position' => $player['rank'],
                     'points' => $player['points'],
-                    'reward' => $player['points'] * $kadoPerPoint,
+                    'reward' => $this->rewardFor($player['points']),
                 ]);
 
                 if ($result->reward <= 0) {
