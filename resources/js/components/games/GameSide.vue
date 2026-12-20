@@ -26,10 +26,11 @@ const worldsBest = ref(null)
 const currentScore = ref(0)
 const league = ref(null)
 const leaguesScores = ref({})
+// the usual stars, when nobody drew the ones of the game (star_images)
 const STARS = [
-  { img: '/gfx/iconGreenStar.gif', alt: t('games.star_green') },
-  { img: '/gfx/iconOrangeStar.gif', alt: t('games.star_orange') },
-  { img: '/gfx/iconRedStar.gif', alt: t('games.star_red') },
+  { img: '/gfx/achievements/levels/site/green_stars-1.png', alt: t('games.star_green') },
+  { img: '/gfx/achievements/levels/site/orange_stars-1.png', alt: t('games.star_orange') },
+  { img: '/gfx/achievements/levels/site/red_stars-1.png', alt: t('games.star_red') },
 ]
 const palliers = computed(() => {
   const s = []
@@ -37,9 +38,7 @@ const palliers = computed(() => {
     STARS.forEach((star, index) => {
       const score = props.game.stars[index]
       if (personalBestForPeriod.value?.score >= score) return
-      // the star drawn for this game, larger: its details are lost at the size of the usual one
-      const drawing = props.game.star_images?.[index]
-      s.push({ ...star, score, points: starRewards[index] ?? 0, ...(drawing && { img: drawing, className: 'size-8' }) })
+      s.push({ score, points: starRewards[index] ?? 0, img: props.game.star_images?.[index] ?? star.img, alt: star.alt, isSmooth: true })
     })
   }
   if (personalBestForPeriod.value) {
@@ -56,7 +55,7 @@ const palliers = computed(() => {
     // the promotion also asks for a minimum star
     const minStarScore = props.game.stars?.[league.value.promotion_min_stars] ?? 0
     const score = Math.max((leagueScore.required_score ?? -1) + 1, minStarScore)
-    s.push({ score, points: null, img: `/gfx/leagues/${league.value.level + 1}s.svg`, alt: t('games.next_league'), className: 'w-[18px] h-auto' })
+    s.push({ score, points: null, img: `/gfx/leagues/${league.value.level + 1}s.svg`, alt: t('games.next_league') })
   }
   s.push(...props.goals.map((goal) => ({ points: null, ...goal })))
   s.push({ score: 0, points: 0, img: '/gfx/iconContract.png', alt: t('games.contract') })
@@ -191,17 +190,19 @@ const menus = [
           </thead>
           <tbody>
             <tr v-for="(pallier, index) in palliers" :key="index" :class="{'opacity-35': nextPallierIndex < index}">
-              <td>
+              <td class="py-0">
                 <img v-if="nextPallierIndex === index" src="/gfx/iconOrangeArrow.gif" :alt="$t('games.next_step')" />
               </td>
-              <td class="text-left">
+              <td class="py-0 text-left">
+                <!-- all at the same size: twice the one of the small pixel art icons (17px), which stay sharp; no padding: five steps hold in the panel -->
                 <img :src="pallier.img"
                      :alt="pallier.alt"
                      :title="pallier.alt"
-                     :class="pallier.className ?? 'max-w-5'"/>
+                     class="mr-1 size-8.5 object-contain align-middle"
+                     :class="{ '[image-rendering:pixelated]': !pallier.isSmooth }" />
                 <Number :value="pallier.score" color="orange" />
               </td>
-              <td class="text-right">
+              <td class="py-0 text-right">
                 <template v-if="pallier.points !== null">
                   <Number :value="pallier.points" color="green" />
                   <KadoPoints class="inline size-4.25" />
