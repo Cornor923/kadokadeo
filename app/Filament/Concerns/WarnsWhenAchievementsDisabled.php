@@ -12,6 +12,6 @@ trait WarnsWhenAchievementsDisabled
             return null;
         }
 
-        return '⚠️ Les succès sont désactivés globalement (Paramètres > Site) : aucune progression n\'est calculée et rien n\'est affiché aux joueurs.';
+        return '⚠️ Les succès sont désactivés globalement (Succès > Paramètres) : aucune progression n\'est calculée et rien n\'est affiché aux joueurs.';
     }
 }

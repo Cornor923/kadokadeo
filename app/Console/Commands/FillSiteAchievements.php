@@ -41,7 +41,7 @@ class FillSiteAchievements extends Command
         }
         $players = $achievements->playersToFill();
         if ($players === null) {
-            $this->error('Un succès du site manque ou n\'est pas actif (« Mettre à jour les succès », puis « Succès du site » dans l\'admin).');
+            $this->error('Un succès du site manque ou n\'est pas actif (dans l\'admin, « Succès » : « Mettre à jour les succès », puis l\'onglet « Succès du site »).');
 
             return self::FAILURE;
         }

@@ -297,7 +297,7 @@ class CatalogPublisherTest extends TestCase
     {
         $this->setSettings(EternaltwinSettings::class, ['catalog_enabled' => false]);
         $this->actingAs(User::factory()->create(['is_admin' => true]));
-        $this->get('/admin/manage-eternaltwin-settings')->assertOk()->assertSee('Aucun envoi')->assertSee('2 sur 500');
+        $this->get(ManageEternaltwinSettings::getUrl())->assertOk()->assertSee('Aucun envoi')->assertSee('2 sur 500');
         Http::fake([self::URL => Http::response(['error' => 'Invalid catalog', 'details' => ['stat `a`: duplicate key']], 422)]);
 
         $page = Livewire::test(ManageEternaltwinSettings::class)

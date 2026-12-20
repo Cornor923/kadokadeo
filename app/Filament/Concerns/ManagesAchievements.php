@@ -32,8 +32,8 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
-// the table and the form of achievements with their levels: the ones of a game (tab « Succès » of its page) and the ones of the
-// site (page « Succès du site »)
+// the table and the form of achievements with their levels: the ones of a game (tab « Succès » of its page), and
+// the ones of all the games and of the site (tabs of App\Filament\Clusters\AchievementsCluster)
 trait ManagesAchievements
 {
     use WarnsWhenAchievementsDisabled;

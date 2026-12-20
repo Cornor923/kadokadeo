@@ -667,7 +667,7 @@ class ProgressSenderTest extends TestCase
     {
         $this->setSettings(EternaltwinSettings::class, ['progress_enabled' => false]);
         $this->actingAs(User::factory()->create(['is_admin' => true]));
-        $this->get('/admin/manage-eternaltwin-settings')->assertOk()->assertSee('Progression des joueurs')->assertSee('Aucun envoi');
+        $this->get(ManageEternaltwinSettings::getUrl())->assertOk()->assertSee('Progression des joueurs')->assertSee('Aucun envoi');
         $this->progress(User::factory()->create(), $this->stars, 10);
 
         Livewire::test(ManageEternaltwinSettings::class)->set('data.progress_enabled', true)->call('save')->assertHasNoErrors();

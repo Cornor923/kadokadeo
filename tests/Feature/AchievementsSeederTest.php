@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Enums\AchievementCategory;
 use App\Enums\AchievementProgressScope;
 use App\Enums\SkinOrigin;
-use App\Filament\Widgets\MaintenanceActions;
+use App\Filament\Pages\ManageAchievementSettings;
 use App\Models\Achievement;
 use App\Models\AchievementLevel;
 use App\Models\Game;
@@ -176,8 +176,8 @@ class AchievementsSeederTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
         Livewire::actingAs(User::factory()->create(['is_admin' => true]))
-            ->test(MaintenanceActions::class)
-            ->call('syncAchievements')
+            ->test(ManageAchievementSettings::class)
+            ->callAction('sync')
             ->assertNotified('Succès mis à jour.');
 
         $this->assertSame($reward, $achievement->levels()->where('level', 1)->sole()->reward);
@@ -200,8 +200,8 @@ class AchievementsSeederTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
         Livewire::actingAs(User::factory()->create(['is_admin' => true]))
-            ->test(MaintenanceActions::class)
-            ->call('deleteAchievements')
+            ->test(ManageAchievementSettings::class)
+            ->callAction('recreate')
             ->assertNotified('Succès supprimés et recréés.');
 
         $this->assertSame([

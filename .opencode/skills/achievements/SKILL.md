@@ -101,7 +101,7 @@ return $this->best($progress, data_get($event->stats, 'w'));
 ],
 ```
 
-- Le seeder se relance sur une base existante (bouton admin « Mettre à jour les succès », ou `php artisan db:seed --class=AchievementsSeeder --force`) : il ajoute ce qui manque et met à jour seuils et récompenses, sans toucher à la progression des joueurs. Il écrase donc ce qui a été modifié à la main dans l'admin : le seeder est la référence.
+- Le seeder se relance sur une base existante (admin, « Succès > Paramètres », bouton « Mettre à jour les succès », ou `php artisan db:seed --class=AchievementsSeeder --force`) : il ajoute ce qui manque et met à jour seuils et récompenses, sans toucher à la progression des joueurs. Il écrase donc ce qui a été modifié à la main dans l'admin : le seeder est la référence.
 - Il ne supprime rien : un succès ou un palier retiré du seeder reste en base. Renommer une `key` crée un nouveau succès, la progression ne suit pas.
 - Skins de pseudo: le seeder ne connait que les premiers liens (`FIRST_SKINS`), poses a la creation du palier et jamais reecrits: un admin les change ensuite (voir « Skins donnes par un palier »).
 - Deux paliers d'un même succès ne peuvent pas avoir le même `target` (contrainte unique), même le temps d'un échange.
@@ -138,7 +138,7 @@ Verifier avec `node scripts/lint-i18n.mjs`, `node --test scripts/lint-i18n.test.
 
 ## Succes du site
 
-Un succes sans jeu (`game_id` null, categorie `GLOBAL`), qui compte les jeux differents ou le joueur a obtenu quelque chose. Il est en tete des succes du profil, et se regle dans la page admin « Succès du site » (meme formulaire que l'onglet « Succès » d'un jeu: `App\Filament\Concerns\ManagesAchievements`).
+Un succes sans jeu (`game_id` null, categorie `GLOBAL`), qui compte les jeux differents ou le joueur a obtenu quelque chose. Il est en tete des succes du profil, et se regle dans l'admin, « Succès > Succès du site » (meme formulaire que l'onglet « Succès » d'un jeu: `App\Filament\Concerns\ManagesAchievements`).
 
 En ajouter un:
 
@@ -151,7 +151,7 @@ Les jeux comptes sont gardes dans `user_achievement_progress.state` (`{game_id: 
 
 ## Catalogue Eternaltwin
 
-Les succes montres par le site (`Achievement::shown()`) sont publies chaque heure aupres d'Eternaltwin s'ils ont change: `App\Services\AchievementCatalog` (contenu), `CatalogPublisher` (envoi), page admin « Paramètres > Eternaltwin », eteint par defaut. Un succes y est une « stat » `<game_key>.<key>` (ou `site.<key>`, 64 caracteres au plus), un palier un « goal » identifie par son objectif.
+Les succes montres par le site (`Achievement::shown()`) sont publies chaque heure aupres d'Eternaltwin s'ils ont change: `App\Services\AchievementCatalog` (contenu), `CatalogPublisher` (envoi), page admin « Succès > Eternaltwin », eteint par defaut. Un succes y est une « stat » `<game_key>.<key>` (ou `site.<key>`, 64 caracteres au plus), un palier un « goal » identifie par son objectif.
 
 - Ne jamais renommer une `key` publiee, ni un jeu (sa `game_key` vient de son nom): Eternaltwin y verrait un autre succes.
 - Changer l'objectif d'un palier y cree un autre palier: l'ancien reste a ceux qui l'ont, sans ses points. Le faire avant la publication, ou en connaissance de cause.

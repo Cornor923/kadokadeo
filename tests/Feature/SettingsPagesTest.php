@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\AntiCheatBit;
+use App\Filament\Pages\ManageAchievementSettings;
 use App\Filament\Pages\ManageAntiCheatSettings;
 use App\Filament\Pages\ManageReplaySettings;
 use App\Filament\Pages\ManageSiteSettings;
@@ -117,7 +118,6 @@ class SettingsPagesTest extends TestCase
             ->set('data.games_per_day', 25)
             ->set('data.daily_ranking_kado_per_point', 7)
             ->set('data.star_reward_red', 5)
-            ->set('data.achievements_enabled', true)
             ->set('data.theme_prices.karbon', 500)
             ->call('save')
             ->assertHasNoErrors();
@@ -126,10 +126,21 @@ class SettingsPagesTest extends TestCase
         $this->assertSame(25, $settings->games_per_day);
         $this->assertSame(7, $settings->daily_ranking_kado_per_point);
         $this->assertSame(5, $settings->star_reward_red);
-        $this->assertTrue($settings->achievements_enabled);
         $this->assertSame(500, $settings->themePrice('karbon'));
         $this->assertSame(0, $settings->themePrice('base'));
         $this->assertSame(-1, $settings->themePrice('nope'));
+    }
+
+    public function test_the_achievements_are_turned_on_in_their_own_page(): void
+    {
+        $this->setSettings(SiteSettings::class, ['achievements_enabled' => false, 'games_per_day' => 25]);
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+
+        Livewire::test(ManageAchievementSettings::class)->set('data.achievements_enabled', true)->call('save')->assertHasNoErrors();
+
+        $settings = app(SiteSettings::class)->refresh();
+        $this->assertTrue($settings->achievements_enabled);
+        $this->assertSame(25, $settings->games_per_day);
     }
 
     public function test_the_admin_sets_the_contract_of_the_daily_game(): void

@@ -23,12 +23,13 @@ Here are the configuration variables specific to the project (the standard Larav
 
 | Page                      | Class                           | What                                                                                       |
 | ------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------ |
-| « Paramètres > Site »       | `App\Settings\SiteSettings`      | Announcement, games per day (`-1`: unlimited), games in parallel, achievements, versions of the games for the replays, prices of the themes, Poids plume |
+| « Paramètres > Site »       | `App\Settings\SiteSettings`      | Announcement, games per day (`-1`: unlimited), games in parallel, versions of the games for the replays, prices of the themes, Poids plume |
 | « Paramètres > Anti-triche » | `App\Settings\AntiCheatSettings` | What the replays must hold, the detections of the game (marked as cheated / to examine / ignored), the queue « Runs suspectes », the replay verifier, the analyzers of the moves and their thresholds by game |
 | « Paramètres > Replays »    | `App\Settings\ReplaySettings`    | Comments, views, longest replay accepted                                                    |
 | « Paramètres > Clans »      | `App\Settings\ClanSettings`      | All the rules of the clans (see [Clans](#clans))                                            |
 | « Paramètres > Skins »      | `App\Settings\SkinSettings`      | The skins of the names: on/off, their prices, the ones for sale                             |
-| « Paramètres > Eternaltwin » | `App\Settings\EternaltwinSettings` | The catalogue of the achievements sent to Eternaltwin: on/off, « Publier maintenant », the result of the last sending |
+| « Succès > Paramètres »    | `App\Settings\SiteSettings`      | The achievements on/off, « Mettre à jour les succès » (the seeder), « Supprimer et recréer les succès » |
+| « Succès > Eternaltwin »   | `App\Settings\EternaltwinSettings` | The catalogue of the achievements and the progress of the players sent to Eternaltwin: on/off, « Publier le catalogue », the results of the last sendings |
 
 The settings that were variables of the env until 2026-10 (`KADO_GAMES_PER_DAY`, `KADO_REPLAY_VERIFIER`...) take their first value from them when their migration runs (`kado.legacy` in [`config/kado.php`](config/kado.php)); then the variables can be removed.
 
@@ -161,8 +162,8 @@ openssl rsa -in keypair.pem -pubout -out public.pem
 | `kado:achievements:catch-up --since=`             | Counts for the achievements the finished runs that gave them nothing (a rule failed, the error was reported). `--since=` is required: older runs were not counted either and would pay their rewards. Option: `--dry-run` | ❌                                                             |
 | `kado:achievements:fill-site`                    | Fills the achievements of the site from the stars and the promotions of the players, and pays their levels without a notification. Refused while the achievements are off; run again, it only adds what is missing. Option: `--dry-run` | ❌ (see « Site achievements »)                                 |
 | `kado:achievements:remove-common`                | ⚠️ Deletes the old « stars » and « paradise_league » achievements of each game and the progress of the players. Refused while a player is not filled, or when one of their levels has a reward or a skin (listed). Option: `--dry-run` | ❌ (see « Site achievements »)                                 |
-| `kado:etwin:publish-catalog`                     | Publishes the catalogue of the achievements to Eternaltwin when it changed (« Paramètres > Eternaltwin », off by default). Option: `--force` sends it even unchanged | ✅ Every hour                                                  |
-| `kado:etwin:send-progress`                       | Sends the progress of the players that changed to Eternaltwin, and erases there who lost a level or is banned (« Paramètres > Eternaltwin », off by default). Option: `--all` sends every player again, silently | ✅ Every minute, and `--all` everyday at 03:30                 |
+| `kado:etwin:publish-catalog`                     | Publishes the catalogue of the achievements to Eternaltwin when it changed (« Succès > Eternaltwin », off by default). Option: `--force` sends it even unchanged | ✅ Every hour                                                  |
+| `kado:etwin:send-progress`                       | Sends the progress of the players that changed to Eternaltwin, and erases there who lost a level or is banned (« Succès > Eternaltwin », off by default). Option: `--all` sends every player again, silently | ✅ Every minute, and `--all` everyday at 03:30                 |
 | `kado:replays:analyze {game}`                    | Runs the move analyzer of a game on the replays of its runs and shows its metrics, to calibrate the thresholds (nothing is stored). Options: `--since=`, `--limit=50`, `--user=` | ❌                                                             |
 | `kado:replays:compare {game}`                    | Compares the replays of a game before and after changing it: `--baseline` records the reference, then without it the same runs are played by the rebuilt bundle and a score or frame count changed fails (the database is not changed). Options: `--limit=1000`, `--parallel=4` | ❌                                                             |
 | `kado:clean-old-runs`                            | Deletes for good the runs older than two months without a score                                                                                                       | ❌ (disabled in `routes/console.php`)                          |
@@ -176,8 +177,8 @@ The schedule is defined in [`routes/console.php`](routes/console.php) and run by
 They replace the « stars » and « paradise_league » achievements of each game, which the migration hides. Once, in this order:
 
 1. Deploy and run `migrate`.
-2. Admin: « Mettre à jour les succès » (or `db:seed --class=AchievementsSeeder --force`) creates the four achievements of the site. The seeder never creates the old ones again.
-3. Turn the achievements on (« Paramètres > Site ») when they are off: nothing is filled nor paid before.
+2. Admin, « Succès > Paramètres »: « Mettre à jour les succès » (or `db:seed --class=AchievementsSeeder --force`) creates the four achievements of the site. The seeder never creates the old ones again.
+3. Turn the achievements on (« Succès > Paramètres ») when they are off: nothing is filled nor paid before.
 4. `php artisan kado:achievements:fill-site --dry-run`, then without the option.
 5. `php artisan kado:achievements:remove-common --dry-run`, then without the option. It refuses by itself when step 4 is not complete.
 

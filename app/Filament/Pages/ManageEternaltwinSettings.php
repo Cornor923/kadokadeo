@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Enums\CatalogResult;
 use App\Enums\EtwinProgressStatus;
+use App\Filament\Clusters\AchievementsCluster;
 use App\Filament\Concerns\WarnsWhenAchievementsDisabled;
 use App\Models\EtwinCatalogState;
 use App\Models\EtwinPlayerProgress;
@@ -20,7 +21,6 @@ use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use UnitEnum;
 
 // what the site sends to Eternaltwin: the catalogue of the achievements and the progress of the players, and what became of their
 // last sending
@@ -35,11 +35,15 @@ class ManageEternaltwinSettings extends SettingsPage
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGlobeAlt;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Paramètres';
+    protected static ?string $cluster = AchievementsCluster::class;
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $slug = 'eternaltwin';
 
     protected static ?string $navigationLabel = 'Eternaltwin';
 
-    protected static ?string $title = 'Paramètres d\'Eternaltwin';
+    protected static ?string $title = 'Envoi des succès à Eternaltwin';
 
     public function form(Schema $schema): Schema
     {
