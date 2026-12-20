@@ -10,7 +10,9 @@ use App\Models\Game;
 use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
+use App\Services\DailyRankingService;
 use App\Settings\SiteSettings;
+use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
@@ -109,6 +111,37 @@ class DailyGameAdminTest extends TestCase
             ->assertCountTableRecords(30)
             ->call('gotoPage', 2)
             ->assertSee('Affichage de 26 à 30 sur 30');
+    }
+
+    public function test_the_ranking_of_a_closed_period_is_the_one_that_was_paid(): void
+    {
+        $this->setSettings(SiteSettings::class, ['daily_ranking_kado_per_point' => 10]);
+        $closed = Period::factory()->create(['start_at' => today()->subDays(20), 'end_at' => today()->subDays(7)->endOfDay()]);
+        // (closed without a point: nothing to show, not in the list)
+        Period::factory()->create(['start_at' => today()->subDays(40), 'end_at' => today()->subDays(27)->endOfDay()]);
+        [$before, $now] = [User::factory()->create(), User::factory()->create()];
+        $this->dailyScores(today()->subDays(10), [[$before, 200]]);
+        app(DailyRankingService::class)->closePeriod($closed);
+        $this->setSettings(SiteSettings::class, ['daily_ranking_kado_per_point' => 7]);
+
+        // between two periods: the last one closed
+        Livewire::test(ManageDailyRankingSettings::class)->assertTableColumnStateSet('reward', 100, (string) $before->id);
+
+        $current = Period::factory()->create(['start_at' => today()->subDays(6), 'end_at' => today()->addDays(7)->endOfDay()]);
+        $this->dailyScores(today(), [[$now, 200]]);
+
+        Livewire::test(ManageDailyRankingSettings::class)
+            ->assertTableFilterExists('period', fn (SelectFilter $filter) => array_keys($filter->getOptions()) === [$current->id, $closed->id])
+            ->assertCountTableRecords(1)
+            ->assertTableColumnStateSet('reward', 70, (string) $now->id)
+            ->assertTableColumnVisible('wins')
+            ->filterTable('period', $closed->id)
+            ->assertCountTableRecords(1)
+            ->assertTableColumnStateSet('rank', 1, (string) $before->id)
+            ->assertTableColumnStateSet('points', 10, (string) $before->id)
+            ->assertTableColumnStateSet('reward', 100, (string) $before->id)
+            // (not kept at the close)
+            ->assertTableColumnHidden('wins');
     }
 
     public function test_the_ranking_is_empty_without_a_period_or_without_points(): void

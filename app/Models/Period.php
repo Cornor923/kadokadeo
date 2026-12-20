@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Period extends Model
 {
@@ -67,7 +68,8 @@ class Period extends Model
         return $this->hasMany(PoidsPlumeResult::class);
     }
 
-    public function dailyRankingResults()
+    /** @return HasMany<DailyRankingResult, $this> */
+    public function dailyRankingResults(): HasMany
     {
         return $this->hasMany(DailyRankingResult::class);
     }

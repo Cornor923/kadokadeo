@@ -24,7 +24,7 @@ Here are the configuration variables specific to the project (the standard Larav
 | Page                      | Class                           | What                                                                                       |
 | ------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------ |
 | « Paramètres > Site »       | `App\Settings\SiteSettings`      | Announcement, games per day (`-1`: unlimited), games in parallel, versions of the games for the replays, prices of the themes, Poids plume |
-| « Paramètres > Jeu du jour » | `App\Settings\SiteSettings`     | Tab « Classement »: the Kado points of a ranking point, the ranking of the current period; tab « Contrats »: the draw of the contracts and their Kado points, with a preview |
+| « Paramètres > Jeu du jour » | `App\Settings\SiteSettings`     | Tab « Classement »: the Kado points of a ranking point, the ranking of the current period or of a closed one; tab « Contrats »: the draw of the contracts and their Kado points, with a preview |
 | « Paramètres > Anti-triche » | `App\Settings\AntiCheatSettings` | What the replays must hold, the detections of the game (marked as cheated / to examine / ignored), the queue « Runs suspectes », the replay verifier, the analyzers of the moves and their thresholds by game |
 | « Paramètres > Replays »    | `App\Settings\ReplaySettings`    | Comments, views, longest replay accepted                                                    |
 | « Clans > Paramètres »      | `App\Settings\ClanSettings`      | All the rules of the clans (see [Clans](#clans))                                            |
