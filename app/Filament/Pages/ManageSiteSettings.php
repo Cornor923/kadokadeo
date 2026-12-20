@@ -3,7 +3,6 @@
 namespace App\Filament\Pages;
 
 use App\Enums\LocalePreference;
-use App\Models\Game;
 use App\Settings\SiteSettings;
 use BackedEnum;
 use Filament\Forms\Components\Select;
@@ -141,24 +140,5 @@ class ManageSiteSettings extends SettingsPage
                             ->suffix('points kado'),
                     ]),
             ]);
-    }
-
-    /**
-     * The games shown by the preview of the contract, with their stars in order.
-     *
-     * @return list<array{name: string, stars: list<int>, score1500: ?int}>
-     */
-    private function contractPreviewGames(): array
-    {
-        $games = Game::query()->where('is_active', true)->orderBy('name')->get()
-            ->filter(fn (Game $game) => count($game->stars ?? []) === 3)
-            ->map(fn (Game $game) => [
-                'name' => $game->name,
-                'stars' => collect($game->stars)->map(fn ($star) => (int) $star)->sort()->values()->all(),
-                'score1500' => $game->score_rankv1,
-            ])
-            ->values()->all();
-
-        return $games ?: [['name' => 'Jeu d\'exemple', 'stars' => [16847, 28881, 34898], 'score1500' => 58000]];
     }
 }

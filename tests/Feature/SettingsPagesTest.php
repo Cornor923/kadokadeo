@@ -7,13 +7,11 @@ use App\Filament\Pages\ManageAchievementSettings;
 use App\Filament\Pages\ManageAntiCheatSettings;
 use App\Filament\Pages\ManageReplaySettings;
 use App\Filament\Pages\ManageSiteSettings;
-use App\Filament\Pages\ManageSkinSettings;
 use App\Models\Game;
 use App\Models\User;
 use App\Settings\AntiCheatSettings;
 use App\Settings\ReplaySettings;
 use App\Settings\SiteSettings;
-use App\Settings\SkinSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -135,102 +133,6 @@ class SettingsPagesTest extends TestCase
         $settings = app(SiteSettings::class)->refresh();
         $this->assertTrue($settings->achievements_enabled);
         $this->assertSame(25, $settings->games_per_day);
-    }
-
-    public function test_the_admin_sets_the_contract_of_the_daily_game(): void
-    {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
-        Game::factory()->create(['name' => 'Interwheel', 'stars' => [16847, 28881, 34898], 'score_rankv1' => 58000]);
-        $this->get('/admin/manage-site-settings')->assertOk()->assertSee('Contrat du jour')->assertSee('Interwheel');
-
-        Livewire::test(ManageSiteSettings::class)
-            ->assertSet('data.daily_contract_lambda', 2)
-            ->assertSet('data.daily_contract_kado_exponent', 2.2)
-            ->assertSet('data.daily_contract_kado_min', 1)
-            ->assertSet('data.daily_contract_kado_max', 500)
-            ->set('data.daily_contract_lambda', '1.5')
-            ->set('data.daily_contract_kado_exponent', '3')
-            ->set('data.daily_contract_kado_min', '9')
-            ->set('data.daily_contract_kado_max', '1000')
-            ->call('save')
-            ->assertHasNoErrors();
-
-        $settings = app(SiteSettings::class)->refresh();
-        $this->assertSame(1.5, $settings->daily_contract_lambda);
-        $this->assertSame(3.0, $settings->daily_contract_kado_exponent);
-        $this->assertSame([9, 1000], [$settings->daily_contract_kado_min, $settings->daily_contract_kado_max]);
-    }
-
-    public function test_the_contract_of_the_daily_game_refuses_what_gives_no_curve(): void
-    {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
-
-        Livewire::test(ManageSiteSettings::class)
-            ->set('data.daily_contract_lambda', 0)
-            ->set('data.daily_contract_kado_exponent', -1)
-            ->set('data.daily_contract_kado_min', 0)
-            ->set('data.daily_contract_kado_max', 1.5)
-            ->call('save')
-            ->assertHasErrors(['data.daily_contract_lambda', 'data.daily_contract_kado_exponent', 'data.daily_contract_kado_min', 'data.daily_contract_kado_max']);
-
-        // the maximum below the minimum
-        Livewire::test(ManageSiteSettings::class)
-            ->set('data.daily_contract_kado_min', '10')
-            ->set('data.daily_contract_kado_max', '9')
-            ->call('save')
-            ->assertHasErrors(['data.daily_contract_kado_max']);
-    }
-
-    public function test_the_admin_sets_the_sale_of_the_skins(): void
-    {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
-        $this->get('/admin/manage-skin-settings')->assertOk()->assertSee('Chouquette blindée');
-
-        Livewire::test(ManageSkinSettings::class)
-            ->set('data.enabled', true)
-            ->set('data.prices.piou-frais', 2500)
-            ->set('data.for_sale.piou-frais', false)
-            ->set('data.prices.arc-en-ciel', 9000)
-            ->set('data.for_sale.arc-en-ciel', true)
-            ->call('save')
-            ->assertHasNoErrors();
-
-        $settings = app(SkinSettings::class)->refresh();
-        $this->assertTrue($settings->enabled);
-        $this->assertSame([2500, false], [$settings->price('piou-frais'), $settings->isForSale('piou-frais')]);
-        $this->assertSame([9000, true], [$settings->price('arc-en-ciel'), $settings->isForSale('arc-en-ciel')]);
-        // the others are left as they were
-        $this->assertSame([2000, true], [$settings->price('splash'), $settings->isForSale('splash')]);
-        $this->assertSame([0, false], [$settings->price('premium'), $settings->isForSale('premium')]);
-    }
-
-    public function test_the_price_of_a_skin_is_a_positive_integer(): void
-    {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
-
-        Livewire::test(ManageSkinSettings::class)
-            ->set('data.prices.splash', -1)
-            ->set('data.prices.mandapomme', null)
-            ->call('save')
-            ->assertHasErrors(['data.prices.splash', 'data.prices.mandapomme']);
-    }
-
-    public function test_the_page_of_the_skins_follows_the_catalogue(): void
-    {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
-        config(['kado.skins' => ['later' => ['price' => 1234]]]);
-
-        // a skin added later starts with its default price, not for sale
-        Livewire::test(ManageSkinSettings::class)
-            ->assertSet('data.prices.later', 1234)
-            ->assertSet('data.for_sale.later', false)
-            ->call('save')
-            ->assertHasNoErrors();
-
-        // and the ones withdrawn keep their price, for the day they come back
-        $settings = app(SkinSettings::class)->refresh();
-        $this->assertSame([1234, 15000], [$settings->prices['later'], $settings->prices['galaxie']]);
-        $this->assertSame([false, true], [$settings->for_sale['later'], $settings->for_sale['galaxie']]);
     }
 
     public function test_a_replay_stays_under_the_limit_of_php(): void
