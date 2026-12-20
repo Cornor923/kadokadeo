@@ -23,7 +23,8 @@ class ClansAdminTest extends TestCase
         $this->get('/admin')->assertOk()
             ->assertSeeInOrder(['href="'.url('/admin/users').'"', 'href="'.url('/admin/clans').'"', 'href="'.url('/admin/achievements').'"'], false)
             // (no longer in « Paramètres » nor in « Modération »)
-            ->assertDontSee('/admin/manage-clan-settings');
+            ->assertDontSee(url('/admin/clans/settings'))
+            ->assertDontSee(url('/admin/clans/list'));
     }
 
     public function test_the_tabs_in_their_order(): void
