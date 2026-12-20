@@ -218,8 +218,11 @@ const menus = [
       <GamesGameSideHeading v-if="isZoomed" class="my-2 text-center">{{ $t('common.ranking') }}</GamesGameSideHeading>
 
       <article id="gameRanking" class="m-2" :class="selectedTab === 'gameRanking' ? '' : notZoomedHiddenState">
-        <Loader v-if="isLoading">{{ $t('games.loading_scores') }}</Loader>
-        <GamesGameScoreTable v-else :scores="scores" class="mx-auto" />
+        <!-- the loader covers the scores only (absolute: the panel is not positioned, it would cover the game), they stay under it while they refresh -->
+        <div class="relative" :class="{ 'min-h-24': isLoading }">
+          <Loader v-if="isLoading">{{ $t('games.loading_scores') }}</Loader>
+          <GamesGameScoreTable :scores="scores" class="mx-auto" />
+        </div>
         <p class="my-2 text-center font-bold">
           <RouterLink :to="{ name: 'games.ranking', params: { id: game.id }, query: { period: periodStore.period?.id, league: league?.id } }">
             {{ $t('games.game_ranking') }}
@@ -231,7 +234,7 @@ const menus = [
     <div v-if="achievementStore.enabled">
       <GamesGameSideHeading v-if="isZoomed" class="my-2 text-center">{{ $t('common.achievements') }}</GamesGameSideHeading>
 
-      <article id="achievements" class="m-2" :class="selectedTab === 'achievements' ? '' : notZoomedHiddenState">
+      <article id="achievements" class="relative m-2 min-h-24" :class="selectedTab === 'achievements' ? '' : notZoomedHiddenState">
         <Loader v-if="achievementStore.isLoading">{{ $t('games.loading_achievements') }}</Loader>
         <template v-else>
           <GamesGameAchievements :game="game" />
