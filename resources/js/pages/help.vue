@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 import { t } from '@/i18n'
 import { intlLocale } from '@/i18n/locale'
 

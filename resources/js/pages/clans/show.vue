@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 import { t } from '@/i18n'
 
 // the page of a clan: Présentation, Statut, Mission, Membres, Gestion, Parties de clan, Historique, and the choice of the game of an

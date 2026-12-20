@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 import { t } from '@/i18n'
 
 // "Parties de clan": the paid games of the player for the attacks and the defenses (used once the games of the day are),

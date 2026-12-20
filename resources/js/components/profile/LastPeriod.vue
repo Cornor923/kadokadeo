@@ -1,6 +1,5 @@
 <script setup>
 import GreenStar from '@svg/greenStar.svg'
-import KadoPoints from '@svg/k.svg'
 import OrangeStar from '@svg/orangeStar.svg'
 import RedStar from '@svg/redStar.svg'
 

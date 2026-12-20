@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 import { t } from '@/i18n'
 
 // the skins of the name of the player (App\Http\Controllers\Api\SkinController): the ones he owns, the ones for sale and

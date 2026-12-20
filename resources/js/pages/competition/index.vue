@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 import { t } from '@/i18n'
 
 const { isLoading: isRankingV1Loading, error: leaderboardError, fetchRankingV1 } = useCompetition()

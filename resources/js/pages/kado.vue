@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 import { t } from '@/i18n'
 
 // "Kado", the shop of the site: what a player buys with Kado points and chooses among what he owns, the theme of the site

@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 defineProps({
   clan: { type: Object, required: true },
   tournament: { type: Object, default: null },

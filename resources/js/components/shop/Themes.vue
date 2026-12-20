@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 import { t } from '@/i18n'
 
 // the themes of the site, bought with Kado points (App\Http\Controllers\Api\ThemeController)

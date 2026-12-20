@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 const props = defineProps({
   achievement: { type: Object, required: true },
 })
