@@ -147,6 +147,20 @@ class Game extends Model
         return $this->hasMany(Achievement::class);
     }
 
+    /**
+     * The drawings of its stars (green, orange, red), null for the ones nobody drew: the usual star shows instead.
+     *
+     * @return list<?string>
+     */
+    public function starImages(): array
+    {
+        return array_map(function (int $star) {
+            $path = "/gfx/stars/{$this->game_key}/{$star}.png";
+
+            return is_file(public_path($path)) ? $path : null;
+        }, [1, 2, 3]);
+    }
+
     public function getStarFromScore(int $score): int
     {
         $gainedStar = -1;

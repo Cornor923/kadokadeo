@@ -26,18 +26,21 @@ const worldsBest = ref(null)
 const currentScore = ref(0)
 const league = ref(null)
 const leaguesScores = ref({})
+const STARS = [
+  { img: '/gfx/iconGreenStar.gif', alt: t('games.star_green') },
+  { img: '/gfx/iconOrangeStar.gif', alt: t('games.star_orange') },
+  { img: '/gfx/iconRedStar.gif', alt: t('games.star_red') },
+]
 const palliers = computed(() => {
   const s = []
   if (props.game.stars?.length > 2) {
-    if (!personalBestForPeriod.value || personalBestForPeriod.value.score < props.game.stars[0]) {
-      s.push({ score: props.game.stars[0], points: starRewards[0] ?? 0, img: '/gfx/iconGreenStar.gif', alt: t('games.star_green') })
-    }
-    if (!personalBestForPeriod.value || personalBestForPeriod.value.score < props.game.stars[1]) {
-      s.push({ score: props.game.stars[1], points: starRewards[1] ?? 0, img: '/gfx/iconOrangeStar.gif', alt: t('games.star_orange') })
-    }
-    if (!personalBestForPeriod.value || personalBestForPeriod.value.score < props.game.stars[2]) {
-      s.push({ score: props.game.stars[2], points: starRewards[2] ?? 0, img: '/gfx/iconRedStar.gif', alt: t('games.star_red') })
-    }
+    STARS.forEach((star, index) => {
+      const score = props.game.stars[index]
+      if (personalBestForPeriod.value?.score >= score) return
+      // the star drawn for this game, larger: its details are lost at the size of the usual one
+      const drawing = props.game.star_images?.[index]
+      s.push({ ...star, score, points: starRewards[index] ?? 0, ...(drawing && { img: drawing, className: 'size-8' }) })
+    })
   }
   if (personalBestForPeriod.value) {
     s.push({ score: personalBestForPeriod.value.score, points: null, img: '/gfx/iconBlueArrow.gif', alt: t('games.period_record') })
@@ -195,8 +198,7 @@ const menus = [
                 <img :src="pallier.img"
                      :alt="pallier.alt"
                      :title="pallier.alt"
-                     class="max-w-5"
-                     :class="pallier.className"/>
+                     :class="pallier.className ?? 'max-w-5'"/>
                 <Number :value="pallier.score" color="orange" />
               </td>
               <td class="text-right">
