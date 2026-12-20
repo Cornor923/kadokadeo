@@ -32,8 +32,8 @@ class AchievementServiceTest extends TestCase
             'category' => AchievementCategory::GLOBAL,
             'progress_scope' => AchievementProgressScope::LIFETIME,
         ]);
-        $achievement->levels()->create(['level' => 1, 'target' => 1, 'reward' => 100, 'title' => 'Une partie', 'description' => 'Jouer une partie.']);
-        $achievement->levels()->create(['level' => 2, 'target' => 2, 'reward' => 200, 'title' => 'Deux parties', 'description' => 'Jouer deux parties.']);
+        $achievement->levels()->create(['level' => 1, 'target' => 1, 'reward' => 100]);
+        $achievement->levels()->create(['level' => 2, 'target' => 2, 'reward' => 200]);
         $progress = UserAchievementProgress::query()->create([
             'user_id' => $user->id,
             'achievement_id' => $achievement->id,

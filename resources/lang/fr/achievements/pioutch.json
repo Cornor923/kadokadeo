@@ -1,0 +1,80 @@
+{
+  "furies_used": {
+    "name": "Fury utilisées",
+    "levels": {
+      "1": {
+        "title": "Volez petits pious",
+        "description": "Utiliser :target fury."
+      },
+      "2": {
+        "title": "Tempête de pious",
+        "description": "Utiliser :target fury."
+      },
+      "3": {
+        "title": "Lévitation pioutesque",
+        "description": "Utiliser :target fury."
+      }
+    }
+  },
+  "saved": {
+    "name": "Pious rentrés",
+    "levels": {
+      "1": {
+        "title": "Et hop, panier",
+        "description": "Faire rentrer :target pious."
+      },
+      "2": {
+        "title": "Pro du trampo",
+        "description": "Faire rentrer :target pious."
+      },
+      "3": {
+        "title": "Tireur d'élite",
+        "description": "Faire rentrer :target pious."
+      }
+    }
+  },
+  "lost": {
+    "name": "Pious tombés",
+    "levels": {
+      "1": {
+        "title": "Atterrissage raté",
+        "description": "Faire tomber :target pious."
+      },
+      "2": {
+        "title": "Le sol est dur",
+        "description": "Faire tomber :target pious."
+      },
+      "3": {
+        "title": "Omelette de pioutch",
+        "description": "Faire tomber :target pious."
+      }
+    }
+  },
+  "violet_lost": {
+    "name": "Piou violet tombé",
+    "levels": {
+      "1": {
+        "title": "Colis fragile",
+        "description": "Faire tomber un violet."
+      }
+    }
+  },
+  "clean_score": {
+    "name": "Score sans perte ni fury",
+    "levels": {
+      "1": {
+        "title": "Maître du référentiel bondissant",
+        "description": "Faire :target points sans perdre de vie et sans fury."
+      }
+    }
+  },
+  "fury_stock": {
+    "name": "Fury en réserve",
+    "levels": {
+      "1": {
+        "title": "Folie fury-euse",
+        "description": "Avoir :target fury en réserve en même temps."
+      }
+    }
+  }
+}

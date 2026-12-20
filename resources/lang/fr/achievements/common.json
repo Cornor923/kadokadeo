@@ -1,0 +1,28 @@
+{
+  "stars": {
+    "name": "Étoiles",
+    "levels": {
+      "1": {
+        "title": "Étoile verte :game",
+        "description": "Obtenir l'étoile verte sur :game."
+      },
+      "2": {
+        "title": "Étoile orange :game",
+        "description": "Obtenir l'étoile orange sur :game."
+      },
+      "3": {
+        "title": "Étoile rouge :game",
+        "description": "Obtenir l'étoile rouge sur :game."
+      }
+    }
+  },
+  "paradise_league": {
+    "name": "Ligue Paradis",
+    "levels": {
+      "1": {
+        "title": "Ligue Paradis",
+        "description": "Atteindre la ligue Paradis à :game."
+      }
+    }
+  }
+}

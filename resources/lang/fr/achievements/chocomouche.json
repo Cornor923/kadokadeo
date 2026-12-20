@@ -1,0 +1,115 @@
+{
+  "discovered_fives": {
+    "name": "Chiffres 5 découverts",
+    "levels": {
+      "1": {
+        "title": "Terrain miné",
+        "description": "Découvrir :target cases avec le chiffre 5."
+      },
+      "2": {
+        "title": "Infestation de mouches",
+        "description": "Découvrir :target cases avec le chiffre 5."
+      },
+      "3": {
+        "title": "Pentagramme drosophilien",
+        "description": "Découvrir :target cases avec le chiffre 5."
+      }
+    }
+  },
+  "total_discovered_cells": {
+    "name": "Cases découvertes",
+    "levels": {
+      "1": {
+        "title": "Le chocolat, sans les mouches",
+        "description": "Découvrir :target cases."
+      },
+      "2": {
+        "title": "Dévoreur cacaoté",
+        "description": "Découvrir :target cases."
+      },
+      "3": {
+        "title": "Indigestion de chocolat",
+        "description": "Découvrir :target cases."
+      }
+    }
+  },
+  "level_reached": {
+    "name": "Niveau atteint",
+    "levels": {
+      "1": {
+        "title": "Pourquoi des mouches dans du chocolat ?",
+        "description": "Atteindre le niveau :target."
+      },
+      "2": {
+        "title": "Vous avez dit des mouches ?",
+        "description": "Atteindre le niveau :target."
+      },
+      "3": {
+        "title": "Où ça, des mouches ?",
+        "description": "Atteindre le niveau :target."
+      }
+    }
+  },
+  "level_score": {
+    "name": "Score sur un niveau",
+    "levels": {
+      "1": {
+        "title": "Démineur amateur",
+        "description": "Marquer :target points sur un niveau."
+      },
+      "2": {
+        "title": "Démineur acharné",
+        "description": "Marquer :target points sur un niveau."
+      },
+      "3": {
+        "title": "Démineur professionnel",
+        "description": "Marquer :target points sur un niveau."
+      }
+    }
+  },
+  "five_levels_without_life_loss": {
+    "name": "Niveaux sans perdre de vie",
+    "levels": {
+      "1": {
+        "title": "Oh yeah !",
+        "description": "Finir :target niveaux de suite sans perdre de vie."
+      }
+    }
+  },
+  "six_adjacent_flies": {
+    "name": "Case à 6 mouches",
+    "levels": {
+      "1": {
+        "title": "Chanceux",
+        "description": "Découvrir une case avec 6 mouches à proximité."
+      }
+    }
+  },
+  "three_first_fly_losses": {
+    "name": "Faux départ",
+    "levels": {
+      "1": {
+        "title": "Malchanceux",
+        "description": "Perdre 3 vies sur les 3 premières cases découvertes d'une grille."
+      }
+    }
+  },
+  "seven_clicks_level": {
+    "name": "Niveau en 7 cases",
+    "levels": {
+      "1": {
+        "title": "Vite fait bien fait",
+        "description": "Terminer un niveau avec au maximum 7 cases cliquées."
+      }
+    }
+  },
+  "fast_level_one": {
+    "name": "Niveau 1 express",
+    "levels": {
+      "1": {
+        "title": "J'AI FAIM !",
+        "description": "Terminer le niveau 1 en moins de 15 secondes."
+      }
+    }
+  }
+}

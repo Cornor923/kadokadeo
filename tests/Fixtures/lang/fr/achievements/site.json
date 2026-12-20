@@ -1,0 +1,8 @@
+{
+  "green_stars": {
+    "name": "Étoiles vertes",
+    "levels": {
+      "1": { "title": "Premières étoiles", "description": "Avoir l'étoile verte sur :target jeux." }
+    }
+  }
+}

@@ -16,6 +16,7 @@ use App\Services\PoidsPlumeService;
 use App\Services\Rankings;
 use App\Services\RunPayloadDecoder;
 use App\Settings\SiteSettings;
+use App\Support\AchievementTexts;
 use App\Support\Realtime;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\MigrationsEnded;
@@ -47,6 +48,8 @@ class AppServiceProvider extends ServiceProvider
             // (when a run ends: most requests read no rule)
             fn () => array_map(fn (string $rule) => $app->make($rule), $this->achievementRules()),
         ));
+        // (one by process: the files are read once)
+        $this->app->singleton(AchievementTexts::class, fn () => new AchievementTexts(lang_path()));
         $this->app->bind(LeagueService::class, fn ($app) => new LeagueService($app->make(Rankings::class), $app->make(AchievementService::class)));
         $this->app->bind(PoidsPlumeService::class, fn ($app) => new PoidsPlumeService(
             $app->make(LeagueService::class),

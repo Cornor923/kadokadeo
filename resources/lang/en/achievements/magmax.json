@@ -1,0 +1,80 @@
+{
+  "turrets_killed": {
+    "name": "Turrets killed",
+    "levels": {
+      "1": {
+        "title": "Turret takedown",
+        "description": "Kill :target turrets."
+      },
+      "2": {
+        "title": "Turret dust",
+        "description": "Kill :target turrets."
+      },
+      "3": {
+        "title": "Turret's syndrome",
+        "description": "Kill :target turrets."
+      }
+    }
+  },
+  "gems_collected": {
+    "name": "Coloured balls",
+    "levels": {
+      "1": {
+        "title": "First necklace",
+        "description": "Get :target coloured balls."
+      },
+      "2": {
+        "title": "Pearl hunter",
+        "description": "Get :target coloured balls."
+      },
+      "3": {
+        "title": "Legendary jewellery",
+        "description": "Get :target coloured balls."
+      }
+    }
+  },
+  "flowers_one_game": {
+    "name": "Flowers in one run",
+    "levels": {
+      "1": {
+        "title": "Express weeding",
+        "description": "Kill :target flowers in a single run."
+      },
+      "2": {
+        "title": "A lovely bouquet",
+        "description": "Kill :target flowers in a single run."
+      },
+      "3": {
+        "title": "Scourge of the Petals",
+        "description": "Kill :target flowers in a single run."
+      }
+    }
+  },
+  "magmax": {
+    "name": "Magmax",
+    "levels": {
+      "1": {
+        "title": "Maximaxer",
+        "description": "Make a Magmax."
+      }
+    }
+  },
+  "both_bonuses": {
+    "name": "Special bonuses",
+    "levels": {
+      "1": {
+        "title": "Armed to the teeth",
+        "description": "Have both special bonuses at the same time."
+      }
+    }
+  },
+  "kill_order": {
+    "name": "Drop, flower, turret",
+    "levels": {
+      "1": {
+        "title": "Sequential sorting",
+        "description": "Kill a drop, a flower and a turret, in that order, in the same combo."
+      }
+    }
+  }
+}

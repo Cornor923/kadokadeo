@@ -158,7 +158,7 @@ class AchievementSkinAdminTest extends TestCase
     public function test_a_level_created_in_the_form_with_a_skin_asks_too(): void
     {
         $this->level(2)->delete();
-        $form = $this->form()->set('mountedActions.0.data.levels.new', ['level' => 2, 'target' => 25, 'reward' => 5, 'skin' => 'encre', 'title' => null, 'description' => null])
+        $form = $this->form()->set('mountedActions.0.data.levels.new', ['level' => 2, 'target' => 25, 'reward' => 5, 'skin' => 'encre'])
             ->assertMountedActionModalSee('2 joueurs recevront ce skin')
             ->callMountedAction()
             ->assertHasActionErrors();

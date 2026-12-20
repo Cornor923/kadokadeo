@@ -48,13 +48,13 @@ class UserSkinsAdminTest extends TestCase
         return Livewire::test(UserSkinsRelationManager::class, ['ownerRecord' => $this->player->fresh(), 'pageClass' => EditUser::class]);
     }
 
-    private function level(string $game, string $title): AchievementLevel
+    private function level(string $game): AchievementLevel
     {
         $achievement = Achievement::query()->create([
-            'game_id' => Game::factory()->create(['name' => $game])->id, 'key' => 'height', 'category' => 'game', 'progress_scope' => 'lifetime',
+            'game_id' => Game::factory()->create(['name' => $game])->id, 'key' => 'elevation', 'category' => 'game', 'progress_scope' => 'lifetime',
         ]);
 
-        return AchievementLevel::query()->create(['achievement_id' => $achievement->id, 'level' => 2, 'target' => 10, 'reward' => 0, 'title' => $title]);
+        return AchievementLevel::query()->create(['achievement_id' => $achievement->id, 'level' => 2, 'target' => 10, 'reward' => 0]);
     }
 
     private function row(string $skin, SkinOrigin $origin): UserSkin
@@ -78,7 +78,7 @@ class UserSkinsAdminTest extends TestCase
     {
         $this->skins->buy($this->player, 'splash');
         $this->skins->grant($this->player, 'premium', $this->admin);
-        $this->skins->grant($this->player, 'encre', $this->level('Interwheel', 'Plus haut que haut'));
+        $this->skins->grant($this->player, 'encre', $this->level('Interwheel'));
         $this->skins->grant(User::factory()->create(), 'galaxie', $this->admin);
 
         $this->skinsOfPlayer()
@@ -90,13 +90,13 @@ class UserSkinsAdminTest extends TestCase
             ->assertTableColumnStateSet('source', 'Boss', $this->row('premium', SkinOrigin::ADMIN))
             ->assertTableColumnStateSet('state', 'Possédé', $this->row('premium', SkinOrigin::ADMIN))
             ->assertTableColumnFormattedStateSet('origin', 'Palier de succès', $this->row('encre', SkinOrigin::ACHIEVEMENT))
-            ->assertTableColumnStateSet('source', 'Interwheel : Plus haut que haut (palier 2)', $this->row('encre', SkinOrigin::ACHIEVEMENT));
+            ->assertTableColumnStateSet('source', 'Interwheel : Kilimanjaro (palier 2)', $this->row('encre', SkinOrigin::ACHIEVEMENT));
     }
 
     public function test_what_is_gone_does_not_break_the_list(): void
     {
         $gone = User::factory()->create(['is_admin' => true]);
-        $level = $this->level('Interwheel', 'Plus haut que haut');
+        $level = $this->level('Interwheel');
         $this->skins->grant($this->player, 'premium', $gone);
         $this->skins->grant($this->player, 'encre', $level);
         $this->skins->grant($this->player, 'medusa', $this->admin);
@@ -124,12 +124,12 @@ class UserSkinsAdminTest extends TestCase
             return count(DB::getQueryLog());
         };
         $this->skins->grant($this->player, 'premium', $this->admin);
-        $this->skins->grant($this->player, 'encre', $this->level('Interwheel', 'Un'));
+        $this->skins->grant($this->player, 'encre', $this->level('Interwheel'));
         $few = $count();
 
         foreach (['splash', 'mandapomme', 'medusa'] as $skin) {
             $this->skins->grant($this->player, $skin, User::factory()->create(['is_admin' => true]));
-            $this->skins->grant($this->player, $skin, $this->level("Jeu {$skin}", $skin));
+            $this->skins->grant($this->player, $skin, $this->level("Jeu {$skin}"));
         }
 
         $this->assertSame($few, $count());
@@ -208,7 +208,7 @@ class UserSkinsAdminTest extends TestCase
 
     public function test_the_skin_of_a_level_removed_is_shown_as_removed(): void
     {
-        $this->skins->grant($this->player, 'encre', $this->level('Interwheel', 'Plus haut que haut'));
+        $this->skins->grant($this->player, 'encre', $this->level('Interwheel'));
         $this->skins->equip($this->player, 'encre');
         $row = $this->row('encre', SkinOrigin::ACHIEVEMENT);
 

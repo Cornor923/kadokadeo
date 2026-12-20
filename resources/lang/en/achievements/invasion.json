@@ -1,0 +1,151 @@
+{
+  "monsters_killed": {
+    "name": "Enemies killed",
+    "levels": {
+      "1": {
+        "title": "The attacker",
+        "description": "Kill :target enemies."
+      },
+      "2": {
+        "title": "The mercenary",
+        "description": "Kill :target enemies."
+      },
+      "3": {
+        "title": "Hitman",
+        "description": "Kill :target enemies."
+      }
+    }
+  },
+  "orange_monsters": {
+    "name": "Orange monsters",
+    "levels": {
+      "1": {
+        "title": "Blood orange",
+        "description": "Kill :target orange monsters."
+      },
+      "2": {
+        "title": "Pulp and blood",
+        "description": "Kill :target orange monsters."
+      },
+      "3": {
+        "title": "War marmalade",
+        "description": "Kill :target orange monsters."
+      }
+    }
+  },
+  "orange_in_one_game": {
+    "name": "Orange monsters in one run",
+    "levels": {
+      "1": {
+        "title": "Freshly squeezed",
+        "description": "Kill at least :target orange monsters in one run."
+      },
+      "2": {
+        "title": "Seasoned squeezer",
+        "description": "Kill at least :target orange monsters in one run."
+      },
+      "3": {
+        "title": "Juice master",
+        "description": "Kill at least :target orange monsters in one run."
+      }
+    }
+  },
+  "score_without_orange": {
+    "name": "Score without orange",
+    "levels": {
+      "1": {
+        "title": "Orange you glad?",
+        "description": "Score :target without killing an orange monster."
+      },
+      "2": {
+        "title": "Pulp-free diet",
+        "description": "Score :target without killing an orange monster."
+      },
+      "3": {
+        "title": "Allergic to citrus",
+        "description": "Score :target without killing an orange monster."
+      }
+    }
+  },
+  "clear_board": {
+    "name": "Every enemy",
+    "levels": {
+      "1": {
+        "title": "Spring cleaning",
+        "description": "Destroy every enemy of a run."
+      }
+    }
+  },
+  "big_kill": {
+    "name": "Enemies in one go",
+    "levels": {
+      "1": {
+        "title": "Hexadecimal attack",
+        "description": "Destroy :target enemies in one go."
+      }
+    }
+  },
+  "big_loss": {
+    "name": "Soldiers lost in one go",
+    "levels": {
+      "1": {
+        "title": "Hexadecimal defeat",
+        "description": "Lose :target soldiers in one go."
+      }
+    }
+  },
+  "imperfect": {
+    "name": "Victory with losses",
+    "levels": {
+      "1": {
+        "title": "Past imperfect",
+        "description": "Kill every enemy of a run after losing at least one unit."
+      }
+    }
+  },
+  "triple_jackpot": {
+    "name": "Groups destroyed",
+    "levels": {
+      "1": {
+        "title": "Triple jackpot",
+        "description": "Destroy :target groups of enemies in one run."
+      }
+    }
+  },
+  "besieged": {
+    "name": "Clear border",
+    "levels": {
+      "1": {
+        "title": "Under siege",
+        "description": "Finish a run without ever leaving more than 5 enemies on the edge of the map."
+      }
+    }
+  },
+  "good_student": {
+    "name": "Empty corners",
+    "levels": {
+      "1": {
+        "title": "Model pupil",
+        "description": "Kill every enemy without leaving any soldier in a corner."
+      }
+    }
+  },
+  "four_corners": {
+    "name": "Corners last",
+    "levels": {
+      "1": {
+        "title": "Four in a row",
+        "description": "Kill every enemy, finishing with the 4 corners of the board."
+      }
+    }
+  },
+  "symmetry": {
+    "name": "Symmetry",
+    "levels": {
+      "1": {
+        "title": "Master of symmetry",
+        "description": "Fill every square of the board in a symmetrical pattern."
+      }
+    }
+  }
+}

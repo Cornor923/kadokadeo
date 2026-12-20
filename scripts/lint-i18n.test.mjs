@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import {
+  achievementCatalogNames,
+  catalogOf,
+  findAchievementCatalogProblems,
   findCatalogProblems,
   findGameCatalogProblems,
   findMissingTranslations,
@@ -29,6 +32,63 @@ test('English translates every key of the site', () => {
   const english = siteCatalogOf('en').messages
 
   assert.deepEqual(findMissingTranslations(french, { en: english }), [])
+})
+
+// a new achievement too
+test('English translates every text of the achievements', () => {
+  for (const name of achievementCatalogNames()) {
+    assert.deepEqual(findMissingTranslations(catalogOf('fr', name).messages, { en: catalogOf('en', name).messages }), [], name)
+  }
+})
+
+const achievement = (title, description, name = 'Transformations') => ({
+  transformations: { name, levels: { 1: { title, description } } },
+})
+const achievementsAreRejected = (french, english = {}) =>
+  assert.notDeepEqual(findAchievementCatalogProblems(french, { en: english }), [], 'these achievements should be rejected')
+const achievementsAreAccepted = (french, english = {}) =>
+  assert.deepEqual(findAchievementCatalogProblems(french, { en: english }), [])
+
+test('an achievement can name its target and its game', () => {
+  achievementsAreAccepted(
+    achievement('Laborantin de :game', 'Faire :target transformations à 12:30.'),
+    achievement(':game lab assistant', 'Make :target transformations at 12:30.'),
+  )
+})
+
+test('an achievement translation with other variables is rejected', () => {
+  achievementsAreRejected(achievement('Laborantin', 'Faire :target transformations.'), achievement('Lab assistant', 'Make 500 transformations.'))
+})
+
+test('an achievement translation can be missing', () => {
+  achievementsAreAccepted(achievement('Laborantin', 'Faire :target transformations.'), { transformations: { levels: { 1: { title: '' } } } })
+})
+
+test('another variable in an achievement is rejected, in French as in a translation', () => {
+  achievementsAreRejected(achievement('Laborantin', 'Faire :count transformations.'))
+  achievementsAreRejected({}, achievement('Lab assistant', 'Make :count transformations.'))
+})
+
+test('a variable in the name of an achievement is rejected', () => {
+  achievementsAreRejected(achievement('Laborantin', 'Faire 500 transformations.', ':target transformations'))
+})
+
+test('an achievement text too long for Eternaltwin is rejected', () => {
+  achievementsAreAccepted(achievement('a'.repeat(100), 'a'.repeat(500)))
+  achievementsAreRejected(achievement('a'.repeat(101), 'a'))
+  achievementsAreRejected(achievement('a', 'a'.repeat(501)))
+  achievementsAreRejected(achievement('a', 'a'), achievement('a', 'a'.repeat(501)))
+})
+
+test('an achievement text is measured with its longest values', () => {
+  achievementsAreRejected(achievement(`${'a'.repeat(90)} :target`, 'a'))
+  achievementsAreRejected(achievement(`${'a'.repeat(80)} :game`, 'a'))
+})
+
+test('an achievement text out of its place is rejected', () => {
+  achievementsAreRejected({ transformations: { titre: 'Laborantin' } })
+  achievementsAreRejected({ transformations: { levels: { 1: 'Laborantin' } } })
+  achievementsAreRejected(achievement('Laborantin', 500))
 })
 
 const gameCatalogsAreRejected = (french, english) =>

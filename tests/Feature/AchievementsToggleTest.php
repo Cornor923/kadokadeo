@@ -106,7 +106,7 @@ class AchievementsToggleTest extends TestCase
             'category' => AchievementCategory::GAME,
             'progress_scope' => AchievementProgressScope::LIFETIME,
         ]);
-        $achievement->levels()->create(['level' => 1, 'target' => 1, 'reward' => 100, 'title' => 'Étoile', 'description' => 'Obtenir une étoile.']);
+        $achievement->levels()->create(['level' => 1, 'target' => 1, 'reward' => 100]);
 
         return [$user, $game, $run];
     }

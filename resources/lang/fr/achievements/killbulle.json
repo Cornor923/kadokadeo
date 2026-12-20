@@ -1,0 +1,97 @@
+{
+  "total_bubbles_popped": {
+    "name": "Bulles éclatées",
+    "levels": {
+      "1": {
+        "title": "Fragmenteur",
+        "description": "Éclater :target bulles."
+      },
+      "2": {
+        "title": "Légende du Pop",
+        "description": "Éclater :target bulles."
+      },
+      "3": {
+        "title": "Maître de la division",
+        "description": "Éclater :target bulles."
+      }
+    }
+  },
+  "total_ying_yangs": {
+    "name": "Bonus yin-yang",
+    "levels": {
+      "1": {
+        "title": "Calme",
+        "description": "Récupérer :target bonus yin-yang."
+      },
+      "2": {
+        "title": "Tranquille",
+        "description": "Récupérer :target bonus yin-yang."
+      },
+      "3": {
+        "title": "Zen",
+        "description": "Récupérer :target bonus yin-yang."
+      }
+    }
+  },
+  "total_time_bonuses": {
+    "name": "Bonus horloge",
+    "levels": {
+      "1": {
+        "title": "Fan de sieste",
+        "description": "Utiliser :target bonus horloge."
+      },
+      "2": {
+        "title": "Maître du tempo",
+        "description": "Utiliser :target bonus horloge."
+      },
+      "3": {
+        "title": "Seigneur du temps",
+        "description": "Utiliser :target bonus horloge."
+      }
+    }
+  },
+  "big_bubbles": {
+    "name": "Grosses bulles en une run",
+    "levels": {
+      "1": {
+        "title": "Éclateur de baudruche",
+        "description": "Éclater :target grosse bulle en une seule partie."
+      },
+      "2": {
+        "title": "Dézingueur de montgolfières",
+        "description": "Éclater :target grosses bulles en une seule partie."
+      },
+      "3": {
+        "title": "Massacreur de zeppelins",
+        "description": "Éclater :target grosses bulles en une seule partie."
+      }
+    }
+  },
+  "ten_with_kunai": {
+    "name": "Bulles aux kunais",
+    "levels": {
+      "1": {
+        "title": "Boucher",
+        "description": "Éclater :target bulles avec un seul bonus de kunais."
+      }
+    }
+  },
+  "ten_with_shuriken": {
+    "name": "Bulles au shuriken",
+    "levels": {
+      "1": {
+        "title": "Ninja",
+        "description": "Éclater :target bulles avec un seul bonus shuriken."
+      }
+    }
+  },
+  "ten_with_time_bonus": {
+    "name": "Bulles pendant un bonus de temps",
+    "levels": {
+      "1": {
+        "title": "Le temps est une bulle",
+        "description": "Éclater :target bulles pendant un seul bonus de temps."
+      }
+    }
+  }
+}

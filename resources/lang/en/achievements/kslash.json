@@ -1,0 +1,149 @@
+{
+  "voodoo": {
+    "name": "Voodoo doll",
+    "levels": {
+      "1": {
+        "title": "Rite of passage",
+        "description": "Collect a voodoo doll."
+      }
+    }
+  },
+  "kill_tankers": {
+    "name": "Tankers killed",
+    "levels": {
+      "1": {
+        "title": "Warrior",
+        "description": "Kill a total of :target Tankers."
+      },
+      "2": {
+        "title": "Master",
+        "description": "Kill a total of :target Tankers."
+      },
+      "3": {
+        "title": "Ninja",
+        "description": "Kill a total of :target Tankers."
+      }
+    }
+  },
+  "soft_kill_turtles": {
+    "name": "Turtles stomped",
+    "levels": {
+      "1": {
+        "title": "Have you lost your head?!",
+        "description": "Kill a total of :target Turtles by jumping on them."
+      },
+      "2": {
+        "title": "Turtle basher",
+        "description": "Kill a total of :target Turtles by jumping on them."
+      },
+      "3": {
+        "title": "Moustachioed plumber",
+        "description": "Kill a total of :target Turtles by jumping on them."
+      }
+    }
+  },
+  "soft_kill_bats": {
+    "name": "Bats stomped",
+    "levels": {
+      "1": {
+        "title": "Bat-splat",
+        "description": "Kill a total of :target Bats by jumping on them."
+      },
+      "2": {
+        "title": "Bat-pancake",
+        "description": "Kill a total of :target Bats by jumping on them."
+      },
+      "3": {
+        "title": "Batman had better watch out",
+        "description": "Kill a total of :target Bats by jumping on them."
+      }
+    }
+  },
+  "soft_kill_tankers": {
+    "name": "Tankers stomped",
+    "levels": {
+      "1": {
+        "title": "Right on the nose",
+        "description": "Kill a total of :target Tankers by jumping on them."
+      },
+      "2": {
+        "title": "Trampler",
+        "description": "Kill a total of :target Tankers by jumping on them."
+      },
+      "3": {
+        "title": "Side kick right in the face",
+        "description": "Kill a total of :target Tankers by jumping on them."
+      }
+    }
+  },
+  "super_star_kills": {
+    "name": "Monsters with the star bonus",
+    "levels": {
+      "1": {
+        "title": "More invincible than Superman's underpants",
+        "description": "Kill a total of :target monsters with the star bonus."
+      },
+      "2": {
+        "title": "More invincible than Benny Breakiron on antihistamines",
+        "description": "Kill a total of :target monsters with the star bonus."
+      },
+      "3": {
+        "title": "More invincible than a legless Achilles",
+        "description": "Kill a total of :target monsters with the star bonus."
+      }
+    }
+  },
+  "no_shuriken_score": {
+    "name": "Score without shurikens",
+    "levels": {
+      "1": {
+        "title": "Peace & Slash",
+        "description": "Reach a score of :target without using any shurikens."
+      },
+      "2": {
+        "title": "Weapon master",
+        "description": "Reach a score of :target without using any shurikens."
+      },
+      "3": {
+        "title": "The way of the sword",
+        "description": "Reach a score of :target without using any shurikens."
+      }
+    }
+  },
+  "shuriken_stock": {
+    "name": "Shurikens in stock",
+    "levels": {
+      "1": {
+        "title": "Reserves",
+        "description": "Reach :target shurikens in stock."
+      }
+    }
+  },
+  "all_bonuses": {
+    "name": "All the bonuses",
+    "levels": {
+      "1": {
+        "title": "I'm unkillab...",
+        "description": "Have all 3 bonuses at the same time."
+      }
+    }
+  },
+  "diversity": {
+    "name": "Monsters of every type",
+    "levels": {
+      "1": {
+        "title": "Diversity",
+        "description": "Kill a monster of each type in one run."
+      }
+    }
+  },
+  "three_respawns": {
+    "name": "Respawns",
+    "levels": {
+      "1": {
+        "title": "Stronger than death",
+        "description": "Respawn :target times in one run."
+      }
+    }
+  }
+}

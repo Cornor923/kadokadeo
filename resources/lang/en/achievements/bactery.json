@@ -1,0 +1,89 @@
+{
+  "few_bacteria": {
+    "name": "Bacteria left",
+    "levels": {
+      "1": {
+        "title": "Antiseptic",
+        "description": "Have 10 bacteria or fewer on your board at the end of the run."
+      },
+      "2": {
+        "title": "Disinfectant",
+        "description": "Have 8 bacteria or fewer on your board at the end of the run."
+      },
+      "3": {
+        "title": "Bleach",
+        "description": "Have 6 bacteria or fewer on your board at the end of the run."
+      }
+    }
+  },
+  "total_stars": {
+    "name": "Stars gathered",
+    "levels": {
+      "1": {
+        "title": "Stargazer",
+        "description": "Gather a total of :target stars."
+      },
+      "2": {
+        "title": "Constellation collector",
+        "description": "Gather a total of :target stars."
+      },
+      "3": {
+        "title": "Galaxy worshipper",
+        "description": "Gather a total of :target stars."
+      }
+    }
+  },
+  "high_scores": {
+    "name": "High scores",
+    "levels": {
+      "1": {
+        "title": "All that F5 finally paid off",
+        "description": "Score at least 17,000 once."
+      },
+      "2": {
+        "title": "It's almost getting easy...",
+        "description": "Score at least 17,000 :target times."
+      },
+      "3": {
+        "title": "Did you at least take the site record?",
+        "description": "Score at least 17,000 :target times."
+      }
+    }
+  },
+  "palace": {
+    "name": "Five stars left",
+    "levels": {
+      "1": {
+        "title": "Palace-class",
+        "description": "Complete a run with 5 stars left and no coloured marbles."
+      }
+    }
+  },
+  "stones": {
+    "name": "Stones in one run",
+    "levels": {
+      "1": {
+        "title": "Foundation builder",
+        "description": "Get :target stones in one run."
+      }
+    }
+  },
+  "tricolor": {
+    "name": "Perfect balance",
+    "levels": {
+      "1": {
+        "title": "Tricolour flag",
+        "description": "Finish with the same number of bacteria, stones and coloured marbles."
+      }
+    }
+  },
+  "colored_marbles": {
+    "name": "Coloured marbles left",
+    "levels": {
+      "1": {
+        "title": "Hit F5 next time...",
+        "description": "Finish with at least :target coloured marbles."
+      }
+    }
+  }
+}

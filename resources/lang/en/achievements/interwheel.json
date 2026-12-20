@@ -1,0 +1,140 @@
+{
+  "total_elevation": {
+    "name": "Total height",
+    "levels": {
+      "1": {
+        "title": "Apprentice climber",
+        "description": "Climb a total height of :target metres."
+      },
+      "2": {
+        "title": "Seasoned climber",
+        "description": "Climb a total height of :target metres."
+      },
+      "3": {
+        "title": "Legendary climber",
+        "description": "Climb a total height of :target metres."
+      }
+    }
+  },
+  "total_jumps": {
+    "name": "Jumps",
+    "levels": {
+      "1": {
+        "title": "Bouncy",
+        "description": "Make a total of :target jumps."
+      },
+      "2": {
+        "title": "Hyperactive",
+        "description": "Make a total of :target jumps."
+      },
+      "3": {
+        "title": "Tireless",
+        "description": "Make a total of :target jumps."
+      }
+    }
+  },
+  "total_dives": {
+    "name": "Dives",
+    "levels": {
+      "1": {
+        "title": "First dive",
+        "description": "Dive into the water a total of :target times."
+      },
+      "2": {
+        "title": "Don't forget your tanks",
+        "description": "Dive into the water a total of :target times."
+      },
+      "3": {
+        "title": "Submarine",
+        "description": "Dive into the water a total of :target times."
+      }
+    }
+  },
+  "elevation": {
+    "name": "Height in one climb",
+    "levels": {
+      "1": {
+        "title": "Mont Blanc",
+        "description": "Climb to a height of :target metres in a single ascent."
+      },
+      "2": {
+        "title": "Kilimanjaro",
+        "description": "Climb to a height of :target metres in a single ascent."
+      },
+      "3": {
+        "title": "Everest",
+        "description": "Climb to a height of :target metres in a single ascent."
+      }
+    }
+  },
+  "total_pastilles": {
+    "name": "Pellets",
+    "levels": {
+      "1": {
+        "title": "Amateur",
+        "description": "Collect a total of :target pellets."
+      },
+      "2": {
+        "title": "Collector",
+        "description": "Collect a total of :target pellets."
+      },
+      "3": {
+        "title": "Vacuum cleaner",
+        "description": "Collect a total of :target pellets."
+      }
+    }
+  },
+  "total_dodged_enemies": {
+    "name": "Mines dodged",
+    "levels": {
+      "1": {
+        "title": "Friends?",
+        "description": "Dodge a total of :target mines."
+      },
+      "2": {
+        "title": "Foes...",
+        "description": "Dodge a total of :target mines."
+      },
+      "3": {
+        "title": "Harmless!",
+        "description": "Dodge a total of :target mines."
+      }
+    }
+  },
+  "water_score": {
+    "name": "Points after the water",
+    "levels": {
+      "1": {
+        "title": "All clean!",
+        "description": "Go through the water, then collect at least :target points."
+      }
+    }
+  },
+  "max_fall_height": {
+    "name": "Longest fall",
+    "levels": {
+      "1": {
+        "title": "Free fall",
+        "description": "Fall :target metres without a break."
+      }
+    }
+  },
+  "five_mine_wheel": {
+    "name": "Mined wheel",
+    "levels": {
+      "1": {
+        "title": "Hello, everybody!",
+        "description": "Land on a wheel with :target mines and survive."
+      }
+    }
+  },
+  "bottom_wheel_elevation": {
+    "name": "Height from the bottom wheel",
+    "levels": {
+      "1": {
+        "title": "Challenge accepted",
+        "description": "Touch the bottom wheel, then climb above :target metres."
+      }
+    }
+  }
+}

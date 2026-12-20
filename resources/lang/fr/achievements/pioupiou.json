@@ -1,0 +1,97 @@
+{
+  "total_bubbles": {
+    "name": "Bulles récupérées",
+    "levels": {
+      "1": {
+        "title": "Bulleur",
+        "description": "Récupérer un total cumulé de :target bulles."
+      },
+      "2": {
+        "title": "Bulle popper",
+        "description": "Récupérer un total cumulé de :target bulles."
+      },
+      "3": {
+        "title": "Bulle doseur",
+        "description": "Récupérer un total cumulé de :target bulles."
+      }
+    }
+  },
+  "total_elevation": {
+    "name": "Hauteur cumulée",
+    "levels": {
+      "1": {
+        "title": "Tropopiou",
+        "description": "Grimper un total cumulé de :target m."
+      },
+      "2": {
+        "title": "Stratopiou",
+        "description": "Grimper un total cumulé de :target m."
+      },
+      "3": {
+        "title": "Exopiou",
+        "description": "Grimper un total cumulé de :target m."
+      }
+    }
+  },
+  "elevation": {
+    "name": "Hauteur en une run",
+    "levels": {
+      "1": {
+        "title": "Combo ascendant",
+        "description": "Atteindre :target m en une partie."
+      },
+      "2": {
+        "title": "Sky Piouker",
+        "description": "Atteindre :target m en une partie."
+      },
+      "3": {
+        "title": "Piou Infinity",
+        "description": "Atteindre :target m en une partie."
+      }
+    }
+  },
+  "no_bubble": {
+    "name": "Hauteur sans points",
+    "levels": {
+      "1": {
+        "title": "Pas d'bul",
+        "description": "Atteindre :target m sans récolter de points."
+      },
+      "2": {
+        "title": "L'esquiveur",
+        "description": "Atteindre :target m sans récolter de points."
+      },
+      "3": {
+        "title": "L'invisible",
+        "description": "Atteindre :target m sans récolter de points."
+      }
+    }
+  },
+  "falling_bubbles": {
+    "name": "Bonus attrapés au vol",
+    "levels": {
+      "1": {
+        "title": "Réceptionneur",
+        "description": "Récupérer :target bonus avant qu'ils ne touchent le sol dans une partie."
+      }
+    }
+  },
+  "pink_bubble_popped": {
+    "name": "Bulle rose écrasée",
+    "levels": {
+      "1": {
+        "title": "Je n'ai rien pu faire",
+        "description": "Laisser une bulle rose se faire écraser."
+      }
+    }
+  },
+  "climb_height": {
+    "name": "Cases montées d'un coup",
+    "levels": {
+      "1": {
+        "title": "Déblocage vertical",
+        "description": "Monter de :target cases d'un coup."
+      }
+    }
+  }
+}

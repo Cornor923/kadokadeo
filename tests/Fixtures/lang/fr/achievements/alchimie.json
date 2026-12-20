@@ -1,0 +1,10 @@
+{
+  "transformations": {
+    "name": "Transformations",
+    "levels": {
+      "1": { "title": "Laborantin", "description": "Faire :target transformations." },
+      "2": { "title": "Maître Alchimiste", "description": "Faire :target transformations." },
+      "3": { "title": "Docteur", "description": "Faire :target transformations." }
+    }
+  }
+}

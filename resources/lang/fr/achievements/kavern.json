@@ -1,0 +1,80 @@
+{
+  "legumes": {
+    "name": "Légumes ramassés",
+    "levels": {
+      "1": {
+        "title": "Amateur de pomme de terre",
+        "description": "Ramasser un total de :target légumes."
+      },
+      "2": {
+        "title": "Doryphore",
+        "description": "Ramasser un total de :target légumes."
+      },
+      "3": {
+        "title": "Adorateur de la patate dorée",
+        "description": "Ramasser un total de :target légumes."
+      }
+    }
+  },
+  "energies": {
+    "name": "Énergies ramassées",
+    "levels": {
+      "1": {
+        "title": "Sprinteur",
+        "description": "Ramasser un total de :target énergies."
+      },
+      "2": {
+        "title": "Coureur de semi-fond",
+        "description": "Ramasser un total de :target énergies."
+      },
+      "3": {
+        "title": "Marathonien",
+        "description": "Ramasser un total de :target énergies."
+      }
+    }
+  },
+  "depth": {
+    "name": "Profondeur",
+    "levels": {
+      "1": {
+        "title": "Fossoyeur",
+        "description": "Atteindre :target mètres de profondeur."
+      },
+      "2": {
+        "title": "Mineur de fond",
+        "description": "Atteindre :target mètres de profondeur."
+      },
+      "3": {
+        "title": "Into the core",
+        "description": "Atteindre :target mètres de profondeur."
+      }
+    }
+  },
+  "rock": {
+    "name": "Caillou détruit",
+    "levels": {
+      "1": {
+        "title": "Tailleur de pierre",
+        "description": "Détruire un caillou."
+      }
+    }
+  },
+  "oxygen": {
+    "name": "Plein d'oxygène",
+    "levels": {
+      "1": {
+        "title": "Bouffée d'air frais",
+        "description": "Remplir la jauge d'oxygène à fond."
+      }
+    }
+  },
+  "cauliflowers": {
+    "name": "Choux-fleurs",
+    "levels": {
+      "1": {
+        "title": "T'es chou",
+        "description": "Ramasser deux choux-fleurs dans un même niveau."
+      }
+    }
+  }
+}

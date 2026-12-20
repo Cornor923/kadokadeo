@@ -1,0 +1,89 @@
+{
+  "ships_killed": {
+    "name": "Vaisseaux tués",
+    "levels": {
+      "1": {
+        "title": "Premier Sang Spatial",
+        "description": "Tuer :target vaisseaux."
+      },
+      "2": {
+        "title": "Casseur de Carlingues",
+        "description": "Tuer :target vaisseaux."
+      },
+      "3": {
+        "title": "Légende du Ciel",
+        "description": "Tuer :target vaisseaux."
+      }
+    }
+  },
+  "volt_kills": {
+    "name": "Boules électriques",
+    "levels": {
+      "1": {
+        "title": "Coup de Jus",
+        "description": "Tuer :target boules électriques."
+      },
+      "2": {
+        "title": "Court-Circuit en Chaîne",
+        "description": "Tuer :target boules électriques."
+      },
+      "3": {
+        "title": "Expert EDF",
+        "description": "Tuer :target boules électriques."
+      }
+    }
+  },
+  "max_combo": {
+    "name": "Plus gros combo",
+    "levels": {
+      "1": {
+        "title": "Premières étincelles",
+        "description": "Atteindre un combo de :target en une seule partie."
+      },
+      "2": {
+        "title": "Virtuose du tir",
+        "description": "Atteindre un combo de :target en une seule partie."
+      },
+      "3": {
+        "title": "Vous ne passerez paaas !",
+        "description": "Atteindre un combo de :target en une seule partie."
+      }
+    }
+  },
+  "futuna_first": {
+    "name": "Mort de Futuna en premier",
+    "levels": {
+      "1": {
+        "title": "Si j'ai besoin de rien, je t'appelle...",
+        "description": "Faire mourir Futuna avant Wallis."
+      }
+    }
+  },
+  "kill_robert": {
+    "name": "Robert",
+    "levels": {
+      "1": {
+        "title": "Vengeaaaance !",
+        "description": "Tuer Robert."
+      }
+    }
+  },
+  "shield_futuna": {
+    "name": "Futuna en bouclier",
+    "levels": {
+      "1": {
+        "title": "Garde rapprochée",
+        "description": "Prendre avec Futuna une balle destinée à Wallis."
+      }
+    }
+  },
+  "wallis_score": {
+    "name": "Score de Wallis",
+    "levels": {
+      "1": {
+        "title": "Wallis Maverick",
+        "description": "Faire :target points avec Wallis en une seule partie."
+      }
+    }
+  }
+}

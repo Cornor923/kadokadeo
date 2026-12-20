@@ -1,0 +1,80 @@
+{
+  "legumes": {
+    "name": "Vegetables picked up",
+    "levels": {
+      "1": {
+        "title": "Potato fan",
+        "description": "Pick up a total of :target vegetables."
+      },
+      "2": {
+        "title": "Colorado beetle",
+        "description": "Pick up a total of :target vegetables."
+      },
+      "3": {
+        "title": "Worshipper of the golden potato",
+        "description": "Pick up a total of :target vegetables."
+      }
+    }
+  },
+  "energies": {
+    "name": "Energy capsules picked up",
+    "levels": {
+      "1": {
+        "title": "Sprinter",
+        "description": "Pick up a total of :target energy capsules."
+      },
+      "2": {
+        "title": "Middle-distance runner",
+        "description": "Pick up a total of :target energy capsules."
+      },
+      "3": {
+        "title": "Marathon runner",
+        "description": "Pick up a total of :target energy capsules."
+      }
+    }
+  },
+  "depth": {
+    "name": "Depth",
+    "levels": {
+      "1": {
+        "title": "Gravedigger",
+        "description": "Reach a depth of :target metres."
+      },
+      "2": {
+        "title": "Coal miner",
+        "description": "Reach a depth of :target metres."
+      },
+      "3": {
+        "title": "Into the core",
+        "description": "Reach a depth of :target metres."
+      }
+    }
+  },
+  "rock": {
+    "name": "Rock destroyed",
+    "levels": {
+      "1": {
+        "title": "Stonecutter",
+        "description": "Destroy a rock."
+      }
+    }
+  },
+  "oxygen": {
+    "name": "Full oxygen gauge",
+    "levels": {
+      "1": {
+        "title": "Breath of fresh air",
+        "description": "Fill the oxygen gauge to the top."
+      }
+    }
+  },
+  "cauliflowers": {
+    "name": "Cauliflowers",
+    "levels": {
+      "1": {
+        "title": "Cauli me maybe",
+        "description": "Pick up two cauliflowers in the same level."
+      }
+    }
+  }
+}

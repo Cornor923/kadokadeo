@@ -17,7 +17,7 @@ vi.mock('@/composables/useAccount', () => ({
 const SKIN = { price: null, owned: false, active: false, levels: [] }
 const LAGON = { ...SKIN, key: 'splash', price: 2000 }
 const POMME = { ...SKIN, key: 'mandapomme', owned: true }
-const ENCRE = { ...SKIN, key: 'encre', levels: [{ game: 'Interwheel', level: 3, title: 'Everest', description: 'Monter très haut' }, { game: 'Opalus 2', level: 1, title: null, description: null }] }
+const ENCRE = { ...SKIN, key: 'encre', levels: [{ game: 'Interwheel', level: 3, title: 'Everest', description: 'Monter très haut' }, { game: 'Opalus 2', level: 1, title: 'Arc-en-ciel', description: '' }] }
 
 let authStore
 beforeEach(() => {
@@ -48,7 +48,7 @@ test('each skin shows what the player can do', async() => {
   expect(screen.getByText('Verrouillé')).toBeTruthy()
   expect(screen.getByText('Interwheel · Everest')).toBeTruthy()
   expect(screen.getByText('Monter très haut')).toBeTruthy()
-  expect(screen.getByText('Opalus 2 · Niveau 1')).toBeTruthy()
+  expect(screen.getByText('Opalus 2 · Arc-en-ciel')).toBeTruthy()
 })
 
 test('a skin bought is worn at once, two clicks send one purchase', async() => {

@@ -1,0 +1,80 @@
+{
+  "level_resets": {
+    "name": "Levels restarted",
+    "levels": {
+      "1": {
+        "title": "Here we go again",
+        "description": "Restart :target levels."
+      },
+      "2": {
+        "title": "Bad draw",
+        "description": "Restart :target levels."
+      },
+      "3": {
+        "title": "The resetter",
+        "description": "Restart :target levels."
+      }
+    }
+  },
+  "green_paint": {
+    "name": "Green tubes",
+    "levels": {
+      "1": {
+        "title": "Eco-painter",
+        "description": "Colour :target tubes green."
+      },
+      "2": {
+        "title": "Greenwashing",
+        "description": "Colour :target tubes green."
+      },
+      "3": {
+        "title": "To infinity and be-pond",
+        "description": "Colour :target tubes green."
+      }
+    }
+  },
+  "reach_level": {
+    "name": "Level reached",
+    "levels": {
+      "1": {
+        "title": "Octo-oyster",
+        "description": "Reach level :target."
+      },
+      "2": {
+        "title": "Deca-whelk",
+        "description": "Reach level :target."
+      },
+      "3": {
+        "title": "Dodeca-mussel",
+        "description": "Reach level :target."
+      }
+    }
+  },
+  "min_score": {
+    "name": "Minimum score",
+    "levels": {
+      "1": {
+        "title": "Tubu-low",
+        "description": "Finish the run with 200 points."
+      }
+    }
+  },
+  "level_9_chrono_max": {
+    "name": "Level 9 with a full timer",
+    "levels": {
+      "1": {
+        "title": "Dressed to the nines",
+        "description": "Reach level 9 with the timer filled to the maximum."
+      }
+    }
+  },
+  "level_10_without_retry": {
+    "name": "Level 10 without restarting",
+    "levels": {
+      "1": {
+        "title": "Perfect ten",
+        "description": "Reach level 10 without having restarted a level."
+      }
+    }
+  }
+}

@@ -11,7 +11,8 @@ Creer ou modifier les regles serveur d'achievements pour un jeu, puis ajouter le
 
 Les sources Haxe des jeux sont dans `resources/hx/games/`.
 Les rules serveur sont dans `app/Achievements/Rules/Games/`.
-Les achievements seedes sont dans `database/seeders/AchievementsSeeder.php`.
+Les achievements seedes (objectifs et recompenses) sont dans `database/seeders/AchievementsSeeder.php`.
+Leurs textes sont dans `resources/lang/<langue>/achievements/<game_key>.json`, lus par `App\Support\AchievementTexts`.
 
 ## Entrees attendues
 
@@ -38,7 +39,7 @@ Si une information est ambigue, manquante ou contradictoire, demander confirmati
 - La rule principale du jeu doit verifier uniquement les variables demandees par l'utilisateur.
 - Ne pas recalculer le score ou la coherence complete de la partie sauf demande explicite: certains scores sont trop complexes a recalculer.
 - Les rules specifiques d'achievement doivent suivre les conventions existantes du dossier du jeu.
-- Dans les descriptions du seeder, formatter les grands nombres avec des points comme separateurs: `1.000`, `25.000`, `1.000.000`.
+- Les textes d'un succes s'ecrivent dans les fichiers de traduction, en francais et en anglais, jamais dans le seeder ni dans la base (voir « Textes d'un succes »).
 - Ne pas modifier les fichiers generes Haxe/JS pour les achievements serveur sauf si l'utilisateur demande explicitement d'ajouter de nouvelles stats cote jeu.
 
 ## Workflow recommande
@@ -89,24 +90,51 @@ return $this->best($progress, data_get($event->stats, 'w'));
 
 5. Ajouter les achievements au seeder
 
-- Ajouter le jeu (son `game_key`) et ses succes dans la table `ACHIEVEMENTS` de `database/seeders/AchievementsSeeder.php`: un succes par cle, ses paliers dans l'ordre `[target, reward, title, description]`. Les succes communs (`stars`, `paradise_league`) sont crees pour tous les jeux par `run()`.
+- Ajouter le jeu (son `game_key`) et ses succes dans la table `ACHIEVEMENTS` de `database/seeders/AchievementsSeeder.php`: un succes par cle, ses paliers dans l'ordre `[target, reward]`. Les succes communs (`stars`, `paradise_league`) sont crees pour tous les jeux par `run()`.
 
 ```php
 'bactery' => [
     'total_stars' => [
-        [10, 100, 'Admirateur d\'astres', 'Amasser un total de 10 étoiles.'],
-        [100, 500, 'Collectionneur de constellations', 'Amasser un total de 100 étoiles.'],
+        [10, 40],
+        [100, 200],
     ],
 ],
 ```
 
-- Le seeder se relance sur une base existante (bouton admin « Mettre à jour les succès », ou `php artisan db:seed --class=AchievementsSeeder --force`) : il ajoute ce qui manque et met à jour titres, descriptions, seuils et récompenses, sans toucher à la progression des joueurs. Il écrase donc ce qui a été modifié à la main dans l'admin : le seeder est la référence.
+- Le seeder se relance sur une base existante (bouton admin « Mettre à jour les succès », ou `php artisan db:seed --class=AchievementsSeeder --force`) : il ajoute ce qui manque et met à jour seuils et récompenses, sans toucher à la progression des joueurs. Il écrase donc ce qui a été modifié à la main dans l'admin : le seeder est la référence.
 - Il ne supprime rien : un succès ou un palier retiré du seeder reste en base. Renommer une `key` crée un nouveau succès, la progression ne suit pas.
 - Skins de pseudo: le seeder ne connait que les premiers liens (`FIRST_SKINS`), poses a la creation du palier et jamais reecrits: un admin les change ensuite (voir « Skins donnes par un palier »).
 - Deux paliers d'un même succès ne peuvent pas avoir le même `target` (contrainte unique), même le temps d'un échange.
 
-- Utiliser les titres, descriptions, targets et rewards du Sheet, en corrigeant le français: orthographe, accents, espace avant `!` `?` `:` `;` et avant les unites (`500 m`), guillemets « ». Garder les jeux de mots, l'argot voulu et les titres en anglais tels quels.
-- Si une valeur du Sheet est illisible ou incertaine, demander confirmation.
+- Utiliser les targets et rewards du Sheet. Si une valeur est illisible ou incertaine, demander confirmation.
+
+6. Ecrire les textes, en francais **et** en anglais (voir « Textes d'un succes »)
+
+## Textes d'un succes
+
+Les fichiers `resources/lang/<langue>/achievements/<game_key>.json` sont leur seule source: rien dans la base, rien de modifiable dans l'admin, qui les montre en francais. Les succes communs (`stars`, `paradise_league`) sont dans `common.json`, un succes sans jeu dans `site.json`.
+
+```json
+{
+  "total_stars": {
+    "name": "Étoiles amassées",
+    "levels": {
+      "1": { "title": "Admirateur d'astres", "description": "Amasser un total de :target étoiles." }
+    }
+  }
+}
+```
+
+- `name` nomme le succes lui-meme (« Étoiles amassées »), pour l'admin et le catalogue Eternaltwin: les joueurs ne le voient pas sur le site. Court, sans variable, different des autres succes du jeu (« Étoiles » et « Ligue Paradis » sont pris par les communs), avec les mots de `GLOSSARY.md` (« en une run », pas « en une partie »).
+- `:target` est l'objectif du palier, ecrit selon la langue (`3.500` en francais, `3,500` en anglais). L'utiliser partout ou le nombre est l'objectif, et nulle part ailleurs: « Finir une partie en moins de 23 coups » a pour objectif 1, son 23 reste en dur (avec un point ou une virgule selon la langue s'il est grand).
+- `:game` est le nom du jeu. Aucune autre variable.
+- Francais: partir du Sheet, en corrigeant orthographe, accents, espace avant `!` `?` `:` `;` et avant les unites (`500 m`), guillemets « ». Garder les jeux de mots, l'argot voulu et les titres en anglais tels quels.
+- Anglais: a fournir avec chaque nouveau succes (un test le verifie). Orthographe britannique (colour, metres), « run » pour une partie. Adapter les jeux de mots plutot que les traduire mot a mot: « Tubu-low » pour « T'as bu l'eau », « Krusher » pour « Kasseur ». Reprendre les mots des catalogues du jeu (`resources/lang/en/games/`).
+- Un texte sans traduction s'affiche en francais. Un palier sans texte s'affiche avec la cle du succes et son numero.
+- Au plus 100 caracteres pour un titre, 500 pour une description (limites d'Eternaltwin).
+- Cote PHP: `$level->title` et `$level->description` sont dans la langue de la requete; ailleurs, `App\Support\AchievementTexts` avec une langue.
+
+Verifier avec `node scripts/lint-i18n.mjs`, `node --test scripts/lint-i18n.test.mjs` et `AchievementLanguageTest` (chaque succes et palier du seeder a son texte, aucun texte ne vise un palier inexistant).
 
 ## Ajouter des stats a un jeu
 
@@ -194,6 +222,7 @@ La verification minimale attendue est de controler que les fichiers PHP modifies
 ```sh
 php -l app/Achievements/Rules/Games/<GameName>/<Rule>.php
 php -l database/seeders/AchievementsSeeder.php
+node scripts/lint-i18n.mjs
 ```
 
 Si `php` n'est pas disponible localement, indiquer que la verification syntaxique n'a pas pu etre lancee.

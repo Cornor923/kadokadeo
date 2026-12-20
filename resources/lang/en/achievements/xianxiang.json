@@ -1,0 +1,80 @@
+{
+  "total_tiles": {
+    "name": "Tiles destroyed",
+    "levels": {
+      "1": {
+        "title": "First clean-up",
+        "description": "Destroy :target tiles."
+      },
+      "2": {
+        "title": "Board cleaner",
+        "description": "Destroy :target tiles."
+      },
+      "3": {
+        "title": "Tile apocalypse",
+        "description": "Destroy :target tiles."
+      }
+    }
+  },
+  "perfect_neighbours": {
+    "name": "Neighbouring perfect pairs",
+    "levels": {
+      "1": {
+        "title": "Close neighbours",
+        "description": "Match :target perfect pairs side by side."
+      },
+      "2": {
+        "title": "Cheek to cheek",
+        "description": "Match :target perfect pairs side by side."
+      },
+      "3": {
+        "title": "Twinning committee",
+        "description": "Match :target perfect pairs side by side."
+      }
+    }
+  },
+  "perfect_pairs": {
+    "name": "Perfect pairs in one run",
+    "levels": {
+      "1": {
+        "title": "Deca-junction",
+        "description": "Match :target perfect pairs in a single run."
+      },
+      "2": {
+        "title": "Dodeca-pairing",
+        "description": "Match :target perfect pairs in a single run."
+      },
+      "3": {
+        "title": "Tetrakaideca-pairs",
+        "description": "Match :target perfect pairs in a single run."
+      }
+    }
+  },
+  "no_one_point_pair": {
+    "name": "No 1-point pair",
+    "levels": {
+      "1": {
+        "title": "Oh, a round number",
+        "description": "Finish a run without a 1-point pair."
+      }
+    }
+  },
+  "min_score": {
+    "name": "Minimum score",
+    "levels": {
+      "1": {
+        "title": "First (from the bottom)",
+        "description": "Get a score of 21."
+      }
+    }
+  },
+  "perfect_colors": {
+    "name": "Perfect pairs by colour",
+    "levels": {
+      "1": {
+        "title": "Plenty for everyone",
+        "description": "Make at least :target perfect pairs of each colour in a single run."
+      }
+    }
+  }
+}

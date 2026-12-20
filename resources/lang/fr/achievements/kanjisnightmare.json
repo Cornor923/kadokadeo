@@ -1,0 +1,93 @@
+{
+  "total_blue_turtles_killed": {
+    "name": "Tortues bleues tuées",
+    "levels": {
+      "1": {
+        "title": "Ninja vs Tortues",
+        "description": "Tuer un total cumulé de :target tortues bleues."
+      },
+      "2": {
+        "title": "Extinction bleue",
+        "description": "Tuer un total cumulé de :target tortues bleues."
+      },
+      "3": {
+        "title": "Némésis bleue",
+        "description": "Tuer un total cumulé de :target tortues bleues."
+      }
+    }
+  },
+  "turtles_killed": {
+    "name": "Tortues en une run",
+    "levels": {
+      "1": {
+        "title": "Tortue luth",
+        "description": "Tuer :target tortues en une seule partie."
+      },
+      "2": {
+        "title": "Tortue ninja",
+        "description": "Tuer :target tortues en une seule partie."
+      },
+      "3": {
+        "title": "Tortueur",
+        "description": "Tuer :target tortues en une seule partie."
+      }
+    }
+  },
+  "get_hooks": {
+    "name": "Grappins permanents",
+    "levels": {
+      "1": {
+        "title": "Bonus hepta-cool !",
+        "description": "Obtenir 7 grappins permanents en une seule partie."
+      },
+      "2": {
+        "title": "Méthode octo-turbo",
+        "description": "Obtenir 8 grappins permanents en une seule partie."
+      }
+    }
+  },
+  "repair_broken_armor": {
+    "name": "Armure réparée",
+    "levels": {
+      "1": {
+        "title": "Lessive terminée !",
+        "description": "Réparer une armure cassée."
+      }
+    }
+  },
+  "get_three_permanent_opts": {
+    "name": "Bonus permanents",
+    "levels": {
+      "1": {
+        "title": "Opération triforce",
+        "description": "Obtenir :target bonus permanents en même temps."
+      }
+    }
+  },
+  "get_all_permanent_opts": {
+    "name": "Tous les bonus permanents",
+    "levels": {
+      "1": {
+        "title": "Équipement militaire",
+        "description": "Obtenir tous les bonus permanents en même temps."
+      }
+    }
+  },
+  "total_graphins_used": {
+    "name": "Coups de grappin",
+    "levels": {
+      "1": {
+        "title": "Niveau ouistiti",
+        "description": "Utiliser le grappin :target fois."
+      },
+      "2": {
+        "title": "Niveau gibbon",
+        "description": "Utiliser le grappin :target fois."
+      },
+      "3": {
+        "title": "Niveau orang-outan",
+        "description": "Utiliser le grappin :target fois."
+      }
+    }
+  }
+}

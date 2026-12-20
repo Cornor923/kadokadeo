@@ -1,0 +1,80 @@
+{
+  "turrets_killed": {
+    "name": "Tourelles tuées",
+    "levels": {
+      "1": {
+        "title": "Démontage de tourelle",
+        "description": "Tuer :target tourelles."
+      },
+      "2": {
+        "title": "Poussière de tourelle",
+        "description": "Tuer :target tourelles."
+      },
+      "3": {
+        "title": "Syndrome de la Tourelle",
+        "description": "Tuer :target tourelles."
+      }
+    }
+  },
+  "gems_collected": {
+    "name": "Boules de couleur",
+    "levels": {
+      "1": {
+        "title": "Premier collier",
+        "description": "Obtenir :target boules de couleur."
+      },
+      "2": {
+        "title": "Chasseur de perles",
+        "description": "Obtenir :target boules de couleur."
+      },
+      "3": {
+        "title": "Parure légendaire",
+        "description": "Obtenir :target boules de couleur."
+      }
+    }
+  },
+  "flowers_one_game": {
+    "name": "Fleurs en une run",
+    "levels": {
+      "1": {
+        "title": "Désherbage express",
+        "description": "Tuer :target fleurs en une seule partie."
+      },
+      "2": {
+        "title": "Le beau bouquet",
+        "description": "Tuer :target fleurs en une seule partie."
+      },
+      "3": {
+        "title": "Fléau des Pétales",
+        "description": "Tuer :target fleurs en une seule partie."
+      }
+    }
+  },
+  "magmax": {
+    "name": "Magmax",
+    "levels": {
+      "1": {
+        "title": "Maximaxeur",
+        "description": "Faire un Magmax."
+      }
+    }
+  },
+  "both_bonuses": {
+    "name": "Bonus spéciaux",
+    "levels": {
+      "1": {
+        "title": "Armé jusqu'aux dents",
+        "description": "Obtenir les 2 bonus spéciaux en même temps."
+      }
+    }
+  },
+  "kill_order": {
+    "name": "Goutte, fleur, tourelle",
+    "levels": {
+      "1": {
+        "title": "Tri séquentiel",
+        "description": "Tuer dans l'ordre goutte, fleur et tourelle dans un même combo."
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "destroy_lines": {
+    "name": "Lignes détruites",
+    "levels": {
+      "1": {
+        "title": "Paragraphe 2000",
+        "description": "Détruire un total cumulé de :target lignes."
+      },
+      "2": {
+        "title": "Alinéa :target",
+        "description": "Détruire un total cumulé de :target lignes."
+      },
+      "3": {
+        "title": "Ligne :target",
+        "description": "Détruire un total cumulé de :target lignes."
+      }
+    }
+  },
+  "use_calm": {
+    "name": "Bonus « calme »",
+    "levels": {
+      "1": {
+        "title": "Souffle un coup",
+        "description": "Utiliser :target bonus « calme »."
+      },
+      "2": {
+        "title": "Calme raplapla",
+        "description": "Utiliser un total cumulé de :target bonus « calme »."
+      },
+      "3": {
+        "title": "Zénitude attitude",
+        "description": "Utiliser un total cumulé de :target bonus « calme »."
+      }
+    }
+  },
+  "use_psycho": {
+    "name": "Bonus « psycho » en une run",
+    "levels": {
+      "1": {
+        "title": "Upside down",
+        "description": "Utiliser :target bonus « psycho » en une seule partie."
+      },
+      "2": {
+        "title": "Fou furieux",
+        "description": "Utiliser :target bonus « psycho » en une seule partie."
+      },
+      "3": {
+        "title": "The Joker",
+        "description": "Utiliser :target bonus « psycho » en une seule partie."
+      }
+    }
+  },
+  "destroy_ten_lines": {
+    "name": "Lignes d'un coup",
+    "levels": {
+      "1": {
+        "title": "Décimation linéaire",
+        "description": "Détruire :target lignes d'un coup."
+      }
+    }
+  },
+  "clear_grid": {
+    "name": "Grille vidée",
+    "levels": {
+      "1": {
+        "title": "Total reset",
+        "description": "Vider entièrement la grille."
+      }
+    }
+  },
+  "cold_sweats": {
+    "name": "Survie sous le plafond",
+    "levels": {
+      "1": {
+        "title": "Sueurs froides",
+        "description": "Survivre :target secondes alors qu'il y a des pièces jusqu'au plafond."
+      }
+    }
+  },
+  "mafia": {
+    "name": "Gros contrat",
+    "levels": {
+      "1": {
+        "title": "Mafieux",
+        "description": "Réussir un contrat à 8.000 points minimum."
+      }
+    }
+  }
+}

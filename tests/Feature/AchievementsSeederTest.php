@@ -80,13 +80,13 @@ class AchievementsSeederTest extends TestCase
         $game = Game::factory()->create(['name' => 'Xian-Xiang']);
         $this->seed(AchievementsSeeder::class);
         $level = $game->achievements()->where('key', 'total_tiles')->sole()->levels()->where('level', 2)->sole();
-        $seeded = $level->only('reward', 'description', 'title');
-        $level->update(['reward' => 1, 'description' => 'Ancien texte.', 'title' => 'Ancien titre']);
+        $seeded = $level->only('target', 'reward');
+        $level->update(['target' => 1999, 'reward' => 1]);
         $game->achievements()->where('key', 'min_score')->delete();
 
         $this->seed(AchievementsSeeder::class);
 
-        $this->assertSame($seeded, $level->fresh()->only('reward', 'description', 'title'));
+        $this->assertSame($seeded, $level->fresh()->only('target', 'reward'));
         $this->assertSame(1, $game->achievements()->where('key', 'min_score')->count());
     }
 

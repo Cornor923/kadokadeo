@@ -1,0 +1,106 @@
+{
+  "total_buble_destroyed": {
+    "name": "Grains mangés",
+    "levels": {
+      "1": {
+        "title": "Ventre vide",
+        "description": "Manger un total de :target grains."
+      },
+      "2": {
+        "title": "Petit creux",
+        "description": "Manger un total de :target grains."
+      },
+      "3": {
+        "title": "Rassasié",
+        "description": "Manger un total de :target grains."
+      }
+    }
+  },
+  "total_damage_dealt": {
+    "name": "Vies enlevées à Pokepi",
+    "levels": {
+      "1": {
+        "title": "Recrue",
+        "description": "Enlever :target vies au boss Pokepi."
+      },
+      "2": {
+        "title": "Combattant",
+        "description": "Enlever :target vies au boss Pokepi."
+      },
+      "3": {
+        "title": "Assassin",
+        "description": "Enlever :target vies au boss Pokepi."
+      }
+    }
+  },
+  "total_killed_times": {
+    "name": "Pokepi tué",
+    "levels": {
+      "1": {
+        "title": "Maman, j'ai réussi",
+        "description": "Tuer Pokepi :target fois."
+      },
+      "2": {
+        "title": "Pokedead",
+        "description": "Tuer Pokepi :target fois."
+      },
+      "3": {
+        "title": "Pioukepi",
+        "description": "Tuer Pokepi :target fois."
+      }
+    }
+  },
+  "buble_destroyed_in_a_row": {
+    "name": "Grains d'affilée",
+    "levels": {
+      "1": {
+        "title": "Gourmet",
+        "description": "Manger :target grains d'affilée sans toucher le sol."
+      },
+      "2": {
+        "title": "Gourmand",
+        "description": "Manger :target grains d'affilée sans toucher le sol."
+      },
+      "3": {
+        "title": "Glouton",
+        "description": "Manger :target grains d'affilée sans toucher le sol."
+      }
+    }
+  },
+  "combo_500_pts": {
+    "name": "Points en un combo",
+    "levels": {
+      "1": {
+        "title": "Sniper",
+        "description": "Atteindre un combo de :target points."
+      }
+    }
+  },
+  "three_times_outbounds": {
+    "name": "Passages tout en haut",
+    "levels": {
+      "1": {
+        "title": "T'es sûr qu'il y a rien là-haut ?",
+        "description": "Passer tout en haut du monde :target fois dans une même partie."
+      }
+    }
+  },
+  "fastkill_pokepi": {
+    "name": "Pokepi en moins d'une minute",
+    "levels": {
+      "1": {
+        "title": "Ça, c'est fait.",
+        "description": "Tuer Pokepi en moins de 1 minute."
+      }
+    }
+  },
+  "perfect_kill": {
+    "name": "Pokepi sans grain au sol",
+    "levels": {
+      "1": {
+        "title": "Vivacité",
+        "description": "Tuer Pokepi sans qu'aucun grain n'ait éclaté au sol."
+      }
+    }
+  }
+}

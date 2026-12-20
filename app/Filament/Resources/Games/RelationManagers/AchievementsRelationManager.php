@@ -10,6 +10,7 @@ use App\Models\Achievement;
 use App\Models\AchievementLevel;
 use App\Services\SkinService;
 use App\Settings\SkinSettings;
+use App\Support\AchievementTexts;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -18,9 +19,9 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Utilities\Get;
@@ -69,6 +70,7 @@ class AchievementsRelationManager extends RelationManager
                     ->required(),
                 Repeater::make('levels')
                     ->label('Paliers')
+                    ->helperText('Les titres et les descriptions viennent des fichiers de traduction : ils ne se modifient pas ici.')
                     ->relationship('levels')
                     ->schema([
                         TextInput::make('level')
@@ -105,11 +107,14 @@ class AchievementsRelationManager extends RelationManager
                             ->validationMessages(['accepted' => 'Confirmez le don du skin, ou remettez le skin d\'avant.'])
                             ->dehydrated(false)
                             ->columnSpanFull(),
-                        TextInput::make('title')
+                        TextEntry::make('title')
                             ->label('Titre')
-                            ->maxLength(255),
-                        Textarea::make('description')
+                            ->state(fn (?AchievementLevel $record): ?string => $record === null ? null : self::texts()->title($record, AchievementTexts::SOURCE_LANGUAGE))
+                            ->placeholder('Après l\'enregistrement'),
+                        TextEntry::make('description')
                             ->label('Description')
+                            ->state(fn (?AchievementLevel $record): ?string => $record === null ? null : self::texts()->description($record, AchievementTexts::SOURCE_LANGUAGE))
+                            ->placeholder('Aucune')
                             ->columnSpanFull(),
                     ])
                     ->columns(2)
@@ -140,6 +145,9 @@ class AchievementsRelationManager extends RelationManager
                 TextColumn::make('id')
                     ->label('ID')
                     ->sortable(),
+                TextColumn::make('name')
+                    ->label('Nom')
+                    ->state(fn (Achievement $record): string => self::texts()->name($record, AchievementTexts::SOURCE_LANGUAGE)),
                 TextColumn::make('key')
                     ->label('Clé')
                     ->searchable()
@@ -243,6 +251,11 @@ class AchievementsRelationManager extends RelationManager
                 ->success()
                 ->send();
         }
+    }
+
+    private static function texts(): AchievementTexts
+    {
+        return app(AchievementTexts::class);
     }
 
     private static function playersText(int $players, string $one, string $many): string

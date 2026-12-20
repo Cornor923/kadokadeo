@@ -1,0 +1,8 @@
+{
+  "stars": {
+    "name": "Étoiles",
+    "levels": {
+      "1": { "title": "Étoile verte :game", "description": "Obtenir l'étoile verte sur :game." }
+    }
+  }
+}

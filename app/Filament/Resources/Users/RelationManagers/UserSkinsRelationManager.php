@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\UserSkin;
 use App\Services\SkinService;
 use App\Settings\SkinSettings;
+use App\Support\AchievementTexts;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
@@ -170,7 +171,7 @@ class UserSkinsRelationManager extends RelationManager
             return null;
         }
 
-        return ($achievement->game->name ?? 'Tous les jeux').' : '.($level->title ?: $achievement->key)." (palier {$level->level})";
+        return ($achievement->game->name ?? 'Tous les jeux').' : '.app(AchievementTexts::class)->title($level, AchievementTexts::SOURCE_LANGUAGE)." (palier {$level->level})";
     }
 
     private static function enabled(): bool

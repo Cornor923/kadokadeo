@@ -1,0 +1,148 @@
+{
+  "gather_bonus": {
+    "name": "Bonus récupérés",
+    "levels": {
+      "1": {
+        "title": "Cueilleur",
+        "description": "Récupérer un total cumulé de :target bonus."
+      },
+      "2": {
+        "title": "Glaneur",
+        "description": "Récupérer un total cumulé de :target bonus."
+      },
+      "3": {
+        "title": "Collectionneur",
+        "description": "Récupérer un total cumulé de :target bonus."
+      }
+    }
+  },
+  "kill_storks": {
+    "name": "Rebonds sur des cigognes",
+    "levels": {
+      "1": {
+        "title": "Je déteste la faune",
+        "description": "Rebondir un total cumulé de :target fois sur des cigognes."
+      },
+      "2": {
+        "title": "À mort les zozios !",
+        "description": "Rebondir un total cumulé de :target fois sur des cigognes."
+      },
+      "3": {
+        "title": "Hécatombe aviaire",
+        "description": "Rebondir un total cumulé de :target fois sur des cigognes."
+      }
+    }
+  },
+  "wall_jumps": {
+    "name": "Rebonds sur les murs",
+    "levels": {
+      "1": {
+        "title": "Boing",
+        "description": "Rebondir un total cumulé de :target fois sur les murs."
+      },
+      "2": {
+        "title": "Solides ces murs !",
+        "description": "Rebondir un total cumulé de :target fois sur les murs."
+      },
+      "3": {
+        "title": "Plâtrier de père en fils",
+        "description": "Rebondir un total cumulé de :target fois sur les murs."
+      }
+    }
+  },
+  "avoid_boars": {
+    "name": "Marcassins évités",
+    "levels": {
+      "1": {
+        "title": "Ça sent le cochon, non ?",
+        "description": "Éviter un total cumulé de :target marcassins."
+      },
+      "2": {
+        "title": "On n'a pas gardé les cochons ensemble",
+        "description": "Éviter un total cumulé de :target marcassins."
+      },
+      "3": {
+        "title": "Maître de la harde",
+        "description": "Éviter un total cumulé de :target marcassins."
+      }
+    }
+  },
+  "avoid_boars_short": {
+    "name": "Esquives en mini-saut",
+    "levels": {
+      "1": {
+        "title": "Pas folle la guêpe",
+        "description": "Esquiver :target marcassin avec des mini-sauts en une partie."
+      },
+      "2": {
+        "title": "Allez, salto !",
+        "description": "Esquiver :target marcassins avec des mini-sauts en une partie."
+      },
+      "3": {
+        "title": "Ninja 8e dan",
+        "description": "Esquiver :target marcassins avec des mini-sauts en une partie."
+      }
+    }
+  },
+  "kill_streak": {
+    "name": "Cigognes sans toucher le sol",
+    "levels": {
+      "1": {
+        "title": "Floor is lava",
+        "description": "Rebondir sur :target cigognes sans toucher le sol."
+      },
+      "2": {
+        "title": "Expert de la voltige",
+        "description": "Rebondir sur :target cigognes sans toucher le sol."
+      },
+      "3": {
+        "title": "Pilote de la patrouille de France",
+        "description": "Rebondir sur :target cigognes sans toucher le sol."
+      }
+    }
+  },
+  "no_stork_kill_score": {
+    "name": "Score sans tuer de cigognes",
+    "levels": {
+      "1": {
+        "title": "Amoureux de la faune",
+        "description": "Atteindre :target points sans tuer de cigognes."
+      },
+      "2": {
+        "title": "Peace and love",
+        "description": "Atteindre :target points sans tuer de cigognes."
+      },
+      "3": {
+        "title": "Vegan",
+        "description": "Atteindre :target points sans tuer de cigognes."
+      }
+    }
+  },
+  "bonus_streak": {
+    "name": "Bonus en un saut",
+    "levels": {
+      "1": {
+        "title": "Regarde comme je saute bien",
+        "description": "Récupérer :target bonus en un saut sans rebondir sur des cigognes."
+      }
+    }
+  },
+  "last_kill_count": {
+    "name": "Dernière cigogne en vie",
+    "levels": {
+      "1": {
+        "title": "Allez, on arrête de spawn là",
+        "description": "Tuer la dernière cigogne en vie :target fois dans la même partie."
+      }
+    }
+  },
+  "fly_streak": {
+    "name": "Temps en l'air",
+    "levels": {
+      "1": {
+        "title": "I believe I can fly",
+        "description": "Rester :target secondes en l'air."
+      }
+    }
+  }
+}

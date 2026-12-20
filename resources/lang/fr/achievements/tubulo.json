@@ -1,0 +1,80 @@
+{
+  "level_resets": {
+    "name": "Niveaux redémarrés",
+    "levels": {
+      "1": {
+        "title": "On recommence",
+        "description": "Redémarrer :target niveaux."
+      },
+      "2": {
+        "title": "Mauvaise pioche",
+        "description": "Redémarrer :target niveaux."
+      },
+      "3": {
+        "title": "Le réinitialiseur",
+        "description": "Redémarrer :target niveaux."
+      }
+    }
+  },
+  "green_paint": {
+    "name": "Tubes verts",
+    "levels": {
+      "1": {
+        "title": "Peintre écolo",
+        "description": "Colorer :target tubes en vert."
+      },
+      "2": {
+        "title": "Greenwashing",
+        "description": "Colorer :target tubes en vert."
+      },
+      "3": {
+        "title": "Vert l'infini et l'eau verdâtre",
+        "description": "Colorer :target tubes en vert."
+      }
+    }
+  },
+  "reach_level": {
+    "name": "Niveau atteint",
+    "levels": {
+      "1": {
+        "title": "Octo-huître",
+        "description": "Atteindre le niveau :target."
+      },
+      "2": {
+        "title": "Déca-bulot",
+        "description": "Atteindre le niveau :target."
+      },
+      "3": {
+        "title": "Dodéca-moule",
+        "description": "Atteindre le niveau :target."
+      }
+    }
+  },
+  "min_score": {
+    "name": "Score minimal",
+    "levels": {
+      "1": {
+        "title": "T'as bu l'eau",
+        "description": "Finir la partie avec 200 points."
+      }
+    }
+  },
+  "level_9_chrono_max": {
+    "name": "Niveau 9 au chrono plein",
+    "levels": {
+      "1": {
+        "title": "Neuf comme un sou",
+        "description": "Atteindre le niveau 9 en ayant le chronomètre rempli au max."
+      }
+    }
+  },
+  "level_10_without_retry": {
+    "name": "Niveau 10 sans redémarrer",
+    "levels": {
+      "1": {
+        "title": "Dix de der",
+        "description": "Atteindre le niveau 10 sans avoir redémarré de niveau."
+      }
+    }
+  }
+}

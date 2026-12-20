@@ -1,0 +1,89 @@
+{
+  "total_km": {
+    "name": "Kilometres driven",
+    "levels": {
+      "1": {
+        "title": "Running in",
+        "description": "Drive a total of :target km."
+      },
+      "2": {
+        "title": "Oil change",
+        "description": "Drive a total of :target km."
+      },
+      "3": {
+        "title": "MOT test",
+        "description": "Drive a total of :target km."
+      }
+    }
+  },
+  "ride_on_oil": {
+    "name": "Oil slicks",
+    "levels": {
+      "1": {
+        "title": "I slipped, boss",
+        "description": "Drive over :target oil slicks in one run."
+      },
+      "2": {
+        "title": "Sliding sports",
+        "description": "Drive over :target oil slicks in one run."
+      },
+      "3": {
+        "title": "Passion for drifting",
+        "description": "Drive over :target oil slicks in one run."
+      }
+    }
+  },
+  "ride_on_heal": {
+    "name": "Repair bonuses",
+    "levels": {
+      "1": {
+        "title": "Insured",
+        "description": "Pick up :target repair bonuses in one run."
+      },
+      "2": {
+        "title": "Compensated",
+        "description": "Pick up :target repair bonuses in one run."
+      },
+      "3": {
+        "title": "Premium doubled",
+        "description": "Pick up :target repair bonuses in one run."
+      }
+    }
+  },
+  "risk_taker": {
+    "name": "Times off the track",
+    "levels": {
+      "1": {
+        "title": "Road hog",
+        "description": "Go off the track :target times without dying in one run."
+      }
+    }
+  },
+  "pilot": {
+    "name": "Distance without damage",
+    "levels": {
+      "1": {
+        "title": "Racing driver",
+        "description": "Drive :target km without a scratch."
+      }
+    }
+  },
+  "autobhan": {
+    "name": "Time at full speed",
+    "levels": {
+      "1": {
+        "title": "Autobahn",
+        "description": "Drive at more than 230 km/h for at least :target seconds in a row without going off the track."
+      }
+    }
+  },
+  "second_life": {
+    "name": "Life recovery",
+    "levels": {
+      "1": {
+        "title": "Second life",
+        "description": "Drop below 5% life, then climb back to the maximum."
+      }
+    }
+  }
+}
