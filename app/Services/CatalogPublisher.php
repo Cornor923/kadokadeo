@@ -7,7 +7,6 @@ use App\Models\EtwinCatalogState;
 use App\Settings\EternaltwinSettings;
 use App\Settings\SiteSettings;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -18,9 +17,6 @@ use RuntimeException;
  */
 class CatalogPublisher
 {
-    // (Eternaltwin lists everything there is to fix)
-    private const MAX_DETAILS = 100;
-
     public function __construct(
         private readonly AchievementCatalog $catalog,
         private readonly EtwinActivityApi $api,
@@ -82,10 +78,10 @@ class CatalogPublisher
         if ($response->serverError()) {
             report(new RuntimeException("Eternaltwin answered HTTP {$response->status()} to the catalogue of the achievements"));
 
-            return $this->finish(CatalogResult::UNREACHABLE, $stats, self::errorOf($response));
+            return $this->finish(CatalogResult::UNREACHABLE, $stats, EtwinActivityApi::errorOf($response));
         }
 
-        return $this->finish(CatalogResult::REFUSED, $stats, self::errorOf($response), self::detailsOf($response));
+        return $this->finish(CatalogResult::REFUSED, $stats, EtwinActivityApi::errorOf($response), EtwinActivityApi::detailsOf($response));
     }
 
     /**
@@ -130,20 +126,5 @@ class CatalogPublisher
     private static function countGoals(array $stats): int
     {
         return array_sum(array_map(fn (array $stat) => count($stat['goals']), $stats));
-    }
-
-    private static function errorOf(Response $response): string
-    {
-        $error = $response->json('error');
-
-        return "HTTP {$response->status()}".(is_string($error) ? " : {$error}" : '');
-    }
-
-    /** @return list<string> */
-    private static function detailsOf(Response $response): array
-    {
-        $details = $response->json('details');
-
-        return array_slice(array_values(array_filter(is_array($details) ? $details : [], is_string(...))), 0, self::MAX_DETAILS);
     }
 }

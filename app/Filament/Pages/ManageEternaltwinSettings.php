@@ -3,8 +3,11 @@
 namespace App\Filament\Pages;
 
 use App\Enums\CatalogResult;
+use App\Enums\EtwinProgressStatus;
 use App\Filament\Concerns\WarnsWhenAchievementsDisabled;
 use App\Models\EtwinCatalogState;
+use App\Models\EtwinPlayerProgress;
+use App\Models\EtwinProgressState;
 use App\Services\AchievementCatalog;
 use App\Services\CatalogPublisher;
 use App\Settings\EternaltwinSettings;
@@ -19,7 +22,8 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use UnitEnum;
 
-// what the site sends to Eternaltwin: the catalogue of the achievements, and what became of its last sending
+// what the site sends to Eternaltwin: the catalogue of the achievements and the progress of the players, and what became of their
+// last sending
 class ManageEternaltwinSettings extends SettingsPage
 {
     use WarnsWhenAchievementsDisabled;
@@ -40,6 +44,7 @@ class ManageEternaltwinSettings extends SettingsPage
     public function form(Schema $schema): Schema
     {
         $state = fn (): EtwinCatalogState => EtwinCatalogState::current();
+        $progress = fn (): EtwinProgressState => EtwinProgressState::current();
 
         ['stats' => $stats, 'goals' => $goals] = app(AchievementCatalog::class)->size();
 
@@ -66,7 +71,7 @@ class ManageEternaltwinSettings extends SettingsPage
                             ->helperText(self::limitWarning($goals, AchievementCatalog::MAX_GOALS)),
                     ]),
 
-                Section::make('Dernier envoi')
+                Section::make('Dernier envoi du catalogue')
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
@@ -102,6 +107,60 @@ class ManageEternaltwinSettings extends SettingsPage
                             ->visible(fn () => ($state()->details ?? []) !== [])
                             ->columnSpanFull(),
                     ]),
+
+                Section::make('Progression des joueurs')
+                    ->columnSpanFull()
+                    ->schema([
+                        Toggle::make('progress_enabled')
+                            ->label('Envoyer la progression des joueurs à Eternaltwin')
+                            ->helperText('Chaque minute celle des joueurs qui ont avancé, chaque nuit celle de tous, dans les succès du dernier catalogue accepté. Eternaltwin débloque les paliers sur leur profil, et les annonce, sauf ceux du premier envoi. Désactivée : rien n\'est envoyé ni effacé, même pour un joueur banni, jusqu\'à la réactivation ; après plus de 24 heures, les paliers atteints entre-temps ne sont pas annoncés.'),
+                    ]),
+
+                Section::make('Dernier envoi de la progression')
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->schema([
+                        TextEntry::make('progress_result')
+                            ->label('Dernier passage')
+                            ->state(fn () => $progress()->result)
+                            ->badge()
+                            ->placeholder('Aucun envoi'),
+                        TextEntry::make('progress_attempted_at')
+                            ->label('Date du dernier passage')
+                            ->state(fn () => $progress()->attempted_at)
+                            ->dateTime('d/m/Y H:i:s')
+                            ->placeholder('—'),
+                        TextEntry::make('progress_sent')
+                            ->label('Dernier envoi')
+                            ->state(fn () => $progress()->sent_at === null ? null : self::sentPlayers($progress()))
+                            ->placeholder('—')
+                            ->helperText('Inconnus d\'Eternaltwin : jamais connectés par ce site, ou consentement retiré.'),
+                        TextEntry::make('progress_sent_at')
+                            ->label('Date du dernier envoi')
+                            ->state(fn () => $progress()->sent_at)
+                            ->dateTime('d/m/Y H:i:s')
+                            ->placeholder('—'),
+                        TextEntry::make('progress_waiting')
+                            ->label('Joueurs en attente')
+                            ->state(fn () => self::waitingPlayers()),
+                        TextEntry::make('progress_all_sent_at')
+                            ->label('Dernier envoi de tous les joueurs')
+                            ->state(fn () => $progress()->all_sent_at)
+                            ->dateTime('d/m/Y H:i:s')
+                            ->placeholder('Aucun'),
+                        TextEntry::make('progress_error')
+                            ->label('Dernière erreur')
+                            ->state(fn () => $progress()->failed_at?->format('d/m/Y H:i:s').' : '.$progress()->error)
+                            ->color('danger')
+                            ->visible(fn () => $progress()->error !== null)
+                            ->columnSpanFull(),
+                        TextEntry::make('progress_details')
+                            ->label('Détail du refus')
+                            ->state(fn () => $progress()->details)
+                            ->bulleted()
+                            ->visible(fn () => ($progress()->details ?? []) !== [])
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 
@@ -109,7 +168,7 @@ class ManageEternaltwinSettings extends SettingsPage
     {
         return [
             Action::make('publish')
-                ->label('Publier maintenant')
+                ->label('Publier le catalogue')
                 ->icon(Heroicon::OutlinedCloudArrowUp)
                 ->requiresConfirmation()
                 ->modalHeading('Publier le catalogue')
@@ -124,6 +183,18 @@ class ManageEternaltwinSettings extends SettingsPage
                         ->send();
                 }),
         ];
+    }
+
+    private static function sentPlayers(EtwinProgressState $state): string
+    {
+        return "{$state->sent_count} joueur(s) envoyé(s), {$state->unknown_count} inconnu(s) d'Eternaltwin, {$state->erased_count} effacé(s)";
+    }
+
+    private static function waitingPlayers(): string
+    {
+        $count = fn (EtwinProgressStatus $status): int => EtwinPlayerProgress::query()->where('status', $status)->count();
+
+        return "{$count(EtwinProgressStatus::PENDING)} à envoyer de nouveau, {$count(EtwinProgressStatus::TO_ERASE)} à effacer, {$count(EtwinProgressStatus::REFUSED)} refusé(s)";
     }
 
     private static function ofLimit(int $count, int $max): string

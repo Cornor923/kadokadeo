@@ -10,6 +10,7 @@ use App\Console\Commands\PublishEtwinCatalog;
 use App\Console\Commands\ReapVerifierBrowsers;
 use App\Console\Commands\ResetDailyGames;
 use App\Console\Commands\ResolveClanAttacks;
+use App\Console\Commands\SendEtwinProgress;
 use App\Console\Commands\UpdateGeoIpDatabase;
 use App\Models\ReplayVerification;
 use App\Models\SiteVisit;
@@ -39,3 +40,7 @@ Schedule::command(ReapVerifierBrowsers::class)->everyFiveMinutes()->withoutOverl
 // the catalogue of the achievements, sent to Eternaltwin when it changed (in the background: a slow Eternaltwin delays no other
 // command)
 Schedule::command(PublishEtwinCatalog::class)->hourly()->withoutOverlapping(10)->runInBackground();
+// the progress of the players that changed, then everything every night (two passes never run at once, but the lock is in
+// App\Services\ProgressSender: the nightly one waits for the other, instead of being skipped)
+Schedule::command(SendEtwinProgress::class)->everyMinute()->runInBackground();
+Schedule::command(SendEtwinProgress::class, ['--all'])->dailyAt('03:30')->runInBackground();

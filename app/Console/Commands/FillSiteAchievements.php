@@ -5,8 +5,10 @@ namespace App\Console\Commands;
 use App\Models\User;
 use App\Services\AchievementService;
 use App\Services\PeriodClosure;
+use App\Services\ProgressSender;
 use App\Settings\SiteSettings;
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 
 // The achievements of the site filled from the history of the players, their levels paid without a notification
 // (AchievementService::fillSite): once seeded, and after a time with the achievements turned off. Run again, it only adds what
@@ -30,7 +32,7 @@ class FillSiteAchievements extends Command
     /**
      * Execute the console command.
      */
-    public function handle(AchievementService $achievements, SiteSettings $settings, PeriodClosure $closure): int
+    public function handle(AchievementService $achievements, SiteSettings $settings, PeriodClosure $closure, ProgressSender $sender): int
     {
         if (!$settings->achievements_enabled) {
             $this->error('Les succès sont désactivés : rien n\'est rempli ni payé.');
@@ -54,9 +56,19 @@ class FillSiteAchievements extends Command
 
             return self::FAILURE;
         }
+        // (Eternaltwin does not tell these levels either)
+        $sending = $sender->lock(3600);
         try {
+            $sending->block(60);
+            $sender->importSiteAgain();
+
             return $this->fill($achievements);
+        } catch (LockTimeoutException) {
+            $this->error('Un envoi à Eternaltwin est en cours.');
+
+            return self::FAILURE;
         } finally {
+            $sending->release();
             $lock->release();
         }
     }

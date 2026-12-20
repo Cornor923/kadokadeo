@@ -17,6 +17,9 @@ class EtwinActivityApi
 
     private const TIMEOUT = 30;
 
+    // (Eternaltwin lists everything there is to fix)
+    private const MAX_DETAILS = 100;
+
     /**
      * Replaces the whole catalogue: 204 once accepted.
      *
@@ -27,6 +30,46 @@ class EtwinActivityApi
     public function putCatalog(array $stats): Response
     {
         return $this->client()->put('catalog', ['stats' => $stats]);
+    }
+
+    /**
+     * The values of at most 100 players, totals by achievement: the levels they reach are unlocked, without telling anybody
+     * when silent. 200 with a status by player, 422 for the whole call when one achievement is not in the catalogue.
+     *
+     * @param  array<string, non-empty-array<string, int>>  $statsByPlayer  by Eternaltwin id
+     *
+     * @throws ConnectionException
+     */
+    public function postStats(array $statsByPlayer, bool $silent): Response
+    {
+        $items = array_map(fn (string $id, array $stats) => ['user_id' => $id, 'stats' => $stats], array_keys($statsByPlayer), $statsByPlayer);
+
+        return $this->client()->post('stats', ['silent' => $silent, 'items' => $items]);
+    }
+
+    /**
+     * Everything the site said about a player: 204, even when there was nothing.
+     *
+     * @throws ConnectionException
+     */
+    public function deleteUser(string $etwinId): Response
+    {
+        return $this->client()->delete("users/{$etwinId}");
+    }
+
+    public static function errorOf(Response $response): string
+    {
+        $error = $response->json('error');
+
+        return "HTTP {$response->status()}".(is_string($error) ? " : {$error}" : '');
+    }
+
+    /** @return list<string> */
+    public static function detailsOf(Response $response): array
+    {
+        $details = $response->json('details');
+
+        return array_slice(array_values(array_filter(is_array($details) ? $details : [], is_string(...))), 0, self::MAX_DETAILS);
     }
 
     // whom the site speaks for, and where: what one Eternaltwin accepted says nothing of another (a database copied elsewhere)
@@ -41,7 +84,7 @@ class EtwinActivityApi
             ->withBasicAuth((string) config('services.etwin.oauthId'), (string) config('services.etwin.oauthSecret'))
             ->acceptJson()
             ->asJson()
-            // (a redirected PUT would become a GET)
+            // (a redirected PUT or POST would become a GET)
             ->withoutRedirecting()
             ->connectTimeout(self::CONNECT_TIMEOUT)
             ->timeout(self::TIMEOUT);

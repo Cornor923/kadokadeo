@@ -159,6 +159,15 @@ Les succes montres par le site (`Achievement::shown()`) sont publies chaque heur
 - Limites: 500 succes et 2 000 paliers. La page admin previent a 90 %; au-dela, rien n'est envoye.
 - Une nouvelle langue est publiee si elle est dans `AchievementCatalog::LOCALES` (les langues d'Eternaltwin).
 
+## Progression envoyee a Eternaltwin
+
+`App\Services\ProgressSender` envoie la progression des joueurs (`current_value`, des totaux) dans les succes du dernier catalogue accepte: chaque minute les joueurs dont une progression a change, chaque nuit tous (`kado:etwin:send-progress`, `--all`). Eteint par defaut, meme page admin. Une rule n'a rien a faire.
+
+- Rien n'est signale par les runs: chaque passage compare la progression a `etwin_player_progress`, ce qu'Eternaltwin peut avoir (ecrit avant chaque appel). Ce qui a rate est donc refait au passage suivant.
+- Chez Eternaltwin un palier debloque reste. Palier perdu (valeur envoyee au-dessus d'un objectif, valeur actuelle en dessous) ou joueur banni: ses donnees y sont effacees, puis renvoyees sans annonce s'il n'est pas banni. Une run recomptee (`correctRunStats`) qui garde le palier n'efface rien.
+- Les paliers sont annonces au joueur et a ses amis, sauf un passe envoye d'un coup: premier envoi, succes nouveaux dans le catalogue, joueur efface ou inconnu jusque-la, envoi de nuit, `kado:achievements:fill-site`, plus de 24 heures sans envoi.
+- Une progression modifiee sans Eloquent (`DB::table`) doit mettre `updated_at` a jour; une progression supprimee n'est vue que la nuit.
+
 ## Ajouter des stats a un jeu
 
 Quand un succes demande une stat que le jeu n'envoie pas encore, il faut modifier le jeu sans changer son comportement: un replay doit donner exactement le meme resultat.

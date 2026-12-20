@@ -11,6 +11,10 @@ class EternaltwinSettings extends Settings
     // Eternaltwin keeps the last one
     public bool $catalog_enabled;
 
+    // the progress of the players (App\Services\ProgressSender), sent every minute when it changed. Off: nothing is sent nor
+    // erased, Eternaltwin keeps what it has
+    public bool $progress_enabled;
+
     public static function group(): string
     {
         return 'eternaltwin';

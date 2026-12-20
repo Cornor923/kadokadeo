@@ -6,6 +6,7 @@ use App\Enums\KadoPointReason;
 use App\Jobs\VerifyRunReplay;
 use App\Models\Achievement;
 use App\Models\AchievementLevel;
+use App\Models\EtwinProgressState;
 use App\Models\Game;
 use App\Models\League;
 use App\Models\LeagueMembership;
@@ -17,6 +18,7 @@ use App\Models\UserAchievementProgress;
 use App\Models\UserNotification;
 use App\Services\ModerationService;
 use App\Services\PeriodClosure;
+use App\Services\ProgressSender;
 use App\Services\RunOutcome;
 use App\Services\SkinService;
 use App\Settings\SiteSettings;
@@ -308,6 +310,18 @@ class SiteAchievementsTest extends TestCase
         $this->artisan('kado:achievements:fill-site')->assertSuccessful();
 
         $this->assertSame(600, $this->points());
+    }
+
+    // the levels filled are the past of the players: App\Services\ProgressSender imports them silently
+    public function test_the_fill_is_not_told_by_eternaltwin(): void
+    {
+        $this->finishBefore(self::GREEN);
+        EtwinProgressState::current()->fill(['imported_keys' => ['alchimie.stars', 'site.green_stars']])->save();
+
+        $this->artisan('kado:achievements:fill-site')->assertSuccessful();
+
+        $this->assertSame(['alchimie.stars'], EtwinProgressState::current()->imported_keys);
+        $this->assertTrue(app(ProgressSender::class)->lock()->get());
     }
 
     public function test_nothing_is_filled_while_the_achievements_are_off_and_nothing_is_lost(): void
