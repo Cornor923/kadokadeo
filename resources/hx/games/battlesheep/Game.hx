@@ -270,6 +270,8 @@ class Game extends Sprite implements kado.GameInterface {
 		var h = 16;
 
 		tiles = new SpriteLib(Tex.one("tiles"));
+		// (the auras of the animals leaving a skating rink or a drinking trough: mt.fx.Radiate at every frame on each of them)
+		tiles.bakeColours = true;
 		tiles.setDefaultCenter(0.5, 0.5);
 		tiles.setUnit(w, h);
 
@@ -1356,6 +1358,8 @@ class Game extends Sprite implements kado.GameInterface {
 		if (spots != null)
 			for (s in spots)
 				s.unselect();
+		if (tiles != null)
+			tiles.disposeColours();
 		resetStatics();
 		node.mask = null;
 		if (gameMask.parent != null)

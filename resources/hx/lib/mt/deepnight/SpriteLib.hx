@@ -410,6 +410,8 @@ class DSprite extends arkadeo.Sprite {
 	public var centerY:Float;
 
 	var bmp:arkadeo.Bitmap;
+	// (SpriteLib.bakeColours) the colour transform drawn in the frame instead of a filter (applyColour)
+	var bakedColour:Null<arkadeo.ColorTransform>;
 
 	var animStep:Int;
 	var animCpt:Float;
@@ -471,9 +473,74 @@ class DSprite extends arkadeo.Sprite {
 			return;
 		}
 		var r = lib.getRectangle(libGroup, frame);
-		bmp.setTexture(lib.getTexture(libGroup, frame), r.width, r.height);
+		var t:Dynamic = bakedColour != null ? lib.getColourTexture(libGroup, frame, bakedColour) : lib.getTexture(libGroup, frame);
+		// (no room left for the colours of the sheet: the filter)
+		if (t == null) {
+			applyColour();
+			return;
+		}
+		bmp.setTexture(t, r.width, r.height);
 		bmp.x = Std.int(-centerX * r.width);
 		bmp.y = Std.int(-centerY * r.height);
+	}
+
+	// A colour transform with colour offsets is a ColorMatrixFilter (DisplayObject.applyColour): a filter pass for each
+	// sprite at each display, a new filter at each change (Battle Sheep: mt.fx.Radiate at every frame on the hundreds of
+	// animals leaving a skating rink or a drinking trough). With SpriteLib.bakeColours, the frame drawn once through the
+	// same filter into a texture of the SpriteLib, shared by every sprite showing that frame in that colour: the same
+	// pixels, and the sprites drawn in one batch. Kept as a filter when the sprite shows more than its frame (another
+	// child, filters, a blend mode), its colour on them all, or while it is shown faded (the filter colours the frame drawn
+	// with its alpha: a colour above white stays brighter, the animals fading out at the end of a level): its alpha, the
+	// one of the previous Flash frame and the one shown at the previous step (the displays between them interpolate).
+	override function applyColour() {
+		bakedColour = null;
+		if (bakes()) {
+			bakedColour = ct;
+			node.tint = 0xFFFFFF;
+			if (ctFilter != null) {
+				ctFilter = null;
+				pixiFilters();
+			}
+		} else
+			super.applyColour();
+		redraw();
+	}
+
+	function bakes():Bool {
+		var c = ct;
+		return lib != null && lib.bakeColours && !lib.coloursFull && c != null && (c.redOffset != 0 || c.greenOffset != 0 || c.blueOffset != 0)
+			&& valpha >= 1 && oalpha >= 1 && node._curState.alpha >= 1 && children.length == 1 && flts.length == 0
+			&& blend == arkadeo.BlendMode.NORMAL;
+	}
+
+	// (the colour drawn again when it changes between the frame and the filter)
+	inline function checkBake() {
+		if (bakes() != (bakedColour != null))
+			applyColour();
+	}
+
+	override function set_alpha(v:Float) {
+		super.set_alpha(v);
+		checkBake();
+		return v;
+	}
+
+	override public function addChildAt(o:arkadeo.DisplayObject, i:Int):arkadeo.DisplayObject {
+		super.addChildAt(o, i);
+		checkBake();
+		return o;
+	}
+
+	override function set_filters(f:Array<arkadeo.BitmapFilter>) {
+		super.set_filters(f);
+		checkBake();
+		return f;
+	}
+
+	override function set_blendMode(b:arkadeo.BlendMode) {
+		super.set_blendMode(b);
+		checkBake();
+		return b;
 	}
 
 	public inline function getFrame() {
@@ -602,6 +669,20 @@ class SpriteLib {
 	var frameRandDraw:Map<String, Array<Int>>;
 	var textures:Map<String, Array<Dynamic>>;
 
+	// the colour transforms with colour offsets of its sprites drawn in their frames (DSprite.applyColour), on pages of
+	// COLOUR_PAGE x COLOUR_PAGE texels of the sheet, at most COLOUR_PAGES (then the filters again: coloursFull)
+	public var bakeColours:Bool;
+	public var coloursFull(default, null):Bool;
+
+	static inline var COLOUR_PAGE = 512;
+	static inline var COLOUR_PAGES = 8;
+
+	var colours:Map<String, Dynamic>;
+	var colourPages:Array<Dynamic>;
+	var colourX:Int;
+	var colourY:Int;
+	var colourRow:Int;
+
 	public var defaultCenterX:Float;
 	public var defaultCenterY:Float;
 
@@ -610,6 +691,11 @@ class SpriteLib {
 
 	public function new(sheet:Dynamic) {
 		base = Std.isOfType(sheet, arkadeo.BitmapData) ? (cast sheet : arkadeo.BitmapData).getTexture() : sheet;
+		bakeColours = false;
+		coloursFull = false;
+		colours = new Map();
+		colourPages = [];
+		colourX = colourY = colourRow = 0;
 		groups = new Map();
 		anims = new Map();
 		frameRandDraw = new Map();
@@ -704,6 +790,78 @@ class SpriteLib {
 			a[frame] = t;
 		}
 		return t;
+	}
+
+	// the frame k of the group through the colour transform c (its multipliers and offsets, the alpha apart: the matrix of
+	// DisplayObject.applyColour), drawn by PIXI's ColorMatrixFilter at the resolution of the sheet into a page, at the place
+	// of a frame of the same size: the same texture coordinates as the frame (sheetPart). Made once for every colour (the
+	// colours of mt.fx.Radiate come back at each turn: the same key, to 1e-6); null when the pages are full
+	public function getColourTexture(k:String, frame:Int, c:arkadeo.ColorTransform):Dynamic {
+		var key = k + "/" + frame + "/" + colourKey(c.redMultiplier) + "/" + colourKey(c.greenMultiplier) + "/" + colourKey(c.blueMultiplier) + "/"
+			+ colourKey(c.redOffset) + "/" + colourKey(c.greenOffset) + "/" + colourKey(c.blueOffset);
+		var t = colours.get(key);
+		if (t != null)
+			return t;
+		var src:Dynamic = getTexture(k, frame);
+		var trim:Dynamic = src.trim;
+		// (nothing drawn: an empty part of the sheet)
+		if (trim == null || trim.width <= 0 || trim.height <= 0)
+			return src;
+		// (a texel between two frames)
+		var w = Math.ceil(src.orig.width) + 1, h = Math.ceil(src.orig.height) + 1;
+		if (w > COLOUR_PAGE || h > COLOUR_PAGE) {
+			coloursFull = true;
+			return null;
+		}
+		if (colourX + w > COLOUR_PAGE) {
+			colourX = 0;
+			colourY += colourRow;
+			colourRow = 0;
+		}
+		if (colourPages.length == 0 || colourY + h > COLOUR_PAGE) {
+			if (colourPages.length == COLOUR_PAGES) {
+				coloursFull = true;
+				return null;
+			}
+			var bt:Dynamic = src.baseTexture;
+			colourPages.push(js.Syntax.code("PIXI.RenderTexture.create({width: {0}, height: {0}, scaleMode: {1}, resolution: {2}})", COLOUR_PAGE, bt.scaleMode,
+				bt.resolution));
+			colourX = colourY = colourRow = 0;
+		}
+		var page:Dynamic = colourPages[colourPages.length - 1];
+		var f:Dynamic = new arkadeo.ColorMatrixFilter([
+			c.redMultiplier, 0, 0, 0, c.redOffset,
+			0, c.greenMultiplier, 0, 0, c.greenOffset,
+			0, 0, c.blueMultiplier, 0, c.blueOffset,
+			0, 0, 0, 1, 0
+		]).toPixi();
+		f.resolution = page.baseTexture.resolution;
+		var s:Dynamic = js.Syntax.code("new PIXI.Sprite({0})", src);
+		s.position.set(colourX, colourY);
+		s.filters = [f];
+		var renderer:Dynamic = kado.KadoKadeoManager.kkm.renderer;
+		renderer.render(s, {renderTexture: page, clear: false});
+		s.destroy();
+		t = js.Syntax.code("new PIXI.Texture({0}.baseTexture, new PIXI.Rectangle({1} + {3}.x, {2} + {3}.y, {3}.width, {3}.height), {4}.orig.clone(), {3}.clone())",
+			page, colourX, colourY, trim, src);
+		colours.set(key, t);
+		colourX += w;
+		colourRow = Std.int(Math.max(colourRow, h));
+		return t;
+	}
+
+	static inline function colourKey(v:Float):Float {
+		return Math.round(v * 1e6);
+	}
+
+	// the pages of the colours (the end of the game)
+	public function disposeColours() {
+		for (p in colourPages)
+			p.destroy(true);
+		colourPages = [];
+		colours = new Map();
+		coloursFull = false;
+		colourX = colourY = colourRow = 0;
 	}
 
 	// the part r of the sheet (in the space of its original frame: the trim of a packed frame kept, nothing where the
