@@ -221,6 +221,9 @@ spiroule.Game
 -js ./resources/js/games/julianus.js
 julianus.Game
 --next
+-js ./resources/js/games/overdrive.js
+overdrive.Game
+--next
 -js ./resources/js/games/oursouinvader.js
 oursouinvader.Game
 --next
