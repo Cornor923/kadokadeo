@@ -784,6 +784,9 @@ class BitmapData {
 			tex.destroy(true);
 		canvas = null;
 		ctx = null;
+		if (scrollRt != null)
+			scrollRt.destroy(true);
+		scrollRt = null;
 		tex = null;
 		_imgData = null;
 		ints = null;
@@ -952,6 +955,52 @@ class BitmapData {
 		}
 		g.destroy();
 	}
+
+	// Flash scroll: the picture moved by (dx, dy) in its box, the pixels it leaves behind kept (a road that comes towards the
+	// player, Overdrive: moved by a row, the new row drawn over the one left at the top). On the GPU it is drawn into a second
+	// RenderTexture that takes the place of the first one, one render: a texture taken from getTexture before is not this
+	// picture any more
+	public function scroll(dx:Int, dy:Int):Void {
+		if (dx == 0 && dy == 0)
+			return;
+		flushQueues();
+		if (ints != null) {
+			cpuCopy(this, rect, new Point(dx, dy), null, null, false);
+			return;
+		}
+		toGpu();
+		if (scrollRt == null)
+			scrollRt = newRt(width, height);
+		// the moved picture and the bands it does not cover: side by side, so that they replace what the texture had
+		var w = width - Std.int(Math.abs(dx)), h = height - Std.int(Math.abs(dy));
+		var c = new pixi.core.display.Container();
+		inline function piece(x:Int, y:Int, w:Int, h:Int, toX:Int, toY:Int) {
+			if (w > 0 && h > 0) {
+				var s = new pixi.core.sprites.Sprite(subTexture(rt, new Rectangle(x, y, w, h)));
+				s.x = toX;
+				s.y = toY;
+				untyped c.addChild(s);
+			}
+		}
+		var x = dx > 0 ? dx : 0, y = dy > 0 ? dy : 0;
+		if (w > 0 && h > 0) {
+			piece(x - dx, y - dy, w, h, x, y);
+			piece(0, dy > 0 ? 0 : h, width, height - h, 0, dy > 0 ? 0 : h);
+			piece(dx > 0 ? 0 : w, y, width - w, h, dx > 0 ? 0 : w, y);
+		} else
+			piece(0, 0, width, height, 0, 0);
+		renderer().render(c, {renderTexture: scrollRt, clear: true});
+		untyped c.destroy({children: true, texture: true});
+		var old = rt;
+		rt = scrollRt;
+		scrollRt = old;
+		for (b in users)
+			if (b.bitmapData == this)
+				b.setTexture(rt, width, height);
+	}
+
+	// the other RenderTexture of a picture that scrolls (scroll), swapped with rt
+	var scrollRt:Dynamic = null;
 
 	// a blend of draw: the PIXI blend of the drawn leaves, or of the filter that ends the drawing (a filtered picture is
 	// composed only once, by its last filter). OVERLAY: the 2 x src x dst of OverlayBlend when the game registered it (its
