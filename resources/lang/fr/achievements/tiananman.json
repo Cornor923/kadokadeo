@@ -1,0 +1,80 @@
+{
+  "followers_collected": {
+    "name": "Manifestants récupérés",
+    "levels": {
+      "1": {
+        "title": "Viendez les zamis",
+        "description": "Récupérer :target manifestants."
+      },
+      "2": {
+        "title": "On est fâchés tout rouge",
+        "description": "Récupérer :target manifestants."
+      },
+      "3": {
+        "title": "Plus on est de fous, moins il y a de riz",
+        "description": "Récupérer :target manifestants."
+      }
+    }
+  },
+  "vehicles_destroyed": {
+    "name": "Véhicules détruits",
+    "levels": {
+      "1": {
+        "title": "Accident de la route",
+        "description": "Détruire :target véhicules."
+      },
+      "2": {
+        "title": "Cascadeur",
+        "description": "Détruire :target véhicules."
+      },
+      "3": {
+        "title": "Épaviste",
+        "description": "Détruire :target véhicules."
+      }
+    }
+  },
+  "fevers": {
+    "name": "Frénésies en une run",
+    "levels": {
+      "1": {
+        "title": "Dénonceur",
+        "description": "Passer en mode frénésie :target fois en une seule partie."
+      },
+      "2": {
+        "title": "Proclameur",
+        "description": "Passer en mode frénésie :target fois en une seule partie."
+      },
+      "3": {
+        "title": "Contestataire",
+        "description": "Passer en mode frénésie :target fois en une seule partie."
+      }
+    }
+  },
+  "vehicle_diversity": {
+    "name": "Véhicules de chaque type",
+    "levels": {
+      "1": {
+        "title": "Collectionneur de carcasses",
+        "description": "Détruire 1 véhicule de chaque type en une partie avec la frénésie."
+      }
+    }
+  },
+  "no_follower_lost_fever": {
+    "name": "Frénésie sans perte",
+    "levels": {
+      "1": {
+        "title": "Pro de la savonnette",
+        "description": "Passer en mode frénésie sans avoir perdu un seul manifestant."
+      }
+    }
+  },
+  "last_follower_score": {
+    "name": "Score avec une seule vie",
+    "levels": {
+      "1": {
+        "title": "Survivant",
+        "description": "Gagner :target points en n'ayant plus qu'un seul point de vie."
+      }
+    }
+  }
+}

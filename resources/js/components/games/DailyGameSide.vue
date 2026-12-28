@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 import { t } from '@/i18n'
 
 // the side panel of the daily game: its rules, its ranking of the day and the one of the period (tabs, all of them when

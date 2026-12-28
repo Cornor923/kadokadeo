@@ -51,7 +51,8 @@
   },
   "achievement_banner": {
     "unlocked": "Achievement unlocked!",
-    "level": "Level {level}"
+    "level": "Level {level}",
+    "skin": "Name skin: {skin}"
   },
   "pending_runs": {
     "confirm_delete": "Delete the game of {game} ({score} points) for good?",
@@ -99,6 +100,7 @@
     "clan_application": "{actor} asks to join your clan {clan}.",
     "clan_accepted": "You were accepted into the clan {clan}!",
     "clan_refused": "Your application to the clan {clan} was refused: your Kado points were given back.",
+    "skin_received": "You received a new name skin: {skin}!",
     "new": "New notification.",
     "toast_title": "Notification",
     "clan_toast_title": "Clan",
@@ -110,6 +112,7 @@
   },
   "messages": {
     "new_message_toast": "New message",
+    "new_message_text": "{sender}: {subject}",
     "title": "Messages",
     "inbox": "Inbox",
     "inbox_count": "Inbox ({count})",
@@ -154,7 +157,7 @@
     "profile": "Profile",
     "messages": "Messages",
     "notifications": "Notifications",
-    "account": "My account",
+    "kado": "Kado",
     "preferences": "Preferences",
     "clans": "Clans",
     "clans_debug": "Clan debug",
@@ -196,15 +199,23 @@
     "coming_soon": "Coming soon",
     "no_clan": "No clans",
     "war_ranking": "Attack ranking",
-    "missions_ranking": "Mission ranking",
-    "other_games": "Our other games",
-    "etwin_project": "EternalTwin project",
-    "etwin_discord": "EternalTwin Discord",
-    "join_discord": "Join us on Discord"
+    "missions_ranking": "Mission ranking"
   },
-  "account": {
-    "title": "My account",
-    "preferences": "Preferences",
+  "skin": {
+    "piou-frais": "Fresh Piou",
+    "splash": "Splash",
+    "mandapomme": "Mandapple",
+    "lave": "Lava",
+    "medusa": "Medusa",
+    "galaxie": "Galaxy",
+    "encre": "Ink",
+    "chouquette": "Armoured Chouquette",
+    "arc-en-ciel": "Rainbow",
+    "tubulo": "Tubulo",
+    "premium": "Premium"
+  },
+  "shop": {
+    "themes": "Themes",
     "theme_title": "Site theme",
     "theme_intro": "Change the look of {site}! The KadoKado theme is free for all players; the other themes are bought once with your Kado points. You can then switch themes whenever you like.",
     "your_points": "Your Kado points:",
@@ -218,7 +229,29 @@
     "confirm_buy": "Buy the {theme} theme for {price} Kado points?",
     "theme_bought": "The {theme} theme is yours! It is now used on the site.",
     "theme_used": "The {theme} theme is now used on the site.",
+    "skins_title": "Name skins",
+    "skins_intro": "Change the look of your name all over the site! You can switch skins whenever you like, among the ones you own.",
+    "skins_hidden": "You chose not to show the skins: names, even yours, stay plain for you, except in the previews on this page. You can show them in {link}.",
+    "skins_hidden_link": "your preferences",
+    "no_skin": "No skin",
+    "no_skin_worn": "Current choice",
+    "take_off_skin": "Take off my skin",
+    "skin_worn": "Worn",
+    "skin_owned": "Owned",
+    "skin_locked": "Locked",
+    "skin_levels": "Earned with this achievement: | Earned with one of these achievements:",
+    "skin_levels_too": "Or earned with this achievement: | Or earned with one of these achievements:",
+    "use_skin": "Use {skin}",
+    "buy_skin": "Buy {skin}",
+    "confirm_buy_skin": "Buy the {skin} skin for {price} Kado points?",
+    "skin_bought": "The {skin} skin is yours! Your name now wears it.",
+    "skin_used": "Your name now wears the {skin} skin.",
+    "skin_taken_off": "Your name no longer wears a skin."
+  },
+  "account": {
     "preferences_saved": "Your preferences have been saved.",
+    "names": "Player names",
+    "show_skins": "Show the name skins",
     "replay_notifications": "Replay notifications",
     "notify_run_comments": "Notify me when someone comments on one of my replays",
     "notify_comment_replies": "Notify me of replies to my comments on replays",
@@ -270,21 +303,17 @@
     "announcement": "Announcement"
   },
   "nav": {
-    "account_preferences": "Account preferences",
     "period_day": "Period {period} - Day {day}",
     "logout": "Log out",
     "unread_messages": "{count} new message(s)",
     "unread_notifications": "{count} notification(s)",
     "mail_alt": "mail",
     "forum_alt": "forum",
-    "scores_alt": "scores",
     "my_clan": "My clan",
     "my_clan_soon": "My clan: coming soon",
     "clans_alt": "clans",
-    "kado_points_alt": "kado points",
     "help_alt": "help",
     "administration": "Administration",
-    "admin_label": "admin",
     "kado_points": "Kado points",
     "green_star": "Green Star",
     "orange_star": "Orange Star",
@@ -318,7 +347,7 @@
   "profile": {
     "tab_me": "me",
     "tab_last": "last period",
-    "tab_stats": "stats",
+    "tab_scores": "scores",
     "loading": "Loading...",
     "title": "Profile of {player}",
     "send_message": "Send a message to {player}",
@@ -331,7 +360,8 @@
     "record": "Record",
     "progress": "Progress",
     "score_progress": "Score progress on {game}",
-    "percent": "{percent}%"
+    "percent": "{percent}%",
+    "site_achievements": "Site achievements"
   },
   "last_period": {
     "title_me": "Your last period",
@@ -349,6 +379,8 @@
     "feathers_other": "Their feathers ({count}) earned them {reward} {icon}",
     "daily_me": "The game of the day ({rank}, {count} ranking point) earned you {reward} {icon} | The game of the day ({rank}, {count} ranking points) earned you {reward} {icon}",
     "daily_other": "The game of the day ({rank}, {count} ranking point) earned them {reward} {icon} | The game of the day ({rank}, {count} ranking points) earned them {reward} {icon}",
+    "stars_me": "Your stars earned you {reward} {icon}",
+    "stars_other": "Their stars earned them {reward} {icon}",
     "ordinal_one": "st",
     "ordinal_two": "nd",
     "ordinal_few": "rd",
@@ -441,6 +473,8 @@
     "crash_close": "Close this message",
     "crash_copied": "Technical details copied.",
     "crash_copy_failed": "Could not copy. Please copy manually.",
+    "webgl_unsupported_title": "Your browser cannot display the games: WebGL is turned off or unavailable in it.",
+    "webgl_unsupported_text": "Check that graphics (or hardware) acceleration is turned on in the settings of your browser, then close it completely and open it again. If that is not enough, update the driver of your graphics card, or turn off the extensions that block WebGL.",
     "no_canvas": "Your browser does not support Canvas. Please install a more modern browser to play.",
     "star_green": "Green star",
     "star_orange": "Orange star",
@@ -483,7 +517,7 @@
       "clan_ranking": "The clan ranking",
       "clan_ranking_short": "Clan ranking",
       "v1_ranking": "The V1 ranking",
-      "account": "My account",
+      "kado": "Kado",
       "questions": "Questions"
     },
     "welcome": {
@@ -612,11 +646,12 @@
       "red_star": "Red star",
       "v1_score": "V1 score"
     },
-    "account": {
-      "look": "In {link}, you can change the look of the site.",
-      "look_link": "My account",
+    "kado": {
+      "look": "On the {link} page, you can spend your Kado points to change the look of the site.",
       "karbon": "The {theme} theme is bought once with your Kado points: you can then switch from one theme to the other whenever you like.",
-      "karbon_theme": "Karbon"
+      "karbon_theme": "Karbon",
+      "preferences": "Your notifications are set in your {link}.",
+      "preferences_link": "preferences"
     },
     "questions": {
       "other": "Do you have other questions? The players of KadoKadéo and the Eternaltwin team will answer you on the {discord}.",
@@ -640,6 +675,7 @@
     "reserve": "Reserve",
     "score": "Clan mission score: {score} (one mission completed) | Clan mission score: {score} ({count} missions completed)",
     "mission": "Mission {number}",
+    "mission_attempt": "Mission {number} – attempt {attempt}",
     "rules_member": "Complete every step before time runs out ({countdown}): your clan will win {reward} points{double} and move on to the next mission ({next} to complete it). Otherwise, it will lose one point per unfinished step, minus one. Mission games are free!",
     "rules_other": "If the clan completes every step before time runs out ({countdown}), it will win {reward} points{double} and move on to the next mission ({next} to complete it).",
     "double_points": "Double points",
@@ -663,6 +699,7 @@
     "use": "Use",
     "period_missions": "Missions of the period",
     "mission_status": "Mission {number}: {status}",
+    "mission_attempt_status": "Mission {number} – attempt {attempt}: {status}",
     "points_double": "({points} points{double})",
     "points": "({points} points)",
     "option_won": "option won:",
@@ -733,8 +770,7 @@
     "total": "Total"
   },
   "clan_game_picker": {
-    "loading": "Loading games...",
-    "favorite": "Favorite game"
+    "loading": "Loading games..."
   },
   "clan_period_banner": {
     "title": "Clan tournament - Period {period}",
@@ -783,6 +819,7 @@
     "counts_again": "If you play again, your new game will also count for your clan.",
     "normal_run": "If you play again, it will be a normal game: it will no longer count for your clan.",
     "closed": "This clan action is over or has expired. Go back to your clan page to start a new one.",
+    "missing": "This clan action no longer exists: another one replaced it before you played it, or you left the clan. Go back to your clan page to start a new one.",
     "loading_game": "Loading the game ...",
     "points": "{score} pts",
     "improve": "Improve your attack against the clan {clan}: your score will replace the attack's ({score}) only if it is better.",

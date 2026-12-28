@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Runs\Pages;
 
-use App\Filament\Resources\Runs\RunDeletionActions;
+use App\Filament\Resources\Runs\RunOutcomeActions;
 use App\Filament\Resources\Runs\RunResource;
 use Filament\Resources\Pages\EditRecord;
 
@@ -13,7 +13,9 @@ class EditRun extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            RunDeletionActions::delete(),
+            RunOutcomeActions::markCheated(),
+            RunOutcomeActions::clearCheat(),
+            RunOutcomeActions::delete(),
         ];
     }
 }

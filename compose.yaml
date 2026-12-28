@@ -40,7 +40,7 @@ services:
       context: ./docker/eternaltwin
       dockerfile: Dockerfile
       args:
-        ETERNALTWIN_REF: 63ace6b0fe60b9cb1540781d0e6ece6b57f342d8
+        ETERNALTWIN_REF: 725aa81fdcaf247c4740462053f59101873a2422
     depends_on:
       - kadokadeo_database
     environment:

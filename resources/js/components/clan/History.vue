@@ -42,7 +42,7 @@ const shownDate = (date) => (date ? formatDate(date, 'dateTime') : '—')
                    class="w-5" />
             </td>
             <td class="text-left small-caps">
-              <RouterLink v-if="row.player" :to="{ name: 'profile.show', params: { id: row.player.etwin_id } }">{{ row.player.display_name }}</RouterLink>
+              <RouterLink v-if="row.player" :to="{ name: 'profile.show', params: { id: row.player.etwin_id } }"><UserName :user="row.player" /></RouterLink>
               <template v-else>—</template>
             </td>
             <td class="text-left font-bold">
@@ -57,7 +57,12 @@ const shownDate = (date) => (date ? formatDate(date, 'dateTime') : '—')
             <td class="whitespace-nowrap">
               {{ row.status_label }}
               <template v-if="row.other_player">
-                {{ row.type === 'attack' ? $t('clan_history.by', { name: row.other_player.display_name }) : $t('clan_history.attack_of', { name: row.other_player.display_name }) }}
+                <i18n-t v-if="row.type === 'attack'" keypath="clan_history.by" tag="span">
+                  <template #name><UserName :user="row.other_player" /></template>
+                </i18n-t>
+                <i18n-t v-else keypath="clan_history.attack_of" tag="span">
+                  <template #name><UserName :user="row.other_player" /></template>
+                </i18n-t>
               </template>
               <template v-if="row.other_score !== null">
                 (<Number :value="row.other_score" color="blue" />)

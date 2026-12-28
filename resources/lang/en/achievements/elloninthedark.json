@@ -1,0 +1,80 @@
+{
+  "spiders": {
+    "name": "Spiders killed",
+    "levels": {
+      "1": {
+        "title": "Peppermint",
+        "description": "Kill a total of :target spiders."
+      },
+      "2": {
+        "title": "Anti-arthropod",
+        "description": "Kill a total of :target spiders."
+      },
+      "3": {
+        "title": "Arachnophobe",
+        "description": "Kill a total of :target spiders."
+      }
+    }
+  },
+  "secondary_upgrades": {
+    "name": "Secondary upgrades",
+    "levels": {
+      "1": {
+        "title": "Army surplus",
+        "description": "Catch a total of :target secondary upgrades."
+      },
+      "2": {
+        "title": "Supercharged broom",
+        "description": "Catch a total of :target secondary upgrades."
+      },
+      "3": {
+        "title": "Full arsenal",
+        "description": "Catch a total of :target secondary upgrades."
+      }
+    }
+  },
+  "weapon_level": {
+    "name": "Weapon level",
+    "levels": {
+      "1": {
+        "title": "Base model",
+        "description": "Reach level :target of the blue or purple weapons in a single run."
+      },
+      "2": {
+        "title": "Optional extras",
+        "description": "Reach level :target of the blue or purple weapons in a single run."
+      },
+      "3": {
+        "title": "Fully equipped",
+        "description": "Reach level :target of the blue or purple weapons in a single run."
+      }
+    }
+  },
+  "gum": {
+    "name": "Ball of chewing gum",
+    "levels": {
+      "1": {
+        "title": "Keep your breath fresh",
+        "description": "Get hit by a ball of chewing gum."
+      }
+    }
+  },
+  "tentacles": {
+    "name": "Tentacles",
+    "levels": {
+      "1": {
+        "title": "Tentacular",
+        "description": "Get the :target tentacles."
+      }
+    }
+  },
+  "charged_head": {
+    "name": "Big green head",
+    "levels": {
+      "1": {
+        "title": "In your face!",
+        "description": "Kill a big green head with the charged shot."
+      }
+    }
+  }
+}

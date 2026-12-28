@@ -3,17 +3,20 @@
 namespace App\Providers;
 
 use App\Achievements\AchievementRule;
+use App\Contracts\ReplayVerifier;
 use App\Events\AnnouncementUpdated;
 use App\Models\PersonalAccessToken;
 use App\Models\RunComment;
 use App\Services\AchievementService;
 use App\Services\GameService;
 use App\Services\LeagueService;
+use App\Services\NodeReplayVerifier;
 use App\Services\PeriodService;
 use App\Services\PoidsPlumeService;
-use App\Services\RunService;
-use App\Services\ScoreService;
+use App\Services\Rankings;
+use App\Services\RunPayloadDecoder;
 use App\Settings\SiteSettings;
+use App\Support\AchievementTexts;
 use App\Support\Realtime;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\MigrationsEnded;
@@ -37,18 +40,20 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(RunService::class, fn () => new RunService(config('kado.security')));
+        $this->app->bind(RunPayloadDecoder::class, fn () => new RunPayloadDecoder(config('kado.security')));
+        $this->app->bind(ReplayVerifier::class, NodeReplayVerifier::class);
         $this->app->bind(GameService::class, fn () => new GameService());
-        $this->app->bind(ScoreService::class, fn () => new ScoreService());
         $this->app->bind(PeriodService::class, fn () => new PeriodService());
         $this->app->bind(AchievementService::class, fn ($app) => new AchievementService(
             // (when a run ends: most requests read no rule)
             fn () => array_map(fn (string $rule) => $app->make($rule), $this->achievementRules()),
         ));
-        $this->app->bind(LeagueService::class, fn ($app) => new LeagueService($app->make(ScoreService::class), $app->make(AchievementService::class)));
+        // (one by process: the files are read once)
+        $this->app->singleton(AchievementTexts::class, fn () => new AchievementTexts(lang_path()));
+        $this->app->bind(LeagueService::class, fn ($app) => new LeagueService($app->make(Rankings::class), $app->make(AchievementService::class)));
         $this->app->bind(PoidsPlumeService::class, fn ($app) => new PoidsPlumeService(
             $app->make(LeagueService::class),
-            $app->make(ScoreService::class)
+            $app->make(Rankings::class)
         ));
     }
 

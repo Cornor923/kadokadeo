@@ -62,8 +62,8 @@ const date = (iso) => new Date(iso).toLocaleString(intlLocale(), { day: '2-digit
             :key="notification.id"
             :class="[index % 2 ? 'bg-white' : 'bg-kado-blue-100', { 'font-bold': fresh.has(notification.id) }]">
           <td class="text-left">
-            <RouterLink v-if="notificationLink(notification)" :to="notificationLink(notification)">{{ notificationText(notification) }}</RouterLink>
-            <template v-else>{{ notificationText(notification) }}</template>
+            <RouterLink v-if="notificationLink(notification)" :to="notificationLink(notification)"><TextWithNames :text="notificationText(notification)" /></RouterLink>
+            <TextWithNames v-else :text="notificationText(notification)" />
             <span v-if="notification.comment?.excerpt" class="block text-xs font-normal italic text-kado-teal-500">{{ $t('notifications.excerpt', { excerpt: notification.comment.excerpt }) }}</span>
           </td>
           <td class="whitespace-nowrap text-xs font-normal">{{ date(notification.updated_at) }}</td>

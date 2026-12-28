@@ -6,6 +6,11 @@ const authStore = useAuthStore()
 const { savePreferences, isLoading, error } = useAccount()
 
 const groups = [
+  // (once the skins are open: App\Settings\SkinSettings::$enabled)
+  ...(window.Kado.skins_enabled ? [{
+    title: t('account.names'),
+    items: [{ key: 'show_skins', label: t('account.show_skins') }],
+  }] : []),
   {
     title: t('account.replay_notifications'),
     items: [
@@ -13,6 +18,7 @@ const groups = [
       { key: 'notify_comment_replies', label: t('account.notify_comment_replies') },
       { key: 'notify_comment_likes', label: t('account.notify_comment_likes') },
     ],
+    note: t('account.notifications_note'),
   },
 ]
 
@@ -49,9 +55,7 @@ const save = (key, value) => {
                     @update:model-value="save(item.key, $event)">
         {{ item.label }}
       </FormCheckbox>
+      <p v-if="group.note" class="mx-0 text-xs italic">{{ group.note }}</p>
     </section>
-    <p class="mx-0 text-xs italic">
-      {{ $t('account.notifications_note') }}
-    </p>
   </div>
 </template>

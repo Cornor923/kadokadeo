@@ -99,6 +99,23 @@ class DisplayObjectContainer extends DisplayObject {
 		node.setChildIndex(o.node, i + base);
 	}
 
+	// the two children exchange their places
+	public function swapChildren(a:DisplayObject, b:DisplayObject) {
+		var i = children.indexOf(a), j = children.indexOf(b);
+		if (i < 0 || j < 0 || i == j)
+			return;
+		if (i > j) {
+			var t = a;
+			a = b;
+			b = t;
+			var k = i;
+			i = j;
+			j = k;
+		}
+		setChildIndex(b, i);
+		setChildIndex(a, j);
+	}
+
 	public function contains(o:DisplayObject):Bool {
 		while (o != null) {
 			if (o == this)

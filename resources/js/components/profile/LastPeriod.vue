@@ -1,6 +1,5 @@
 <script setup>
 import GreenStar from '@svg/greenStar.svg'
-import KadoPoints from '@svg/k.svg'
 import OrangeStar from '@svg/orangeStar.svg'
 import RedStar from '@svg/redStar.svg'
 
@@ -11,9 +10,8 @@ import { intlLocale } from '@/i18n/locale'
 // the last finished period of a player, as on KadoKado: the Kado points it brought at its close, the promotions in the
 // leagues, the rankings; the buttons go through the older finished periods (App\Services\PeriodSummaryService)
 const props = defineProps({
-  // the etwin_id of the player and their name
-  playerId: { type: String, required: true },
-  playerName: { type: String, required: true },
+  // as the API gives him (App\Http\Resources\UserResource)
+  player: { type: Object, required: true },
   isMe: { type: Boolean, default: false },
 })
 
@@ -26,17 +24,17 @@ const periodId = ref(null)
 let request = 0
 function load() {
   const current = ++request
-  fetchPeriodSummary(props.playerId, periodId.value).then((data) => {
+  fetchPeriodSummary(props.player.etwin_id, periodId.value).then((data) => {
     if (current === request) {
       summary.value = data
     }
   }).catch(() => {}) // (shown by error)
 }
-watch(() => props.playerId, () => {
+watch(() => props.player.etwin_id, () => {
   periodId.value = null
   summary.value = null
 })
-watch([() => props.playerId, periodId], load, { immediate: true })
+watch([() => props.player.etwin_id, periodId], load, { immediate: true })
 
 const stars = computed(() => [
   { count: summary.value?.stars.green, icon: GreenStar, label: t('last_period.star_green') },
@@ -60,7 +58,12 @@ const thinTitles = '[&_th]:px-2 [&_th]:text-xs [&_th]:font-normal [&_th]:upperca
 </script>
 
 <template>
-  <KadoPageTitle class="mb-5">{{ isMe ? $t('last_period.title_me') : $t('last_period.title_other', { player: playerName }) }}</KadoPageTitle>
+  <KadoPageTitle class="mb-5">
+    <template v-if="isMe">{{ $t('last_period.title_me') }}</template>
+    <i18n-t v-else keypath="last_period.title_other" tag="span">
+      <template #player><UserName :user="player" size="lg" /></template>
+    </i18n-t>
+  </KadoPageTitle>
 
   <Loader v-if="isLoading && !summary">{{ $t('last_period.loading') }}</Loader>
   <MessageError v-else-if="error">{{ error }}</MessageError>
@@ -125,6 +128,16 @@ const thinTitles = '[&_th]:px-2 [&_th]:text-xs [&_th]:font-normal [&_th]:upperca
           <template #rank>{{ summary.daily_ranking.rank }}{{ ordinal(summary.daily_ranking.rank) }}</template>
           <template #count>{{ summary.daily_ranking.points }}</template>
           <template #reward><Number :value="summary.daily_ranking.reward" color="green" /></template>
+          <template #icon><KadoPoints class="inline size-4.25" /></template>
+        </i18n-t>
+      </template>
+      <template v-if="summary.stars_reward">
+        <i18n-t v-if="isMe" keypath="last_period.stars_me" tag="li">
+          <template #reward><Number :value="summary.stars_reward" color="green" /></template>
+          <template #icon><KadoPoints class="inline size-4.25" /></template>
+        </i18n-t>
+        <i18n-t v-else keypath="last_period.stars_other" tag="li">
+          <template #reward><Number :value="summary.stars_reward" color="green" /></template>
           <template #icon><KadoPoints class="inline size-4.25" /></template>
         </i18n-t>
       </template>

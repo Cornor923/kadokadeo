@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Users\RelationManagers;
 
-use App\Filament\Resources\Runs\RunDeletionActions;
+use App\Filament\Resources\Runs\RunOutcomeActions;
 use App\Filament\Resources\Runs\RunResource;
 use App\Filament\Resources\Runs\RunVerificationTable;
 use App\Models\Run;
@@ -57,7 +57,9 @@ class RunsRelationManager extends RelationManager
                 TextInput::make('seed')->label('Graine'),
                 TextInput::make('score')
                     ->label('Score')
-                    ->numeric(),
+                    ->numeric()
+                    // changed only by the game: the cheat and the deletion go through RunOutcomeActions
+                    ->disabledOn('edit'),
                 TextInput::make('score_details')->label('Détails du score'),
                 TextInput::make('play_time_seconds')
                     ->label('Temps de jeu (s)')
@@ -146,12 +148,12 @@ class RunsRelationManager extends RelationManager
                 RunVerificationTable::replayAction(),
                 RunVerificationTable::action(),
                 DissociateAction::make(),
-                ...RunDeletionActions::recordActions(),
+                ...RunOutcomeActions::recordActions(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DissociateBulkAction::make(),
-                    ...RunDeletionActions::bulkActions(),
+                    ...RunOutcomeActions::bulkActions(),
                 ]),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query

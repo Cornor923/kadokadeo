@@ -2,12 +2,12 @@
 
 namespace App\Filament\Resources\Users\RelationManagers;
 
-use App\Filament\Resources\Runs\RunDeletionActions;
+use App\Filament\Resources\Runs\RunOutcomeActions;
 use App\Filament\Resources\Runs\RunResource;
 use App\Filament\Resources\Runs\RunVerificationTable;
 use App\Models\Run;
 use App\Services\DailyRankingService;
-use App\Services\ScoreService;
+use App\Services\Rankings;
 use Filament\Actions\Action;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Icons\Heroicon;
@@ -106,7 +106,7 @@ class DailyRunsRelationManager extends RelationManager
                     ->url(fn (Run $record) => RunResource::getUrl('view', ['record' => $record])),
                 RunVerificationTable::replayAction(),
                 RunVerificationTable::action(),
-                ...RunDeletionActions::recordActions(),
+                ...RunOutcomeActions::recordActions(),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query
                 ->whereNotNull('daily_game_id')
@@ -119,7 +119,7 @@ class DailyRunsRelationManager extends RelationManager
     // null: not ranked (a cheat, a deleted run, another run of the player was better)
     private function position(Run $run): ?int
     {
-        $this->positions ??= app(ScoreService::class)
+        $this->positions ??= app(Rankings::class)
             ->rankedDailyRuns($this->getTableRecords()->pluck('daily_game_id')->unique()->values()->all())
             ->where('user_id', $run->user_id)
             ->pluck('rank_position', 'id');

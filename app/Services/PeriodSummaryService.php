@@ -2,23 +2,25 @@
 
 namespace App\Services;
 
+use App\Enums\KadoPointReason;
 use App\Models\ClanMemberStat;
 use App\Models\DailyRankingResult;
 use App\Models\LeaguePromotion;
 use App\Models\Period;
 use App\Models\PoidsPlumeResult;
 use App\Models\User;
+use App\Models\UserPoint;
 use App\Models\UserStar;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
  * The summary of a finished period for a player (the tab « dernière période » of the profile): the Kado points it
- * brought at its close (the ranking of their clan, the promotions in the leagues, the feathers, the daily game), the stars of the period
- * (they bring no Kado points on KadoKadéo), and their ranking in each game.
+ * brought at its close (the ranking of their clan, the promotions in the leagues, the feathers, the daily game), what
+ * its stars brought during the period (paid at the end of each run, RunOutcome), its stars, and their ranking in each game.
  */
 class PeriodSummaryService
 {
-    public function __construct(private readonly ScoreService $scoreService) {}
+    public function __construct(private readonly Rankings $rankings) {}
 
     // the finished periods: their end is past (the current one, still played, has no summary yet)
     public function finishedPeriods()
@@ -33,7 +35,7 @@ class PeriodSummaryService
 
     public function isFinished(Period $period): bool
     {
-        return $period->end_at->isPast();
+        return $period->isOver();
     }
 
     public function summary(User $user, Period $period): array
@@ -59,6 +61,12 @@ class PeriodSummaryService
             ->where('user_id', $user->id)
             ->where('period_id', $period->id)
             ->first();
+        // (what was taken back with a run found cheated or deleted is not counted)
+        $starsReward = (int) UserPoint::query()
+            ->where('user_id', $user->id)
+            ->where('period_id', $period->id)
+            ->whereIn('reason', [KadoPointReason::STAR_REWARD->value, KadoPointReason::STAR_REWARD_TAKEN_BACK->value])
+            ->sum('delta');
         $stars = UserStar::query()
             ->where('user_id', $user->id)
             ->where('period_id', $period->id)
@@ -68,8 +76,9 @@ class PeriodSummaryService
         $promotionsReward = (int) $promotions->sum('promotion_reward');
         $feathersReward = $feathers?->reward ?: null;
         $dailyRankingReward = $dailyRanking?->reward ?: null;
+        $starsReward = $starsReward > 0 ? $starsReward : null;
 
-        $rankings = EloquentCollection::make($this->scoreService->getUserBestRuns($user, $period->id))->load('game');
+        $rankings = EloquentCollection::make($this->rankings->bestRunsOf($user, $period->id))->load('game');
 
         return [
             'period' => [
@@ -92,13 +101,10 @@ class PeriodSummaryService
             'promotions_reward' => $promotionsReward ?: null,
             'feathers' => $feathers ? ['count' => $feathers->feathers_count, 'reward' => $feathersReward] : null,
             'daily_ranking' => $dailyRanking ? ['rank' => $dailyRanking->rank_position, 'points' => $dailyRanking->points, 'reward' => $dailyRankingReward] : null,
-            'stars' => [
-                'green' => (int) ($stars->green_stars ?? 0),
-                'orange' => (int) ($stars->orange_stars ?? 0),
-                'red' => (int) ($stars->red_stars ?? 0),
-                'purple' => (int) ($stars->purple_stars ?? 0),
-            ],
-            'total' => ($clanReward ?? 0) + $promotionsReward + ($feathersReward ?? 0) + ($dailyRankingReward ?? 0),
+            'stars_reward' => $starsReward,
+            // the games of the period by their best star (the counters of user_stars are cumulated)
+            'stars' => $stars?->byBestStar() ?? ['green' => 0, 'orange' => 0, 'red' => 0, 'purple' => 0],
+            'total' => ($clanReward ?? 0) + $promotionsReward + ($feathersReward ?? 0) + ($dailyRankingReward ?? 0) + ($starsReward ?? 0),
             'rankings' => $rankings->values(),
         ];
     }

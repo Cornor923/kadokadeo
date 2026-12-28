@@ -1,0 +1,80 @@
+{
+  "followers_collected": {
+    "name": "Protesters gathered",
+    "levels": {
+      "1": {
+        "title": "C'mon, mateys",
+        "description": "Gather :target protesters."
+      },
+      "2": {
+        "title": "We're seeing red",
+        "description": "Gather :target protesters."
+      },
+      "3": {
+        "title": "The more the merrier, the less rice",
+        "description": "Gather :target protesters."
+      }
+    }
+  },
+  "vehicles_destroyed": {
+    "name": "Vehicles destroyed",
+    "levels": {
+      "1": {
+        "title": "Road accident",
+        "description": "Destroy :target vehicles."
+      },
+      "2": {
+        "title": "Stuntman",
+        "description": "Destroy :target vehicles."
+      },
+      "3": {
+        "title": "Scrap dealer",
+        "description": "Destroy :target vehicles."
+      }
+    }
+  },
+  "fevers": {
+    "name": "Frenzies in one run",
+    "levels": {
+      "1": {
+        "title": "Whistle-blower",
+        "description": "Go into frenzy mode :target time in a single run."
+      },
+      "2": {
+        "title": "Proclaimer",
+        "description": "Go into frenzy mode :target times in a single run."
+      },
+      "3": {
+        "title": "Dissenter",
+        "description": "Go into frenzy mode :target times in a single run."
+      }
+    }
+  },
+  "vehicle_diversity": {
+    "name": "Vehicles of every type",
+    "levels": {
+      "1": {
+        "title": "Wreck collector",
+        "description": "Destroy 1 vehicle of each type in one run with the frenzy."
+      }
+    }
+  },
+  "no_follower_lost_fever": {
+    "name": "Frenzy without a loss",
+    "levels": {
+      "1": {
+        "title": "Slippery as soap",
+        "description": "Go into frenzy mode without having lost a single protester."
+      }
+    }
+  },
+  "last_follower_score": {
+    "name": "Score on one life",
+    "levels": {
+      "1": {
+        "title": "Survivor",
+        "description": "Earn :target points with only one life point left."
+      }
+    }
+  }
+}

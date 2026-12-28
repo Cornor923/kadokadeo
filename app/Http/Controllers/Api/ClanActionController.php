@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Enums\ClanActionType;
 use App\Exceptions\ClanException;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\UserLightResource;
 use App\Models\ClanAction;
 use App\Services\ClanRunService;
 use Illuminate\Http\Request;
@@ -70,7 +71,7 @@ class ClanActionController extends Controller implements HasMiddleware
                     ],
                     ClanActionType::DEFENSE => [
                         'clan' => ['id' => $action->attack->attackerClan->id, 'name' => $action->attack->attackerClan->name],
-                        'attacker' => $action->attack->attackerUser->display_name,
+                        'attacker' => UserLightResource::make($action->attack->attackerUser)->resolve(),
                         'score' => $action->attack->score,
                     ],
                     ClanActionType::MISSION => [

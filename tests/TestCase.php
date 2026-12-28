@@ -2,8 +2,11 @@
 
 namespace Tests;
 
+use App\Contracts\ReplayVerifier;
+use Closure;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Spatie\LaravelSettings\Settings;
+use Tests\Fakes\FakeReplayVerifier;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -28,5 +31,14 @@ abstract class TestCase extends BaseTestCase
             $settings->{$name} = $value;
         }
         $settings->save();
+    }
+
+    // the replays are not played in Chrome: the verifier gives $result (or what $result computes from the run)
+    protected function fakeReplayVerifier(array|Closure $result): FakeReplayVerifier
+    {
+        $fake = new FakeReplayVerifier($result);
+        $this->app->instance(ReplayVerifier::class, $fake);
+
+        return $fake;
     }
 }

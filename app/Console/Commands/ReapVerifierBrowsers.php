@@ -2,7 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Services\ReplayVerifier;
+use App\Services\NodeReplayVerifier;
+use App\Settings\AntiCheatSettings;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 
@@ -32,7 +33,7 @@ class ReapVerifierBrowsers extends Command
         }
         $olderThan = $this->option('older-than') !== null
             ? (int) $this->option('older-than')
-            : ReplayVerifier::timeout() + ReplayVerifier::KILL_AFTER_SECONDS + 60;
+            : app(AntiCheatSettings::class)->verifier_timeout + NodeReplayVerifier::KILL_AFTER_SECONDS + 60;
         $bootTime = $this->bootTime();
 
         $killed = 0;

@@ -1,0 +1,80 @@
+{
+  "transformations": {
+    "name": "Transformations",
+    "levels": {
+      "1": {
+        "title": "Alchimiste en herbe",
+        "description": "Faire :target transformations."
+      },
+      "2": {
+        "title": "Maître des Réactions",
+        "description": "Faire :target transformations."
+      },
+      "3": {
+        "title": "Sorcier de la Fusion",
+        "description": "Faire :target transformations."
+      }
+    }
+  },
+  "rocks": {
+    "name": "Cailloux explosés",
+    "levels": {
+      "1": {
+        "title": "Géologue",
+        "description": "Faire exploser :target cailloux."
+      },
+      "2": {
+        "title": "Sculpteur",
+        "description": "Faire exploser :target cailloux."
+      },
+      "3": {
+        "title": "Vétéran du bagne",
+        "description": "Faire exploser :target cailloux."
+      }
+    }
+  },
+  "dynamites": {
+    "name": "Dynamites utilisées",
+    "levels": {
+      "1": {
+        "title": "Pro du pétard",
+        "description": "Utiliser :target dynamites."
+      },
+      "2": {
+        "title": "Dynamiteur de mine",
+        "description": "Utiliser :target dynamites."
+      },
+      "3": {
+        "title": "Artificier",
+        "description": "Utiliser :target dynamites."
+      }
+    }
+  },
+  "fly": {
+    "name": "Mouche",
+    "levels": {
+      "1": {
+        "title": "Option mouche à merde",
+        "description": "Utiliser une mouche."
+      }
+    }
+  },
+  "rock_overflow": {
+    "name": "Colonne de cailloux",
+    "levels": {
+      "1": {
+        "title": "Les calculs sont pas bons...",
+        "description": "Faire une colonne de cailloux qui dépasse la ligne."
+      }
+    }
+  },
+  "gold": {
+    "name": "Pépite",
+    "levels": {
+      "1": {
+        "title": "Nicolas Flamel",
+        "description": "Atteindre la pépite."
+      }
+    }
+  }
+}

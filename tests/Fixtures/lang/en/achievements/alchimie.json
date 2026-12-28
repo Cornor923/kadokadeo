@@ -1,0 +1,9 @@
+{
+  "transformations": {
+    "name": "",
+    "levels": {
+      "1": { "title": "Lab assistant", "description": "Make :target transformations." },
+      "2": { "title": "Master Alchemist", "description": "" }
+    }
+  }
+}

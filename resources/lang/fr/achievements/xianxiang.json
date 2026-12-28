@@ -1,0 +1,80 @@
+{
+  "total_tiles": {
+    "name": "Tuiles détruites",
+    "levels": {
+      "1": {
+        "title": "Premier nettoyage",
+        "description": "Détruire :target tuiles."
+      },
+      "2": {
+        "title": "Nettoyeur de plateau",
+        "description": "Détruire :target tuiles."
+      },
+      "3": {
+        "title": "Apocalypse de tuiles",
+        "description": "Détruire :target tuiles."
+      }
+    }
+  },
+  "perfect_neighbours": {
+    "name": "Paires parfaites voisines",
+    "levels": {
+      "1": {
+        "title": "Voisins proches",
+        "description": "Rassembler :target paires parfaites côte à côte."
+      },
+      "2": {
+        "title": "Collé-serré",
+        "description": "Rassembler :target paires parfaites côte à côte."
+      },
+      "3": {
+        "title": "Comité de jumelage",
+        "description": "Rassembler :target paires parfaites côte à côte."
+      }
+    }
+  },
+  "perfect_pairs": {
+    "name": "Paires parfaites en une run",
+    "levels": {
+      "1": {
+        "title": "Déca-jonction",
+        "description": "Rassembler :target paires parfaites en une seule partie."
+      },
+      "2": {
+        "title": "Dodéca-appairage",
+        "description": "Rassembler :target paires parfaites en une seule partie."
+      },
+      "3": {
+        "title": "Tétrakaidéca-paires",
+        "description": "Rassembler :target paires parfaites en une seule partie."
+      }
+    }
+  },
+  "no_one_point_pair": {
+    "name": "Aucune paire à 1 point",
+    "levels": {
+      "1": {
+        "title": "Oh, un chiffre rond",
+        "description": "Finir une partie sans paire à 1 point."
+      }
+    }
+  },
+  "min_score": {
+    "name": "Score minimal",
+    "levels": {
+      "1": {
+        "title": "Premier (en partant de la fin)",
+        "description": "Faire un score de 21."
+      }
+    }
+  },
+  "perfect_colors": {
+    "name": "Paires parfaites par couleur",
+    "levels": {
+      "1": {
+        "title": "Il y en aura pour tout le monde",
+        "description": "Effectuer au moins :target paires parfaites de chaque couleur en une seule partie."
+      }
+    }
+  }
+}

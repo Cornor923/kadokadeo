@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Clans;
 
+use App\Filament\Clusters\ClansCluster;
 use App\Filament\Resources\Clans\Pages\EditClan;
 use App\Filament\Resources\Clans\Pages\ListClans;
 use App\Filament\Resources\Clans\RelationManagers\BonusesRelationManager;
@@ -15,10 +16,15 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class ClanResource extends Resource
 {
+    protected static ?string $cluster = ClansCluster::class;
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $slug = 'list';
+
     protected static ?string $modelLabel = 'clan';
 
     protected static ?string $pluralModelLabel = 'clans';
@@ -26,8 +32,6 @@ class ClanResource extends Resource
     protected static ?string $model = Clan::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Modération';
 
     public static function form(Schema $schema): Schema
     {

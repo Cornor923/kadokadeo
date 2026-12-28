@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
+import { textWithName } from '@/composables/helpers'
 import { useApi } from '@/composables/useApi'
 import { notificationLink, notificationText } from '@/composables/useNotifications'
 import { onRealtimeReconnect, refetchSoon, useChannel, usePolling, userChannel } from '@/composables/useRealtime'
@@ -41,7 +42,7 @@ export const useMessagesStore = defineStore('messages', () => {
       setCounts(e.unread)
       toastStore.show({
         title: t('messages.new_message_toast'),
-        text: `${e.message.sender?.display_name ?? t('common.site_name')} : ${e.message.subject}`,
+        text: textWithName(e.message.sender ?? t('common.site_name'), (sender) => t('messages.new_message_text', { sender, subject: e.message.subject })),
         icon: '/assets/img/gfx/icons/newMail.gif',
         to: { name: 'messages.show', params: { id: e.message.id } },
       })

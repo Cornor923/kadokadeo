@@ -1,0 +1,115 @@
+{
+  "discovered_fives": {
+    "name": "Fives uncovered",
+    "levels": {
+      "1": {
+        "title": "Minefield",
+        "description": "Uncover :target squares with the number 5."
+      },
+      "2": {
+        "title": "Fly infestation",
+        "description": "Uncover :target squares with the number 5."
+      },
+      "3": {
+        "title": "Fruit fly pentagram",
+        "description": "Uncover :target squares with the number 5."
+      }
+    }
+  },
+  "total_discovered_cells": {
+    "name": "Squares uncovered",
+    "levels": {
+      "1": {
+        "title": "Chocolate, hold the flies",
+        "description": "Uncover :target squares."
+      },
+      "2": {
+        "title": "Cocoa devourer",
+        "description": "Uncover :target squares."
+      },
+      "3": {
+        "title": "Chocolate overdose",
+        "description": "Uncover :target squares."
+      }
+    }
+  },
+  "level_reached": {
+    "name": "Level reached",
+    "levels": {
+      "1": {
+        "title": "Why are there flies in my chocolate?",
+        "description": "Reach level :target."
+      },
+      "2": {
+        "title": "Did someone say flies?",
+        "description": "Reach level :target."
+      },
+      "3": {
+        "title": "Flies? What flies?",
+        "description": "Reach level :target."
+      }
+    }
+  },
+  "level_score": {
+    "name": "Score on one level",
+    "levels": {
+      "1": {
+        "title": "Amateur minesweeper",
+        "description": "Score :target points on one level."
+      },
+      "2": {
+        "title": "Relentless minesweeper",
+        "description": "Score :target points on one level."
+      },
+      "3": {
+        "title": "Professional minesweeper",
+        "description": "Score :target points on one level."
+      }
+    }
+  },
+  "five_levels_without_life_loss": {
+    "name": "Levels without losing a life",
+    "levels": {
+      "1": {
+        "title": "Oh yeah!",
+        "description": "Finish :target levels in a row without losing a life."
+      }
+    }
+  },
+  "six_adjacent_flies": {
+    "name": "Square with 6 flies",
+    "levels": {
+      "1": {
+        "title": "Lucky",
+        "description": "Uncover a square with 6 flies around it."
+      }
+    }
+  },
+  "three_first_fly_losses": {
+    "name": "False start",
+    "levels": {
+      "1": {
+        "title": "Unlucky",
+        "description": "Lose 3 lives on the first 3 squares uncovered in a grid."
+      }
+    }
+  },
+  "seven_clicks_level": {
+    "name": "Level in 7 squares",
+    "levels": {
+      "1": {
+        "title": "Quick and clean",
+        "description": "Finish a level with no more than 7 squares clicked."
+      }
+    }
+  },
+  "fast_level_one": {
+    "name": "Express level 1",
+    "levels": {
+      "1": {
+        "title": "I'M HUNGRY!",
+        "description": "Finish level 1 in less than 15 seconds."
+      }
+    }
+  }
+}

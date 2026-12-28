@@ -1,0 +1,89 @@
+{
+  "total_km": {
+    "name": "Kilomètres parcourus",
+    "levels": {
+      "1": {
+        "title": "Rodage",
+        "description": "Parcourir un total cumulé de :target km."
+      },
+      "2": {
+        "title": "Vidange",
+        "description": "Parcourir un total cumulé de :target km."
+      },
+      "3": {
+        "title": "Visite technique",
+        "description": "Parcourir un total cumulé de :target km."
+      }
+    }
+  },
+  "ride_on_oil": {
+    "name": "Flaques d'huile",
+    "levels": {
+      "1": {
+        "title": "J'ai glissé, chef",
+        "description": "Rouler sur :target flaques d'huile en une partie."
+      },
+      "2": {
+        "title": "Sport de glisse",
+        "description": "Rouler sur :target flaques d'huile en une partie."
+      },
+      "3": {
+        "title": "Passion pour le drift",
+        "description": "Rouler sur :target flaques d'huile en une partie."
+      }
+    }
+  },
+  "ride_on_heal": {
+    "name": "Bonus de réparation",
+    "levels": {
+      "1": {
+        "title": "Assuré",
+        "description": "Récupérer :target bonus de réparation en une partie."
+      },
+      "2": {
+        "title": "Indemnisé",
+        "description": "Récupérer :target bonus de réparation en une partie."
+      },
+      "3": {
+        "title": "Malussé",
+        "description": "Récupérer :target bonus de réparation en une partie."
+      }
+    }
+  },
+  "risk_taker": {
+    "name": "Sorties de piste",
+    "levels": {
+      "1": {
+        "title": "Chauffard",
+        "description": "Sortir :target fois de la piste sans mourir dans une partie."
+      }
+    }
+  },
+  "pilot": {
+    "name": "Distance sans dégâts",
+    "levels": {
+      "1": {
+        "title": "Pilote",
+        "description": "Parcourir :target km sans une égratignure."
+      }
+    }
+  },
+  "autobhan": {
+    "name": "Temps à pleine vitesse",
+    "levels": {
+      "1": {
+        "title": "Autobahn",
+        "description": "Rouler à plus de 230 km/h pendant au moins :target secondes d’affilée sans sortir de la piste."
+      }
+    }
+  },
+  "second_life": {
+    "name": "Remontée de vie",
+    "levels": {
+      "1": {
+        "title": "Second life",
+        "description": "Descendre à moins de 5 % de vie puis remonter au maximum."
+      }
+    }
+  }
+}

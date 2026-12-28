@@ -34,7 +34,7 @@ class RunCommentService
     {
         $comments = RunComment::withTrashed()
             ->where('run_id', $run->id)
-            ->with('user:id,etwin_id,display_name')
+            ->with('user:id,etwin_id,display_name,skin')
             ->orderBy('frame')
             ->orderBy('id')
             ->get();

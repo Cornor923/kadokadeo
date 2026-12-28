@@ -50,7 +50,7 @@ fetchSiteRecords()
             </td>
             <td class="text-left">
               <RouterLink v-if="siteRecord.user" :to="{ name: 'profile.show', params: { id: siteRecord.user.etwin_id } }">
-                {{ siteRecord.user.display_name }}
+                <UserName :user="siteRecord.user" />
               </RouterLink>
             </td>
           </tr>

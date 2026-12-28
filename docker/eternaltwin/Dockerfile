@@ -18,7 +18,7 @@ ARG RUNTIME_IMAGE=debian:bookworm-slim
 # Sources
 FROM ${NODE_IMAGE} AS source
 ARG ETERNALTWIN_REPO=https://gitlab.com/eternaltwin/eternaltwin.git
-ARG ETERNALTWIN_REF=63ace6b0fe60b9cb1540781d0e6ece6b57f342d8
+ARG ETERNALTWIN_REF=725aa81fdcaf247c4740462053f59101873a2422
 WORKDIR /src
 RUN git init -q . \
     && git remote add origin "${ETERNALTWIN_REPO}" \

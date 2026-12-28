@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\KadoPointReason;
 use App\Models\Clan;
 use App\Models\ClanMemberStat;
 use App\Models\DailyRankingResult;
@@ -12,6 +13,7 @@ use App\Models\Period;
 use App\Models\PoidsPlumeResult;
 use App\Models\User;
 use App\Models\UserStar;
+use App\Services\KadoLedger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -69,7 +71,8 @@ class PeriodSummaryTest extends TestCase
         $clan = Clan::factory()->create(['name' => 'Engels']);
         ClanMemberStat::create(['clan_id' => $clan->id, 'user_id' => $this->player->id, 'period_id' => $this->last->id, 'reward' => 11000]);
         ClanMemberStat::create(['clan_id' => Clan::factory()->create()->id, 'user_id' => $this->player->id, 'period_id' => $this->last->id, 'reward' => 538]);
-        UserStar::create(['user_id' => $this->player->id, 'period_id' => $this->last->id, 'green_stars' => 23, 'orange_stars' => 7, 'red_stars' => 21]);
+        // (the counters are cumulated: a red star also counts a green and an orange one, the summary gives the games by their best star)
+        UserStar::create(['user_id' => $this->player->id, 'period_id' => $this->last->id, 'green_stars' => 18, 'orange_stars' => 16, 'red_stars' => 15]);
         // (the points of another period are not counted)
         PoidsPlumeResult::create(['period_id' => $this->older->id, 'user_id' => $this->player->id, 'game_ids' => [], 'feathers_count' => 1, 'reward' => 100]);
 
@@ -88,8 +91,10 @@ class PeriodSummaryTest extends TestCase
             ->assertJsonPath('data.promotions_reward', 5000)
             ->assertJsonPath('data.feathers.count', 2)
             ->assertJsonPath('data.feathers.reward', 9091)
-            ->assertJsonPath('data.stars.green', 23)
-            ->assertJsonPath('data.stars.red', 21)
+            ->assertJsonPath('data.stars.green', 2)
+            ->assertJsonPath('data.stars.orange', 1)
+            ->assertJsonPath('data.stars.red', 15)
+            ->assertJsonPath('data.stars.purple', 0)
             ->assertJsonPath('data.total', 11538 + 5000 + 9091);
     }
 
@@ -106,6 +111,24 @@ class PeriodSummaryTest extends TestCase
             ->assertJsonPath('data.total', 420);
     }
 
+    // what the stars brought during the period (RunOutcome), less what was taken back with a cheated run
+    public function test_the_reward_of_the_stars_is_in_the_summary_and_its_total(): void
+    {
+        $ledger = app(KadoLedger::class);
+        $ledger->credit($this->player, 7, KadoPointReason::STAR_REWARD, ['game star', "{$this->last->id}-1-0"], $this->last->id);
+        $ledger->credit($this->player, 4, KadoPointReason::STAR_REWARD, ['game star', "{$this->last->id}-2-0"], $this->last->id);
+        $ledger->debit($this->player, 2, KadoPointReason::STAR_REWARD_TAKEN_BACK, ['game star', "{$this->last->id}-2-0"], $this->last->id);
+        // (the stars of another period are not counted)
+        $ledger->credit($this->player, 50, KadoPointReason::STAR_REWARD, ['game star', "{$this->older->id}-1-0"], $this->older->id);
+        PoidsPlumeResult::create(['period_id' => $this->last->id, 'user_id' => $this->player->id, 'game_ids' => [], 'feathers_count' => 1, 'reward' => 100]);
+
+        $this->actingAs($this->viewer, 'sanctum')
+            ->getJson("/api/users/{$this->player->etwin_id}/periods")
+            ->assertOk()
+            ->assertJsonPath('data.stars_reward', 9)
+            ->assertJsonPath('data.total', 9 + 100);
+    }
+
     public function test_an_older_period_and_the_one_after_it(): void
     {
         $this->actingAs($this->viewer, 'sanctum')
@@ -116,6 +139,7 @@ class PeriodSummaryTest extends TestCase
             ->assertJsonPath('data.next_period_id', $this->last->id)
             ->assertJsonPath('data.clan', null)
             ->assertJsonPath('data.feathers', null)
+            ->assertJsonPath('data.stars_reward', null)
             ->assertJsonPath('data.total', 0);
     }
 

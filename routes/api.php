@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PeriodController;
 use App\Http\Controllers\Api\RunCommentController;
 use App\Http\Controllers\Api\RunController;
+use App\Http\Controllers\Api\SkinController;
 use App\Http\Controllers\Api\ThemeController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\UserPreferenceController;
@@ -92,6 +93,11 @@ Route::prefix('/etwin-forum')->group(function () {
 Route::get('/themes', [ThemeController::class, 'index']);
 Route::post('/themes/{theme}/buy', [ThemeController::class, 'buy'])->whereAlpha('theme');
 Route::put('/user/theme', [ThemeController::class, 'select']);
+
+// the skins of the names, bought with Kado points or given (refused while they are turned off in the admin)
+Route::get('/skins', [SkinController::class, 'index']);
+Route::post('/skins/{skin}/buy', [SkinController::class, 'buy'])->where('skin', '[a-z-]+');
+Route::put('/user/skin', [SkinController::class, 'select']);
 
 // the clans (App\Services\ClanService) (refused while they are turned off in the admin)
 Route::middleware(EnsureClansAreEnabled::class)->group(function () {

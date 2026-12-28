@@ -1,0 +1,80 @@
+{
+  "fast_lap": {
+    "name": "Tour rapide",
+    "levels": {
+      "1": {
+        "title": "Pilotage économique",
+        "description": "Faire un tour en moins de 10 secondes."
+      },
+      "2": {
+        "title": "Pilotage maîtrisé",
+        "description": "Faire un tour en moins de 9 secondes."
+      },
+      "3": {
+        "title": "Nitro activé",
+        "description": "Faire un tour en moins de 8 secondes."
+      }
+    }
+  },
+  "clean_laps": {
+    "name": "Tours sans hors-piste",
+    "levels": {
+      "1": {
+        "title": "Droit dans ses bottes",
+        "description": "Faire :target tours sans faire de hors-piste."
+      },
+      "2": {
+        "title": "Side is lava",
+        "description": "Faire :target tours sans faire de hors-piste."
+      },
+      "3": {
+        "title": "Docteur Maboul",
+        "description": "Faire :target tours sans faire de hors-piste."
+      }
+    }
+  },
+  "pink_overtakes": {
+    "name": "Dépassements de la voiture rose",
+    "levels": {
+      "1": {
+        "title": "Barbie, tu te traînes !",
+        "description": "Dépasser :target fois la voiture rose."
+      },
+      "2": {
+        "title": "Dans le rétroviseur",
+        "description": "Dépasser :target fois la voiture rose."
+      },
+      "3": {
+        "title": "Chasseur de fuchsia",
+        "description": "Dépasser :target fois la voiture rose."
+      }
+    }
+  },
+  "exploded": {
+    "name": "Voiture explosée",
+    "levels": {
+      "1": {
+        "title": "Auto-tamponneuse",
+        "description": "Faire exploser sa voiture."
+      }
+    }
+  },
+  "slow_lap": {
+    "name": "Tour lent",
+    "levels": {
+      "1": {
+        "title": "Hors délai",
+        "description": "Réussir un tour en plus de 24 secondes."
+      }
+    }
+  },
+  "perfect_first_lap": {
+    "name": "Premier tour parfait",
+    "levels": {
+      "1": {
+        "title": "Coup d'essai, coup de maître",
+        "description": "Faire un tour n°1 parfait."
+      }
+    }
+  }
+}

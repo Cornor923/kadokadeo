@@ -1,0 +1,80 @@
+{
+  "golden_fish": {
+    "name": "Golden fish",
+    "levels": {
+      "1": {
+        "title": "Shiny Scale",
+        "description": "Catch :target golden fish."
+      },
+      "2": {
+        "title": "Golden Catch",
+        "description": "Catch :target golden fish."
+      },
+      "3": {
+        "title": "The Gold Rush",
+        "description": "Catch :target golden fish."
+      }
+    }
+  },
+  "big_combo": {
+    "name": "Fish in one go",
+    "levels": {
+      "1": {
+        "title": "Nice peck",
+        "description": "Catch :target fish in one go."
+      },
+      "2": {
+        "title": "Living net",
+        "description": "Catch :target fish in one go."
+      },
+      "3": {
+        "title": "Trawler mode",
+        "description": "Catch :target fish in one go."
+      }
+    }
+  },
+  "dives": {
+    "name": "Dives in one run",
+    "levels": {
+      "1": {
+        "title": "Quick Dip",
+        "description": "Dive into the water :target times in one run."
+      },
+      "2": {
+        "title": "Great Diver",
+        "description": "Dive into the water :target times in one run."
+      },
+      "3": {
+        "title": "Tireless Splasher",
+        "description": "Dive into the water :target times in one run."
+      }
+    }
+  },
+  "solo_golden": {
+    "name": "Golden fish on its own",
+    "levels": {
+      "1": {
+        "title": "Line fishing",
+        "description": "Catch a golden fish all on its own."
+      }
+    }
+  },
+  "fast_level": {
+    "name": "Level in 3 dives",
+    "levels": {
+      "1": {
+        "title": "No time to lose",
+        "description": "Finish a level 10 or higher in 3 dives or fewer."
+      }
+    }
+  },
+  "level1_score": {
+    "name": "Score on level 1",
+    "levels": {
+      "1": {
+        "title": "One shot!",
+        "description": "Score :target points on level 1."
+      }
+    }
+  }
+}

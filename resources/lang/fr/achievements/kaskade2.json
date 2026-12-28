@@ -1,0 +1,81 @@
+{
+  "total_blocks": {
+    "name": "Blocs détruits",
+    "levels": {
+      "1": {
+        "title": "Cliqueur",
+        "description": "Détruire un total cumulé de :target blocs."
+      },
+      "2": {
+        "title": "Cogneur",
+        "description": "Détruire un total cumulé de :target blocs."
+      },
+      "3": {
+        "title": "Kasseur",
+        "description": "Détruire un total cumulé de :target blocs."
+      }
+    }
+  },
+  "mini_score": {
+    "name": "Score minimal",
+    "levels": {
+      "1": {
+        "title": "Premier ! De la fin...",
+        "description": "Faire un score de 2.000."
+      }
+    }
+  },
+  "destroy_fifty_blocks": {
+    "name": "Blocs en un coup",
+    "levels": {
+      "1": {
+        "title": "Boom !",
+        "description": "Détruire :target blocs en un seul coup."
+      }
+    }
+  },
+  "same_color_clicks": {
+    "name": "Clics sur la même couleur",
+    "levels": {
+      "1": {
+        "title": "C'est une stratégie",
+        "description": "Cliquer :target fois de suite sur la même couleur."
+      },
+      "2": {
+        "title": "C'est une erreur",
+        "description": "Cliquer :target fois de suite sur la même couleur."
+      },
+      "3": {
+        "title": "C'est un têtu",
+        "description": "Cliquer :target fois de suite sur la même couleur."
+      }
+    }
+  },
+  "same_cell_clicks": {
+    "name": "Clics sur la même case",
+    "levels": {
+      "1": {
+        "title": "Il existe d'autres cases",
+        "description": "Cliquer trois fois de suite sur la même case."
+      }
+    }
+  },
+  "rgb": {
+    "name": "Rouge, vert, bleu",
+    "levels": {
+      "1": {
+        "title": "RGB",
+        "description": "Atteindre un score de 160.000 en alternant toujours Rouge, Vert, Bleu, Rouge, Vert, Bleu..."
+      }
+    }
+  },
+  "bicolor": {
+    "name": "Deux couleurs",
+    "levels": {
+      "1": {
+        "title": "Bicolor",
+        "description": "Atteindre un score de 200.000 en utilisant seulement 2 couleurs."
+      }
+    }
+  }
+}

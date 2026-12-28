@@ -1,0 +1,89 @@
+{
+  "few_bacteria": {
+    "name": "Bactéries restantes",
+    "levels": {
+      "1": {
+        "title": "Antiseptique",
+        "description": "Avoir 10 bactéries ou moins sur son plateau à la fin de la partie."
+      },
+      "2": {
+        "title": "Désinfectant",
+        "description": "Avoir 8 bactéries ou moins sur son plateau à la fin de la partie."
+      },
+      "3": {
+        "title": "Javel",
+        "description": "Avoir 6 bactéries ou moins sur son plateau à la fin de la partie."
+      }
+    }
+  },
+  "total_stars": {
+    "name": "Étoiles amassées",
+    "levels": {
+      "1": {
+        "title": "Admirateur d'astres",
+        "description": "Amasser un total de :target étoiles."
+      },
+      "2": {
+        "title": "Collectionneur de constellations",
+        "description": "Amasser un total de :target étoiles."
+      },
+      "3": {
+        "title": "Adorateur de galaxies",
+        "description": "Amasser un total de :target étoiles."
+      }
+    }
+  },
+  "high_scores": {
+    "name": "Gros scores",
+    "levels": {
+      "1": {
+        "title": "Les F5 ont enfin payé",
+        "description": "Faire un score d'au moins 17.000 une fois."
+      },
+      "2": {
+        "title": "Ça devient presque facile...",
+        "description": "Faire un score d'au moins 17.000 :target fois."
+      },
+      "3": {
+        "title": "T'as au moins pris le record du site ?",
+        "description": "Faire un score d'au moins 17.000 :target fois."
+      }
+    }
+  },
+  "palace": {
+    "name": "Cinq étoiles restantes",
+    "levels": {
+      "1": {
+        "title": "La classe de palace",
+        "description": "Réussir une partie avec 5 étoiles restantes et aucune bille colorée."
+      }
+    }
+  },
+  "stones": {
+    "name": "Pierres en une run",
+    "levels": {
+      "1": {
+        "title": "Bâtisseur de fondations",
+        "description": "Obtenir :target pierres en une partie."
+      }
+    }
+  },
+  "tricolor": {
+    "name": "Égalité parfaite",
+    "levels": {
+      "1": {
+        "title": "Drapeau tricolore",
+        "description": "Finir avec autant de bactéries, pierres et billes colorées."
+      }
+    }
+  },
+  "colored_marbles": {
+    "name": "Billes colorées restantes",
+    "levels": {
+      "1": {
+        "title": "F5 la prochaine fois...",
+        "description": "Finir avec au moins :target boules colorées."
+      }
+    }
+  }
+}

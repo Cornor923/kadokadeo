@@ -1,0 +1,151 @@
+{
+  "monsters_killed": {
+    "name": "Ennemis tués",
+    "levels": {
+      "1": {
+        "title": "L'attaquant",
+        "description": "Tuer :target ennemis."
+      },
+      "2": {
+        "title": "Le mercenaire",
+        "description": "Tuer :target ennemis."
+      },
+      "3": {
+        "title": "Hitman",
+        "description": "Tuer :target ennemis."
+      }
+    }
+  },
+  "orange_monsters": {
+    "name": "Monstres oranges",
+    "levels": {
+      "1": {
+        "title": "Orange sanguine",
+        "description": "Tuer :target monstres oranges."
+      },
+      "2": {
+        "title": "Pulpe et sang",
+        "description": "Tuer :target monstres oranges."
+      },
+      "3": {
+        "title": "Marmelade de guerre",
+        "description": "Tuer :target monstres oranges."
+      }
+    }
+  },
+  "orange_in_one_game": {
+    "name": "Monstres oranges en une run",
+    "levels": {
+      "1": {
+        "title": "Orange pressée",
+        "description": "Tuer au moins :target monstres oranges en une partie."
+      },
+      "2": {
+        "title": "Presseur confirmé",
+        "description": "Tuer au moins :target monstres oranges en une partie."
+      },
+      "3": {
+        "title": "Maître du jus",
+        "description": "Tuer au moins :target monstres oranges en une partie."
+      }
+    }
+  },
+  "score_without_orange": {
+    "name": "Score sans orange",
+    "levels": {
+      "1": {
+        "title": "Quartier libre",
+        "description": "Faire un score de :target sans tuer de monstre orange."
+      },
+      "2": {
+        "title": "Régime sans pulpe",
+        "description": "Faire un score de :target sans tuer de monstre orange."
+      },
+      "3": {
+        "title": "Allergique aux agrumes",
+        "description": "Faire un score de :target sans tuer de monstre orange."
+      }
+    }
+  },
+  "clear_board": {
+    "name": "Tous les ennemis",
+    "levels": {
+      "1": {
+        "title": "Ménage de printemps",
+        "description": "Détruire tous les ennemis d'une partie."
+      }
+    }
+  },
+  "big_kill": {
+    "name": "Ennemis en un coup",
+    "levels": {
+      "1": {
+        "title": "Attaque hexadécimale",
+        "description": "Détruire :target ennemis en un coup."
+      }
+    }
+  },
+  "big_loss": {
+    "name": "Soldats perdus en un coup",
+    "levels": {
+      "1": {
+        "title": "Défaite hexadécimale",
+        "description": "Se faire détruire :target soldats en un coup."
+      }
+    }
+  },
+  "imperfect": {
+    "name": "Victoire avec pertes",
+    "levels": {
+      "1": {
+        "title": "L'imparfait",
+        "description": "Tuer tous les ennemis d'une partie en ayant perdu au moins une unité."
+      }
+    }
+  },
+  "triple_jackpot": {
+    "name": "Groupes détruits",
+    "levels": {
+      "1": {
+        "title": "Triple jackpot",
+        "description": "Détruire :target groupes d'ennemis en une partie."
+      }
+    }
+  },
+  "besieged": {
+    "name": "Bord dégagé",
+    "levels": {
+      "1": {
+        "title": "Assiégés",
+        "description": "Finir une partie sans jamais avoir laissé plus de 5 ennemis au bord de la carte."
+      }
+    }
+  },
+  "good_student": {
+    "name": "Coins vides",
+    "levels": {
+      "1": {
+        "title": "Bon élève",
+        "description": "Tuer tous les ennemis en ne laissant aucun soldat dans un coin."
+      }
+    }
+  },
+  "four_corners": {
+    "name": "Coins en dernier",
+    "levels": {
+      "1": {
+        "title": "4 à la suite",
+        "description": "Tuer tous les ennemis en terminant par les 4 coins du plateau."
+      }
+    }
+  },
+  "symmetry": {
+    "name": "Symétrie",
+    "levels": {
+      "1": {
+        "title": "Maître de la symétrie",
+        "description": "Remplir toutes les cases du plateau en formant une symétrie."
+      }
+    }
+  }
+}

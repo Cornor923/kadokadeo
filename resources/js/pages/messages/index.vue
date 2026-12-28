@@ -116,8 +116,8 @@ const date = (iso) => new Date(iso).toLocaleString(intlLocale(), { day: '2-digit
                 <img :src="box === 'inbox' && !message.is_read ? '/assets/img/gfx/icons/newMail.gif' : '/assets/img/gfx/icons/readedMail.gif'" :alt="message.is_read ? $t('messages.read_alt') : $t('messages.new_alt')" />
               </td>
               <td class="text-left small-caps">
-                <template v-if="box === 'sent'">{{ message.recipient.display_name }}</template>
-                <template v-else-if="message.sender">{{ message.sender.display_name }}</template>
+                <template v-if="box === 'sent'"><UserName :user="message.recipient" /></template>
+                <template v-else-if="message.sender"><UserName :user="message.sender" /></template>
                 <template v-else><span class="text-kado-orange-500">{{ $t('common.site_name') }}</span></template>
               </td>
               <td class="text-left">

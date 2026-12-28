@@ -23,10 +23,14 @@ Here are the configuration variables specific to the project (the standard Larav
 
 | Page                      | Class                           | What                                                                                       |
 | ------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------ |
-| « Paramètres > Site »       | `App\Settings\SiteSettings`      | Announcement, games per day (`-1`: unlimited), games in parallel, achievements, versions of the games for the replays, prices of the themes, Poids plume |
+| « Paramètres > Site »       | `App\Settings\SiteSettings`      | Announcement, games per day (`-1`: unlimited), games in parallel, versions of the games for the replays, Poids plume |
+| « Paramètres > Jeu du jour » | `App\Settings\SiteSettings`     | Tab « Classement »: the Kado points of a ranking point, the ranking of the current period or of a closed one; tab « Contrats »: the draw of the contracts and their Kado points, with a preview |
 | « Paramètres > Anti-triche » | `App\Settings\AntiCheatSettings` | What the replays must hold, the detections of the game (marked as cheated / to examine / ignored), the queue « Runs suspectes », the replay verifier, the analyzers of the moves and their thresholds by game |
 | « Paramètres > Replays »    | `App\Settings\ReplaySettings`    | Comments, views, longest replay accepted                                                    |
-| « Paramètres > Clans »      | `App\Settings\ClanSettings`      | All the rules of the clans (see [Clans](#clans))                                            |
+| « Clans > Paramètres »      | `App\Settings\ClanSettings`      | All the rules of the clans (see [Clans](#clans))                                            |
+| « Paramètres > Boutique »   | `App\Settings\SiteSettings`, `App\Settings\SkinSettings` | Tab « Thèmes »: the prices of the themes of the site; tab « Skins de pseudo »: the skins of the names on/off, their prices, the ones for sale |
+| « Succès > Paramètres »    | `App\Settings\SiteSettings`      | The achievements on/off, « Mettre à jour les succès » (the seeder), « Supprimer et recréer les succès » |
+| « Succès > Eternaltwin »   | `App\Settings\EternaltwinSettings` | The catalogue of the achievements and the progress of the players sent to Eternaltwin: on/off, « Publier le catalogue », the results of the last sendings |
 
 The settings that were variables of the env until 2026-10 (`KADO_GAMES_PER_DAY`, `KADO_REPLAY_VERIFIER`...) take their first value from them when their migration runs (`kado.legacy` in [`config/kado.php`](config/kado.php)); then the variables can be removed.
 
@@ -40,13 +44,13 @@ The settings that were variables of the env until 2026-10 (`KADO_GAMES_PER_DAY`,
 
 ### Themes
 
-The players can change the look of the site in « Mon compte »: the KadoKado theme for everyone, the Karbon theme (the second theme of KadoKado, `resources/css/themes/karbon.css`, images in `public/gfx/themes/karbon`) bought once with Kado points (`kado.themes` in [`config/kado.php`](config/kado.php), its price in « Paramètres > Site »).
+The players can change the look of the site on the page « Kado »: the KadoKado theme for everyone, the Karbon theme (the second theme of KadoKado, `resources/css/themes/karbon.css`, images in `public/gfx/themes/karbon`) bought once with Kado points (`kado.themes` in [`config/kado.php`](config/kado.php), its price in « Paramètres > Boutique > Thèmes »).
 
 ### Clans
 
 The tournament of the clans lasts a period (`App\Services\ClanService`), with two rankings at the same time as on KadoKado since 2011: the attacks (the score of a run becomes an attack, the attacked clan has some hours to beat it) and the missions (a series of games to complete in a given time, more games in a bigger clan, harder scores with each mission: a completed mission gives points and opens the next one, a mission not finished in time loses a point by game not completed, minus one). Clan runs of missions are free, attacks and defenses have their own free games each day (given again by `kado:reset-daily-games`), then a paid clan game (bought by packs with Kado points, which their owner uses or gives to his clan, distributed by the leader and the right hands). The scores, the missions and the options start again from 0 on the first day of the next period (the clans and their members stay). It is closed with the period by `kado:prepare-new-period`, and `kado:clans:resolve-attacks` (scheduled every 5 minutes) gives their points to the attacks not repelled in time, `kado:clans:expire-missions` (every 5 minutes too) fails the missions not finished in time.
 
-All the rules (durations, points, steps, options, packs of paid games, rewards...) are settings of `App\Settings\ClanSettings` changed in the admin, « Paramètres > Clans », with their default values in [`database/settings`](database/settings). The help page shows them as they are set (`GET /api/clans/overview`, `rules`).
+All the rules (durations, points, steps, options, packs of paid games, rewards...) are settings of `App\Settings\ClanSettings` changed in the admin, « Clans > Paramètres », with their default values in [`database/settings`](database/settings). The help page shows them as they are set (`GET /api/clans/overview`, `rules`).
 
 ### Security and anti-cheat
 
@@ -150,13 +154,17 @@ openssl rsa -in keypair.pem -pubout -out public.pem
 | Command                                          | Description                                                                                                                                                          | Ran in CRON                                                    |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `migrate`                                        | Synchronises the database                                                                                                                                            | ❌                                                             |
-| `kado:prepare-new-period`                        | Close current period and begin a new one.                                                                                                                            | ✅ Every week on monday, but it still makes periods of 2 weeks |
+| `kado:prepare-new-period`                        | Close current period and begin a new one.                                                                                                                            | ✅ Every hour: closes a period once it is over, gives again a reward that failed (`PeriodClosure`) |
 | `kado:reset-daily-games`                         | Resets the daily games for every user to the configured value (« Paramètres > Site »)                                                                                 | ✅ Everyday at 00:00                                           |
 | `kado:prepare-daily-game`                        | Picks the daily game of today (a random active game, its seed and contract). Does nothing if it already exists                                                       | ✅ Everyday at 00:00                                           |
 | `kado:game-builds:keep`                          | Lists the game versions still used by replays in `storage/app/game-builds/keep.json`: the next build removes the others (see « Paramètres > Site »)              | ✅ Everyday at 00:00                                           |
 | `model:prune --model="App\Models\ReplayVerification" --model="App\Models\UserNotification"` | Removes the replay verifications that went well after 30 days, the notifications of the players two months after their last change | ✅ Everyday at 00:00 |
 | `kado:clans:expire-missions`                     | Fails the clan missions not finished in time: their members are told a new mission is available (it is made when one of them opens the missions) | ✅ Every 5 minutes |
 | `kado:achievements:catch-up --since=`             | Counts for the achievements the finished runs that gave them nothing (a rule failed, the error was reported). `--since=` is required: older runs were not counted either and would pay their rewards. Option: `--dry-run` | ❌                                                             |
+| `kado:achievements:fill-site`                    | Fills the achievements of the site from the stars and the promotions of the players, and pays their levels without a notification. Refused while the achievements are off; run again, it only adds what is missing. Option: `--dry-run` | ❌ (see « Site achievements »)                                 |
+| `kado:achievements:remove-common`                | ⚠️ Deletes the old « stars » and « paradise_league » achievements of each game and the progress of the players. Refused while a player is not filled, or when one of their levels has a reward or a skin (listed). Option: `--dry-run` | ❌ (see « Site achievements »)                                 |
+| `kado:etwin:publish-catalog`                     | Publishes the catalogue of the achievements to Eternaltwin when it changed (« Succès > Eternaltwin », off by default). Option: `--force` sends it even unchanged | ✅ Every hour                                                  |
+| `kado:etwin:send-progress`                       | Sends the progress of the players that changed to Eternaltwin, and erases there who lost a level or is banned (« Succès > Eternaltwin », off by default). Option: `--all` sends every player again, silently | ✅ Every minute, and `--all` everyday at 03:30                 |
 | `kado:replays:analyze {game}`                    | Runs the move analyzer of a game on the replays of its runs and shows its metrics, to calibrate the thresholds (nothing is stored). Options: `--since=`, `--limit=50`, `--user=` | ❌                                                             |
 | `kado:replays:compare {game}`                    | Compares the replays of a game before and after changing it: `--baseline` records the reference, then without it the same runs are played by the rebuilt bundle and a score or frame count changed fails (the database is not changed). Options: `--limit=1000`, `--parallel=4` | ❌                                                             |
 | `kado:clean-old-runs`                            | Deletes for good the runs older than two months without a score                                                                                                       | ❌ (disabled in `routes/console.php`)                          |
@@ -164,6 +172,18 @@ openssl rsa -in keypair.pem -pubout -out public.pem
 | `kado:worker`                                    | The only worker of the production: runs `queue:work` and `reverb:start` as children and starts again the one that stops. Options: `--queue-args=`, `--reverb-args=` | ❌ (a systemd service)                                         |
 
 The schedule is defined in [`routes/console.php`](routes/console.php) and run by the cron of the app container ([`docker/app/conf/crontab`](docker/app/conf/crontab): `artisan schedule:run` every minute). Times are in UTC.
+
+### Site achievements
+
+They replace the « stars » and « paradise_league » achievements of each game, which the migration hides. Once, in this order:
+
+1. Deploy and run `migrate`.
+2. Admin, « Succès > Paramètres »: « Mettre à jour les succès » (or `db:seed --class=AchievementsSeeder --force`) creates the four achievements of the site. The seeder never creates the old ones again.
+3. Turn the achievements on (« Succès > Paramètres ») when they are off: nothing is filled nor paid before.
+4. `php artisan kado:achievements:fill-site --dry-run`, then without the option.
+5. `php artisan kado:achievements:remove-common --dry-run`, then without the option. It refuses by itself when step 4 is not complete.
+
+« Réinitialiser ligues et points Kado » deletes the promotions the fill reads: run the fill before it. Run the fill again when the achievements have been off for a while: the stars won meanwhile are counted then.
 
 ## Installing / Updating games
 

@@ -1,0 +1,80 @@
+{
+  "witches": {
+    "name": "Witches killed",
+    "levels": {
+      "1": {
+        "title": "Vade retro satanas",
+        "description": "Kill a total of :target witches."
+      },
+      "2": {
+        "title": "A witch! Burn her!",
+        "description": "Kill a total of :target witches."
+      },
+      "3": {
+        "title": "Nobody expects the Spanish Inquisition",
+        "description": "Kill a total of :target witches."
+      }
+    }
+  },
+  "steps": {
+    "name": "Number of steps",
+    "levels": {
+      "1": {
+        "title": "Walker",
+        "description": "Take a total of :target steps."
+      },
+      "2": {
+        "title": "Stroller",
+        "description": "Take a total of :target steps."
+      },
+      "3": {
+        "title": "Hiker",
+        "description": "Take a total of :target steps."
+      }
+    }
+  },
+  "gold_spent": {
+    "name": "Gold coins spent",
+    "levels": {
+      "1": {
+        "title": "Big spender",
+        "description": "Spend a total of :target gold coins."
+      },
+      "2": {
+        "title": "Squanderer",
+        "description": "Spend a total of :target gold coins."
+      },
+      "3": {
+        "title": "Filthy rich",
+        "description": "Spend a total of :target gold coins."
+      }
+    }
+  },
+  "food": {
+    "name": "Food",
+    "levels": {
+      "1": {
+        "title": "Survivalist",
+        "description": "Reach :target food."
+      }
+    }
+  },
+  "scrolls": {
+    "name": "Types of scrolls",
+    "levels": {
+      "1": {
+        "title": "Archmage",
+        "description": "Get the :target types of scrolls in your bag."
+      }
+    }
+  },
+  "bear_paws": {
+    "name": "Bear paws",
+    "levels": {
+      "1": {
+        "title": "Duplicate lucky charm",
+        "description": "Have :target bear paws in your bag."
+      }
+    }
+  }
+}

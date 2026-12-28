@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users\Actions;
 use App\Enums\BanReason;
 use App\Models\User;
 use App\Services\ModerationService;
+use App\Services\PlayRights;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -78,8 +79,8 @@ class ModerationActions
                 $delta('clan_games', 'Parties de clan achetées à ajouter'),
                 $delta('clan_attack_games', 'Parties d\'attaque de clan du jour à ajouter'),
             ])
-            ->action(function (User $record, array $data, ModerationService $moderation, $livewire): void {
-                if (!$moderation->adjustGames($record, $data)) {
+            ->action(function (User $record, array $data, PlayRights $playRights, $livewire): void {
+                if (!$playRights->adjust($record, $data)) {
                     Notification::make()
                         ->title('Parties non ajustées.')
                         ->body('Un compteur deviendrait négatif.')
@@ -88,7 +89,7 @@ class ModerationActions
 
                     return;
                 }
-                self::refreshForm($livewire, $record, ModerationService::GAME_COUNTERS);
+                self::refreshForm($livewire, $record, PlayRights::COUNTERS);
 
                 Notification::make()
                     ->title('Parties ajustées.')

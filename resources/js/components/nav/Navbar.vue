@@ -19,6 +19,11 @@ const item = 'min-w-0 bg-size-[100%_100%] bg-no-repeat hover:bg-[url(/gfx/menuHo
         </RouterLink>
       </li>
       <li :class="item">
+        <RouterLink :to="{ name: 'kado' }">
+          <img src="/gfx/menuShop.png" :alt="$t('titles.kado')" class="h-auto w-auto max-w-full" />
+        </RouterLink>
+      </li>
+      <li :class="item">
         <RouterLink :to="{ name: 'profile.index' }">
           <img src="/gfx/menuProfile.png" :alt="$t('titles.profile')" class="h-auto w-auto max-w-full" />
         </RouterLink>

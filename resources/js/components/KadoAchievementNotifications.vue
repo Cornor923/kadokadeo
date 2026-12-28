@@ -39,6 +39,7 @@ const away = '[transform:translateX(120%)_scale(0.96)] opacity-0'
               :current="achievement.current"
               :goal="achievement.goal"
               :achievement-level-icon="achievement.achievementLevelIcon"
+              :skin="achievement.skin"
             />
           </div>
         </Transition>

@@ -66,6 +66,12 @@ class MLib {
 		return v >= lo && v <= hi;
 	}
 
+	// v brought back into [lo, hi] (both included), cyclically (Iceway: the extension of a pattern of LevelGenerator)
+	public static inline function wrap(v:Int, lo:Int, hi:Int):Int {
+		var range = hi - lo + 1;
+		return lo + (((v - lo) % range) + range) % range;
+	}
+
 	public static inline function toRad(deg:Float):Float {
 		return deg * Math.PI / 180;
 	}

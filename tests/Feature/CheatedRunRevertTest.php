@@ -2,10 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Enums\ClanActionType;
 use App\Enums\ClanAttackStatus;
 use App\Models\Clan;
-use App\Models\ClanAction;
 use App\Models\ClanAttack;
 use App\Models\ClanMemberStat;
 use App\Models\ClanMission;
@@ -17,14 +15,12 @@ use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
 use App\Services\ClanMissionService;
-use App\Services\ReplayVerifier;
-use App\Services\RunService;
-use App\Settings\AntiCheatSettings;
+use App\Services\RunOutcome;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\EnablesClans;
 use Tests\TestCase;
 
-// a run found cheated by the verifier after it counted (RunService::flagAsCheat)
+// a run found cheated by the verifier after it counted (RunOutcome::markCheated)
 class CheatedRunRevertTest extends TestCase
 {
     use EnablesClans, RefreshDatabase;
@@ -39,14 +35,14 @@ class CheatedRunRevertTest extends TestCase
         $period = $this->period();
         $user = User::factory()->create();
         $game = Game::factory()->create(['stars' => [10, 20, 30, 40]]);
-        $legit = Run::factory()->for($user)->for($game)->for($period)->create(['score' => 15]);
-        $cheated = Run::factory()->for($user)->for($game)->for($period)->create(['score' => 45]);
-        $runService = app(RunService::class);
-        $runService->rewardStars($legit);
-        $runService->rewardStars($cheated);
+        $legit = Run::factory()->for($user)->for($game)->for($period)->create(['score' => null, 'completed_at' => null]);
+        $cheated = Run::factory()->for($user)->for($game)->for($period)->create(['score' => null, 'completed_at' => null]);
+        $outcome = app(RunOutcome::class);
+        $outcome->finish($legit, ['run_id' => $legit->id, 'score' => 15, 'timestamp' => now()->timestamp]);
+        $outcome->finish($cheated, ['run_id' => $cheated->id, 'score' => 45, 'timestamp' => now()->timestamp]);
         $this->assertSame(4, GamePeriodStar::where('user_id', $user->id)->count());
 
-        $runService->flagAsCheat($cheated);
+        $outcome->markCheated($cheated->fresh());
 
         $this->assertSame([0], GamePeriodStar::where('user_id', $user->id)->pluck('star')->all());
         $stars = $user->stars()->where('period_id', $period->id)->sole();
@@ -75,8 +71,8 @@ class CheatedRunRevertTest extends TestCase
         ClanPeriodScore::query()->create(['clan_id' => $defenders->id, 'period_id' => $period->id, 'defenses_won' => 1]);
         ClanMemberStat::query()->create(['clan_id' => $defenders->id, 'user_id' => $defender->id, 'period_id' => $period->id, 'defenses_won' => 1, 'performance' => 3]);
 
-        app(RunService::class)->flagAsCheat($attackRun);
-        app(RunService::class)->flagAsCheat($defenseRun);
+        app(RunOutcome::class)->markCheated($attackRun);
+        app(RunOutcome::class)->markCheated($defenseRun);
 
         $this->assertSame(ClanAttackStatus::CANCELLED, $launched->fresh()->status);
         $repelled->refresh();
@@ -99,28 +95,12 @@ class CheatedRunRevertTest extends TestCase
         $step->update(['completed_by_user_id' => $player->id, 'run_id' => $run->id, 'score' => 99999, 'completed_at' => now()]);
         ClanMemberStat::query()->create(['clan_id' => $clan->id, 'user_id' => $player->id, 'period_id' => $mission->period_id, 'mission_steps' => 1]);
 
-        app(RunService::class)->flagAsCheat($run);
+        app(RunOutcome::class)->markCheated($run);
 
         $step->refresh();
         $this->assertNull($step->completed_at);
         $this->assertNull($step->run_id);
         $this->assertSame(ClanMission::ACTIVE, $mission->fresh()->status);
         $this->assertSame(0, (int) ClanMemberStat::query()->where('user_id', $player->id)->value('mission_steps'));
-    }
-
-    public function test_a_run_of_the_clan_is_verified_even_below_the_best_of_the_player(): void
-    {
-        $this->setSettings(AntiCheatSettings::class, ['verifier_enabled' => true]);
-        $period = $this->period();
-        $player = User::factory()->create();
-        $clan = Clan::factory()->withLeader($player)->create();
-        $game = Game::factory()->create();
-        $run = Run::factory()->for($player)->for($game)->for($period)->create(['score' => 10]);
-        $verifier = app(ReplayVerifier::class);
-
-        $this->assertFalse($verifier->shouldVerify($run, 500));
-
-        ClanAction::query()->create(['user_id' => $player->id, 'clan_id' => $clan->id, 'game_id' => $game->id, 'type' => ClanActionType::MISSION, 'run_id' => $run->id]);
-        $this->assertTrue($verifier->shouldVerify($run, 500));
     }
 }

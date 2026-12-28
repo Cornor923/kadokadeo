@@ -1,0 +1,149 @@
+{
+  "voodoo": {
+    "name": "Poupée vaudou",
+    "levels": {
+      "1": {
+        "title": "Voyage initiatique",
+        "description": "Récolter une poupée vaudou."
+      }
+    }
+  },
+  "kill_tankers": {
+    "name": "Tankers tués",
+    "levels": {
+      "1": {
+        "title": "Guerrier",
+        "description": "Tuer un total cumulé de :target Tankers."
+      },
+      "2": {
+        "title": "Maître",
+        "description": "Tuer un total cumulé de :target Tankers."
+      },
+      "3": {
+        "title": "Ninja",
+        "description": "Tuer un total cumulé de :target Tankers."
+      }
+    }
+  },
+  "soft_kill_turtles": {
+    "name": "Tortues écrasées",
+    "levels": {
+      "1": {
+        "title": "Ça va pas la tête ?!",
+        "description": "Tuer un total cumulé de :target Tortues en leur sautant dessus."
+      },
+      "2": {
+        "title": "Assommeur de tortues",
+        "description": "Tuer un total cumulé de :target Tortues en leur sautant dessus."
+      },
+      "3": {
+        "title": "Plombier moustachu",
+        "description": "Tuer un total cumulé de :target Tortues en leur sautant dessus."
+      }
+    }
+  },
+  "soft_kill_bats": {
+    "name": "Chauves-souris écrasées",
+    "levels": {
+      "1": {
+        "title": "Bat-paf",
+        "description": "Tuer un total cumulé de :target Chauves-souris en leur sautant dessus."
+      },
+      "2": {
+        "title": "Bat-crêpe",
+        "description": "Tuer un total cumulé de :target Chauves-souris en leur sautant dessus."
+      },
+      "3": {
+        "title": "Batman n'a qu'à bien se tenir",
+        "description": "Tuer un total cumulé de :target Chauves-souris en leur sautant dessus."
+      }
+    }
+  },
+  "soft_kill_tankers": {
+    "name": "Tankers écrasés",
+    "levels": {
+      "1": {
+        "title": "Pied de nez",
+        "description": "Tuer un total cumulé de :target Tankers en leur sautant dessus."
+      },
+      "2": {
+        "title": "Piétineur",
+        "description": "Tuer un total cumulé de :target Tankers en leur sautant dessus."
+      },
+      "3": {
+        "title": "Coup de pied latéral en pleine face",
+        "description": "Tuer un total cumulé de :target Tankers en leur sautant dessus."
+      }
+    }
+  },
+  "super_star_kills": {
+    "name": "Monstres au bonus étoile",
+    "levels": {
+      "1": {
+        "title": "Plus invincible que le slip de Superman",
+        "description": "Tuer un total cumulé de :target monstres avec le bonus étoile."
+      },
+      "2": {
+        "title": "Plus invincible que Benoît Brisefer sous antihistaminiques",
+        "description": "Tuer un total cumulé de :target monstres avec le bonus étoile."
+      },
+      "3": {
+        "title": "Plus invincible qu'Achille cul-de-jatte",
+        "description": "Tuer un total cumulé de :target monstres avec le bonus étoile."
+      }
+    }
+  },
+  "no_shuriken_score": {
+    "name": "Score sans shuriken",
+    "levels": {
+      "1": {
+        "title": "Peace & Slash",
+        "description": "Atteindre un score de :target sans utiliser de shurikens."
+      },
+      "2": {
+        "title": "Maître d'armes",
+        "description": "Atteindre un score de :target sans utiliser de shurikens."
+      },
+      "3": {
+        "title": "La voie du sabre",
+        "description": "Atteindre un score de :target sans utiliser de shurikens."
+      }
+    }
+  },
+  "shuriken_stock": {
+    "name": "Shurikens en stock",
+    "levels": {
+      "1": {
+        "title": "Réserves",
+        "description": "Atteindre :target shurikens en stock."
+      }
+    }
+  },
+  "all_bonuses": {
+    "name": "Tous les bonus",
+    "levels": {
+      "1": {
+        "title": "Je suis increvab...",
+        "description": "Obtenir les 3 bonus en même temps."
+      }
+    }
+  },
+  "diversity": {
+    "name": "Monstres de chaque type",
+    "levels": {
+      "1": {
+        "title": "Diversité",
+        "description": "Tuer un monstre de chaque type en une partie."
+      }
+    }
+  },
+  "three_respawns": {
+    "name": "Réapparitions",
+    "levels": {
+      "1": {
+        "title": "Plus fort que la mort",
+        "description": "Réapparaître :target fois dans une partie."
+      }
+    }
+  }
+}

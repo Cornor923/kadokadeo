@@ -87,7 +87,7 @@ const saveStatus = (m) => setStatus(props.clan.id, m.user.etwin_id, draft.value)
                    :alt="$t('clan_members.leader')"
                    :title="$t('clan_members.leader')"
                    class="mr-1" />
-              <RouterLink :to="{ name: 'profile.show', params: { id: m.user.etwin_id } }">{{ m.user.display_name }}</RouterLink>
+              <RouterLink :to="{ name: 'profile.show', params: { id: m.user.etwin_id } }"><UserName :user="m.user" /></RouterLink>
               <span v-if="roleLabels[m.role] || combatRoleLabels[m.combat_role]" class="ml-1 text-[10px] [font-variant:normal]">
                 ({{ [roleLabels[m.role], combatRoleLabels[m.combat_role]].filter(Boolean).join(', ') }})
               </span>

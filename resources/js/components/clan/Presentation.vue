@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 defineProps({
   clan: { type: Object, required: true },
   tournament: { type: Object, default: null },
@@ -34,7 +32,7 @@ const markdownClasses = [
       <li v-if="clan.leader">
         {{ $t('clan_presentation.leader') }}
         <img src="/gfx/clan/clanleader.gif" :alt="$t('clan_presentation.leader_alt')" :title="$t('clan_presentation.leader_alt')" />
-        <RouterLink :to="{ name: 'profile.show', params: { id: clan.leader.etwin_id } }">{{ clan.leader.display_name }}</RouterLink>
+        <RouterLink :to="{ name: 'profile.show', params: { id: clan.leader.etwin_id } }"><UserName :user="clan.leader" /></RouterLink>
       </li>
       <li>{{ $t('clan_presentation.members', { count: clan.members_count, max: clan.max_members }) }}</li>
       <li>{{ clan.is_recruiting ? $t('clan_presentation.recruiting') : $t('clan_presentation.not_recruiting') }}</li>

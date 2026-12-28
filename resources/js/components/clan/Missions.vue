@@ -55,6 +55,15 @@ const statusLabels = computed(() => ({
   failed: t('clan_missions.status_failed'),
   skipped: t('clan_missions.status_skipped'),
 }))
+// "Mission 9 – essai 2" when the period has several missions of its number (failed, replaced), the one in progress included
+const missionTitle = (m) =>
+  m.attempts > 1 ? t('clan_missions.mission_attempt', { number: m.number, attempt: m.attempt }) : t('clan_missions.mission', { number: m.number })
+const missionStatus = (m) => {
+  const status = statusLabels.value[m.status] ?? m.status
+  return m.attempts > 1
+    ? t('clan_missions.mission_attempt_status', { number: m.number, attempt: m.attempt, status })
+    : t('clan_missions.mission_status', { number: m.number, status })
+}
 // the options of the same kind shown once with their count ("x3"): the first one is used
 const stackedBonuses = computed(() => {
   const byType = new Map()
@@ -100,7 +109,7 @@ const confirmBonus = () => {
       </i18n-t>
 
       <template v-if="mission">
-        <KadoSectionTitle>{{ $t('clan_missions.mission', { number: mission.number }) }}</KadoSectionTitle>
+        <KadoSectionTitle>{{ missionTitle(mission) }}</KadoSectionTitle>
         <i18n-t v-if="isMember" keypath="clan_missions.rules_member" tag="p">
           <template #countdown><ClanCountdown :until="mission.expires_at" class="font-bold" @done="load" /></template>
           <template #reward><Number :value="mission.reward" color="violet" /></template>
@@ -131,7 +140,8 @@ const confirmBonus = () => {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(step, index) in mission.steps" :key="step.id" :class="index % 2 ? 'bg-white' : 'bg-kado-blue-100'">
+              <!-- (as the original: a step to do, reserved or not, dark; a step done or skipped, light) -->
+              <tr v-for="step in mission.steps" :key="step.id" :class="step.done || step.skipped ? 'bg-white' : 'bg-kado-blue-100'">
                 <td class="text-left font-bold">
                   <RouterLink :to="{ name: 'games.show', params: { id: step.game.id } }">{{ step.game.name }}</RouterLink>
                 </td>
@@ -154,17 +164,22 @@ const confirmBonus = () => {
                   <template v-else-if="step.done">
                     <img src="/gfx/clan/clan_home.gif" alt="" class="h-4" />
                     <i18n-t keypath="clan_missions.step_done_by" tag="span">
-                      <template #player>{{ step.completed_by?.display_name }}</template>
+                      <template #player><UserName :user="step.completed_by" /></template>
                       <template #score><Number :value="step.score" color="blue" /></template>
                     </i18n-t>
                   </template>
                   <span v-else-if="!isMember" class="italic">{{ $t('clan_missions.step_to_do') }}</span>
                   <div v-else class="flex flex-wrap items-center justify-center gap-1">
                     <FormButton @click="play(step)">{{ $t('clan_missions.play') }}</FormButton>
-                    <FormButton :variant="step.reserved_by_me ? 'pink' : 'green'"
+                    <FormButton :variant="step.reserved_by ? 'pink' : 'green'"
                                 :title="$t('clan_missions.reserve_title')"
                                 @click="reserve(step)">{{ reserveLabel(step) }}</FormButton>
-                    <span v-if="step.reserved_by" class="w-full text-xs italic">{{ $t('clan_missions.reserved_by', { player: step.reserved_by.display_name }) }}</span>
+                    <i18n-t v-if="step.reserved_by"
+                            keypath="clan_missions.reserved_by"
+                            tag="span"
+                            class="w-full text-xs italic">
+                      <template #player><UserName :user="step.reserved_by" /></template>
+                    </i18n-t>
                   </div>
                 </td>
               </tr>
@@ -247,7 +262,7 @@ const confirmBonus = () => {
         <KadoSectionTitle>{{ $t('clan_missions.period_missions') }}</KadoSectionTitle>
         <ul class="list-inside list-kado ml-4 space-y-1">
           <li v-for="m in data.missions" :key="m.id">
-            {{ $t('clan_missions.mission_status', { number: m.number, status: statusLabels[m.status] ?? m.status }) }}
+            {{ missionStatus(m) }}
             <template v-if="m.status === 'completed'">
               <i18n-t keypath="clan_missions.points_double" tag="span">
                 <template #points><Number :value="m.points" color="violet" signed /></template>

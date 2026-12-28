@@ -12,8 +12,12 @@ use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
 use App\Models\UserAchievementProgress;
+use App\Models\UserStar;
 use App\Services\AchievementService;
-use App\Services\RunService;
+use App\Services\ClanRunService;
+use App\Services\Rankings;
+use App\Services\RunOutcome;
+use App\Services\RunPayloadDecoder;
 use App\Settings\AntiCheatSettings;
 use App\Settings\ReplaySettings;
 use App\Settings\SiteSettings;
@@ -24,12 +28,13 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
+use Tests\Concerns\WithoutStarRewards;
 use Tests\TestCase;
 use Tests\Unit\ReplayHeaderTest;
 
 class RunEndTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, WithoutStarRewards;
 
     /**
      * Same encryption as the game client (KadoEndRun): AES-128-CTR payload, AES key encrypted with the RSA public key.
@@ -40,7 +45,7 @@ class RunEndTest extends TestCase
         $aesKey = random_bytes(16);
         $iv = random_bytes(16);
         $cipher = openssl_encrypt($json, 'aes-128-ctr', $aesKey, OPENSSL_RAW_DATA, $iv);
-        openssl_public_encrypt(base64_encode($aesKey), $encryptedKey, app(RunService::class)->getPublicKey());
+        openssl_public_encrypt(base64_encode($aesKey), $encryptedKey, app(RunPayloadDecoder::class)->getPublicKey());
 
         return [
             'payload' => base64_encode($iv.$cipher),
@@ -53,7 +58,7 @@ class RunEndTest extends TestCase
     {
         $response = $this->getJson('/api/runs/public-key')->assertOk();
 
-        $this->assertSame(app(RunService::class)->getPublicKey(), $response->json('data.public_key'));
+        $this->assertSame(app(RunPayloadDecoder::class)->getPublicKey(), $response->json('data.public_key'));
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
     }
 
@@ -138,6 +143,9 @@ class RunEndTest extends TestCase
 
         $this->assertSame(150, $run->fresh()->score);
         $this->assertSame(5, $user->fresh()->kado_points);
+
+        // whatever it sends: the game forgets it only on a 409
+        $this->postJson("/api/runs/{$run->id}/finish", [...$body, 'sign' => base64_encode('forged')])->assertStatus(409);
     }
 
     // what the game sends at its game over (xianxiang.Game.gameOver), read by the rules of its achievements
@@ -200,7 +208,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['slow_lap']);
         $this->assertSame(1, $values['perfect_first_lap']);
         // Pilotage économique and maîtrisé, Auto-tamponneuse, Hors délai, Coup d'essai
-        $this->assertSame(100 + 500 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 200 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     public function test_the_stats_of_a_run_of_tout_caen_reach_its_achievements(): void
@@ -236,7 +244,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['fast_level']);
         $this->assertSame(2450, $values['level1_score']);
         // Écaille Brillante, Joli coup de bec, Petite Trempette, Pêche à la ligne, Pas le temps de niaiser, One shot!
-        $this->assertSame(100 + 100 + 100 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     public function test_the_stats_of_a_run_of_twin_spirit_reach_its_achievements(): void
@@ -274,7 +282,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['shield_futuna']);
         $this->assertSame(27572, $values['wallis_score']);
         // Premières étincelles, Si j'ai besoin de rien..., Vengeaaaance !, Garde rapprochée
-        $this->assertSame(100 + 250 + 1000 + 1000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 100 + 400 + 400, $user->fresh()->kado_points);
     }
 
     public function test_the_stats_of_a_run_of_alchimie2_reach_its_achievements(): void
@@ -310,7 +318,7 @@ class RunEndTest extends TestCase
         $this->assertSame(0, $values['rock_overflow']);
         $this->assertSame(0, $values['gold']);
         // Géologue (10 cailloux), Option mouche à merde
-        $this->assertSame(100 + 250, $user->fresh()->kado_points);
+        $this->assertSame(40 + 100, $user->fresh()->kado_points);
     }
 
     public function test_the_stats_of_a_run_of_alchimie_reach_its_achievements(): void
@@ -346,7 +354,7 @@ class RunEndTest extends TestCase
         $this->assertSame(0, $values['flasks_screen']);
         $this->assertSame(1, $values['gold']);
         // the three chain levels (Apprenti/Alchimiste/Maître) and Orpailleur
-        $this->assertSame(100 + 500 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 200 + 400 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (pioutch.Game.gameOver), read by the rules of its achievements
@@ -376,7 +384,7 @@ class RunEndTest extends TestCase
         $this->assertSame(20500, $values['clean_score']);
         $this->assertSame(5, $values['fury_stock']);
         // Colis fragile, Maître du référentiel bondissant, Folie fury-euse
-        $this->assertSame(250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     public function test_the_stats_of_a_run_of_bactery_reach_its_achievements(): void
@@ -433,8 +441,8 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['rock']);
         $this->assertSame(1, $values['oxygen']);
         $this->assertSame(2, $values['cauliflowers']);
-        // Amateur de pomme de terre, Sprinteur, Fossoyeur, Tailleur de pierre, Bouffée d'air frais, T'es chou
-        $this->assertSame(100 + 100 + 100 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        // Amateur de mandapomme de terre, Sprinteur, Fossoyeur, Tailleur de pierre, Bouffée d'air frais, T'es chou
+        $this->assertSame(40 + 40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (kanjisadventure.Game.gameOver), read by the rules of its achievements
@@ -464,7 +472,7 @@ class RunEndTest extends TestCase
         $this->assertSame(4, $values['scrolls']);
         $this->assertSame(2, $values['bear_paws']);
         // Vade retro satanas, Marcheur, Dépensier, Survivaliste, Archimage, Grigri en doublon
-        $this->assertSame(100 + 100 + 100 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (drakhan.Game.gameOver), read by the rules of its achievements
@@ -494,7 +502,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['navy_ball']);
         $this->assertSame(25, $values['black_group']);
         // Black listée, On fait table rase, Effet domino, Tout beau tout propre, Dernière couleur, Total blackout
-        $this->assertSame(100 + 100 + 100 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (elloninthedark.Hero.update), read by the rules of its achievements
@@ -532,7 +540,7 @@ class RunEndTest extends TestCase
         $this->assertSame(3, $values['tentacles']);
         $this->assertSame(1, $values['charged_head']);
         // Menthe poivrée, Surplus militaire, Modèle de base, Gardez le sourire frais, Tentaculaire, Dans ta face !
-        $this->assertSame(100 + 100 + 100 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (invasion.Game.end), read by the rules of its achievements
@@ -583,7 +591,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['symmetry']);
         // Orange pressée + Presseur confirmé, Ménage de printemps, Attaque hexadécimale, Défaite hexadécimale,
         // L'imparfait, Triple jackpot, Assiégés, Bon élève, 4 à la suite, Maître de la symétrie
-        $this->assertSame(100 + 500 + 250 + 1000 + 1000 + 2000 + 250 + 250 + 1000 + 2000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 200 + 100 + 400 + 400 + 800 + 100 + 100 + 400 + 800 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (crepuscud.Game.initGameOver), read by the rules of its achievements
@@ -620,7 +628,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['surgical_strike']);
         $this->assertSame(1, $values['rainbow']);
         // Tirailleur, Canonnier, Cinq/Six/Sept en un, Machine Gun, Frappe chirurgicale, Feux d'artifice
-        $this->assertSame(100 + 100 + 100 + 500 + 1000 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 40 + 200 + 400 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (cosmocrash.Game.gameOver), read by the rules of its achievements
@@ -656,7 +664,7 @@ class RunEndTest extends TestCase
         $this->assertSame(1, $values['vip']);
         $this->assertSame(1, $values['full_shuttle']);
         // Blablacar aérien, Baïkonour, Surchargé, VIP, Va chez Total !
-        $this->assertSame(100 + 100 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     // what the game sends at its game over (flushee.Game.nextMove), read by the rules of its achievements
@@ -695,7 +703,7 @@ class RunEndTest extends TestCase
         $this->assertSame(4, $values['apples_row']);
         $this->assertSame(8, $values['big_group']);
         // Chasseur en herbe, Encore un p'tit coup, Joli coup, Invasion de monstres, Gratuité, Tarif groupé
-        $this->assertSame(100 + 100 + 100 + 250 + 1000 + 2000, $user->fresh()->kado_points);
+        $this->assertSame(40 + 40 + 40 + 100 + 400 + 800, $user->fresh()->kado_points);
     }
 
     public function test_only_the_player_of_a_run_finishes_it(): void
@@ -748,8 +756,9 @@ class RunEndTest extends TestCase
         $period = Period::factory()->create();
         $runs = Run::factory()->count(2)->for($user)->for($game)->create(['period_id' => $period->id, 'score' => 25]);
 
-        // (two runs finished at once: each one sees no star yet)
-        $runs->each(fn (Run $run) => app(RunService::class)->rewardStars($run));
+        $runs->each(fn (Run $run) => $run->update(['score' => null, 'completed_at' => null]));
+
+        $runs->each(fn (Run $run) => app(RunOutcome::class)->finish($run, ['run_id' => $run->id, 'score' => 25, 'timestamp' => now()->timestamp]));
 
         $this->assertSame(2, GamePeriodStar::where('user_id', $user->id)->count());
         $stars = $user->stars()->where('period_id', $period->id)->sole();
@@ -762,7 +771,7 @@ class RunEndTest extends TestCase
         $game = Game::factory()->create();
         $period = Period::factory()->create();
         Run::factory()->for($user)->for($game)->create(['period_id' => $period->id, 'score' => 100]);
-        $key = "promotion_scores_{$game->id}_{$period->id}";
+        $key = "promotions_{$game->id}_{$period->id}";
         $finish = function (int $score) use ($user, $game, $period) {
             $run = Run::factory()->for($user)->for($game)->create(['period_id' => $period->id, 'score' => null, 'completed_at' => null]);
             Sanctum::actingAs($user);
@@ -911,6 +920,11 @@ class RunEndTest extends TestCase
 
         $nothingNew = $finish(['k' => 90, 'm' => 5, 'w' => 5, 'b' => 0]);
         Queue::assertNotPushed(VerifyRunReplay::class, fn ($job) => $job->runId === $nothingNew->id);
+
+        // a level that gives a skin and no Kado points is rewarded too
+        $game->achievements()->where('key', 'stones')->sole()->levels()->where('level', 1)->update(['reward' => 0, 'skin' => 'encre']);
+        $skin = $finish(['k' => 0, 'm' => 25, 'w' => 70, 'b' => 5]);
+        Queue::assertPushed(VerifyRunReplay::class, fn ($job) => $job->runId === $skin->id);
     }
 
     public function test_the_runs_that_unlock_a_level_are_not_verified_by_default(): void
@@ -982,8 +996,8 @@ class RunEndTest extends TestCase
         $this->postJson("/api/runs/games/{$run->game_id}")->assertForbidden();
     }
 
-    // a payload the server can't read is the fault of the client (400, not reported); an error after it is reported, the
-    // game still gets its 400
+    // a payload the server can't read is the fault of the client (400, not reported); one that can't be saved is reported,
+    // the game still gets its 400. Another error is a 500: the game sends the run again later
     public function test_the_unexpected_errors_of_the_end_of_a_run_are_reported(): void
     {
         Exceptions::fake();
@@ -1003,16 +1017,20 @@ class RunEndTest extends TestCase
             ->assertJsonPath('message', 'Bad request.');
         Exceptions::assertNothingReported();
 
-        $mock = $this->mock(RunService::class);
-        $mock->shouldReceive('decodeRun')->andReturn(['run_id' => $run->id]);
-        $mock->shouldReceive('confirmRun')->andThrow(new \RuntimeException('boom'));
+        $this->mock(Rankings::class)->shouldReceive('bestRun')->andThrow(new \RuntimeException('down'));
+        $this->postJson("/api/runs/{$run->id}/finish", $body)->assertStatus(500);
+        Exceptions::assertReported(fn (\RuntimeException $e) => $e->getMessage() === 'down');
+        $this->assertNull($run->fresh()->completed_at);
+        $this->forgetMock(Rankings::class);
+
+        Run::saving(fn () => throw new \RuntimeException('boom'));
         $this->postJson("/api/runs/{$run->id}/finish", $body)
             ->assertStatus(400)
             ->assertJsonPath('message', 'Bad request.');
         Exceptions::assertReported(fn (\RuntimeException $e) => $e->getMessage() === 'boom');
     }
 
-    public function test_an_error_of_the_stars_stops_nothing_once_the_run_is_saved(): void
+    public function test_an_error_of_the_clan_stops_nothing_once_the_run_is_saved(): void
     {
         Exceptions::fake();
         Queue::fake();
@@ -1026,17 +1044,39 @@ class RunEndTest extends TestCase
             'data' => [],
             'ac' => 0,
         ]);
-        $real = app(RunService::class);
-        $mock = $this->mock(RunService::class);
-        $mock->shouldReceive('decodeRun')->andReturnUsing(fn (...$args) => $real->decodeRun(...$args));
-        $mock->shouldReceive('confirmRun')->andReturnUsing(fn (...$args) => $real->confirmRun(...$args));
-        $mock->shouldReceive('forgetPromotionScores');
-        $mock->shouldReceive('rewardStars')->andThrow(new \RuntimeException('boom'));
+        $clanRuns = $this->mock(ClanRunService::class);
+        $clanRuns->shouldReceive('isClanRun')->andReturnFalse();
+        $clanRuns->shouldReceive('handleRunCompleted')->andThrow(new \RuntimeException('boom'));
         Sanctum::actingAs($run->user);
 
         $this->postJson("/api/runs/{$run->id}/finish", $body)->assertOk();
 
         Exceptions::assertReported(fn (\RuntimeException $e) => $e->getMessage() === 'boom');
+        Queue::assertPushed(VerifyRunReplay::class, fn ($job) => $job->runId === $run->id);
+    }
+
+    public function test_an_error_of_the_stars_stops_nothing_once_the_run_is_saved(): void
+    {
+        Exceptions::fake();
+        Queue::fake();
+        $this->setSettings(AntiCheatSettings::class, ['verifier_enabled' => true]);
+        $game = Game::factory()->create(['stars' => [10, 20, 30, 40]]);
+        $run = Run::factory()->for($game)->for(Period::factory())->create(['score' => null, 'completed_at' => null]);
+        $body = $this->encryptRun([
+            'run_id' => $run->id,
+            'score' => 25,
+            'timestamp' => now()->timestamp,
+            'replay' => null,
+            'data' => [],
+            'ac' => 0,
+        ]);
+        UserStar::creating(fn () => throw new \RuntimeException('boom'));
+        Sanctum::actingAs($run->user);
+
+        $this->postJson("/api/runs/{$run->id}/finish", $body)->assertOk();
+
+        Exceptions::assertReported(fn (\RuntimeException $e) => $e->getMessage() === 'boom');
+        $this->assertSame(25, $run->fresh()->score);
         Queue::assertPushed(VerifyRunReplay::class, fn ($job) => $job->runId === $run->id);
     }
 

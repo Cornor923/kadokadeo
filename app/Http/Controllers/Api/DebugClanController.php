@@ -14,14 +14,12 @@ use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
 use App\Services\ClanMissionService;
-use App\Services\ClanPeriodService;
 use App\Services\ClanRunService;
 use App\Services\ClanService;
+use App\Services\ClanTournament;
 use App\Services\ClanWarService;
-use App\Services\DailyRankingService;
 use App\Services\GameService;
-use App\Services\LeagueService;
-use App\Services\PoidsPlumeService;
+use App\Services\PeriodClosure;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -50,6 +48,7 @@ class DebugClanController extends Controller implements HasMiddleware
         private readonly ClanWarService $warService,
         private readonly ClanMissionService $missionService,
         private readonly GameService $gameService,
+        private readonly ClanTournament $tournament,
     ) {}
 
     // what the page needs: the clans, the attacks in progress, the mission of the clan of the player
@@ -70,7 +69,7 @@ class DebugClanController extends Controller implements HasMiddleware
                         'name' => $clan->name,
                         'leader' => $clan->leader?->display_name,
                         'members_count' => $clan->members_count,
-                        'war_score' => $period ? $this->clanService->warScore($clan, $period) : 0,
+                        'war_score' => $period ? $this->tournament->warScore($clan, $period) : 0,
                     ]),
                 'games' => Game::query()->where('is_active', true)->where('is_arkadeo', false)->orderBy('name')->get(['id', 'name']),
                 'attacks' => ClanAttack::query()->active()->with('game', 'attackerClan', 'defenderClan', 'attackerUser')->latest('id')->get()
@@ -151,21 +150,14 @@ class DebugClanController extends Controller implements HasMiddleware
         return ['data' => ['result' => "{$hours}h écoulées : {$won} attaque(s) réussie(s)."]];
     }
 
-    // the end of the current period (as kado:prepare-new-period): rankings, rewards, and a new period from now
-    public function endPeriod(LeagueService $leagueService, PoidsPlumeService $poidsPlumeService, ClanPeriodService $clanPeriodService, DailyRankingService $dailyRankingService)
+    // the end of the current period now, closed like kado:prepare-new-period does (PeriodClosure), the next one from now
+    public function endPeriod(PeriodClosure $closure)
     {
         $period = $this->clanService->currentPeriod();
         abort_unless($period, 422, 'Aucune période en cours.');
 
         $period->update(['end_at' => now()->subSecond()]);
-        $next = Period::query()->create([
-            'start_at' => now(),
-            'end_at' => now()->addDays(Period::DAYS_PER_PERIOD)->endOfDay(),
-        ]);
-        $leagueService->closePeriod($period, $next);
-        $poidsPlumeService->closePeriod($period);
-        $clanPeriodService->closePeriod($period);
-        $dailyRankingService->closePeriod($period);
+        [$next] = $closure->close($period, now(), now()->addDays(Period::DAYS_PER_PERIOD)->endOfDay());
 
         return ['data' => ['result' => "Période {$period->id} terminée, période {$next->id} commencée."]];
     }

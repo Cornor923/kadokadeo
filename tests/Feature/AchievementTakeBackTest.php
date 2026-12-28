@@ -13,20 +13,18 @@ use App\Models\RunFlag;
 use App\Models\User;
 use App\Models\UserAchievementProgress;
 use App\Services\AchievementService;
-use App\Services\ModerationService;
-use App\Services\ReplayVerifier;
-use App\Services\RunService;
+use App\Services\RunOutcome;
 use App\Settings\AntiCheatSettings;
 use App\Settings\SiteSettings;
-use App\Support\GameBuilds\GameBuildArchive;
 use Database\Seeders\AchievementsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\WithoutStarRewards;
 use Tests\TestCase;
 use Tests\Unit\ReplayHeaderTest;
 
 class AchievementTakeBackTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, WithoutStarRewards;
 
     // the stats of a game of Bactery: 5 stars, 25 bacteria (no level of few_bacteria), 20 stones
     private const HONEST = ['k' => 50, 'm' => 25, 'w' => 20, 'b' => 5];
@@ -67,41 +65,31 @@ class AchievementTakeBackTest extends TestCase
 
     private function verifying(array $result): void
     {
-        $this->app->instance(ReplayVerifier::class, new class(app(GameBuildArchive::class), $result) extends ReplayVerifier
-        {
-            public function __construct(GameBuildArchive $archive, private array $result)
-            {
-                parent::__construct($archive);
-            }
-
-            public function verify(Run $run, array $input = [], bool $currentBundle = false): array
-            {
-                return $this->result;
-            }
-        });
+        $this->fakeReplayVerifier($result);
     }
 
     public function test_only_what_the_run_gave_is_taken_back(): void
     {
         $this->countedRun(self::HONEST);
         $this->countedRun(self::HONEST);
-        // total_stars at 10: its first level, 100 points
-        $this->assertSame(100, $this->points());
+        // total_stars at 10: its first level (40 points)
+        $this->assertSame(40, $this->points());
 
         $forged = $this->countedRun(self::FORGED);
-        $this->assertSame(2700, $this->points());
+        // + stones level 1 (400) + few_bacteria levels 1-3 (40 + 200 + 400)
+        $this->assertSame(1080, $this->points());
         $this->assertSame(70, $this->progress('stones')->current_value);
 
         app(AchievementService::class)->takeBackRun($forged);
 
-        $this->assertSame(100, $this->points());
+        $this->assertSame(40, $this->points());
         $this->assertSame(20, $this->progress('stones')->current_value);
         $this->assertSame(0, $this->progress('stones')->completed_level);
         $this->assertNull($this->progress('few_bacteria')->completed_at);
         // the sum of the honest runs, and their level
         $this->assertSame(10, $this->progress('total_stars')->current_value);
         $this->assertSame(1, $this->progress('total_stars')->completed_level);
-        $this->assertSame(2600, -(int) $this->user->userPoints()->where('reason', 'achievement taken back')->where('source_type', AchievementLevel::class)->sum('delta'));
+        $this->assertSame(1040, -(int) $this->user->userPoints()->where('reason', 'achievement taken back')->where('source_type', AchievementLevel::class)->sum('delta'));
     }
 
     public function test_it_takes_back_once(): void
@@ -131,13 +119,13 @@ class AchievementTakeBackTest extends TestCase
         $this->countedRun(self::HONEST);
         $this->countedRun(self::HONEST);
         $run = $this->countedRun(self::HONEST);
-        AchievementLevel::query()->where('title', 'Admirateur d\'astres')->update(['target' => 50]);
+        AchievementLevel::query()->whereRelation('achievement', 'key', 'total_stars')->where('level', 1)->update(['target' => 50]);
 
         app(AchievementService::class)->takeBackRun($run);
 
         $this->assertSame(10, $this->progress('total_stars')->current_value);
         $this->assertSame(1, $this->progress('total_stars')->completed_level);
-        $this->assertSame(100, $this->points());
+        $this->assertSame(40, $this->points());
     }
 
     public function test_a_run_found_cheated_gives_nothing_anymore(): void
@@ -145,7 +133,7 @@ class AchievementTakeBackTest extends TestCase
         $this->countedRun(self::HONEST);
         $forged = $this->countedRun(self::FORGED);
 
-        app(RunService::class)->flagAsCheat($forged);
+        app(RunOutcome::class)->markCheated($forged);
 
         $this->assertSame(0, $this->points());
         $this->assertSame(0, $this->progress('stones')->completed_level);
@@ -156,16 +144,16 @@ class AchievementTakeBackTest extends TestCase
         $forged = $this->countedRun(self::FORGED);
         $points = $this->points();
 
-        app(ModerationService::class)->deleteRun($forged);
+        app(RunOutcome::class)->delete($forged);
         $this->assertSame(0, $this->points());
 
-        app(ModerationService::class)->restoreRun($forged);
+        app(RunOutcome::class)->restore($forged);
         $this->assertSame($points, $this->points());
     }
 
     public function test_a_run_deleted_for_good_is_taken_back_too(): void
     {
-        app(ModerationService::class)->deleteRun($this->countedRun(self::FORGED), force: true);
+        app(RunOutcome::class)->delete($this->countedRun(self::FORGED), force: true);
 
         $this->assertSame(0, $this->points());
     }

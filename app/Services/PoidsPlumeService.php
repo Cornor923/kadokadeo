@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Enums\KadoPointReason;
+use App\Http\Resources\UserLightResource;
 use App\Models\Game;
 use App\Models\Period;
 use App\Models\PoidsPlumeResult;
@@ -17,7 +19,7 @@ class PoidsPlumeService
 
     public function __construct(
         private readonly LeagueService $leagueService,
-        private readonly ScoreService $scoreService,
+        private readonly Rankings $rankings,
     ) {}
 
     public function closePeriod(Period $period): void
@@ -53,16 +55,8 @@ class PoidsPlumeService
                     continue;
                 }
 
-                $user = $result->user;
-                $user->increment('kado_points', $result->reward);
-
-                $userPoint = $user->userPoints()->create([
-                    'period_id' => $period->id,
-                    'delta' => $result->reward,
-                    'reason' => $rewards['players'][$userId]['is_jackpot_winner'] ? 'poids plume jackpot' : 'poids plume shared pool',
-                    'source_type' => PoidsPlumeResult::class,
-                    'source_id' => $result->id,
-                ]);
+                $reason = $rewards['players'][$userId]['is_jackpot_winner'] ? KadoPointReason::POIDS_PLUME_JACKPOT : KadoPointReason::POIDS_PLUME_SHARED_POOL;
+                $userPoint = app(KadoLedger::class)->credit($result->user_id, $result->reward, $reason, $result, $period->id);
 
                 $result->user_point_id = $userPoint->id;
                 $result->save();
@@ -102,12 +96,9 @@ class PoidsPlumeService
 
         return User::query()
             ->whereIn('id', array_keys($players))
-            ->get(['id', 'etwin_id', 'display_name'])
+            ->get(['id', 'etwin_id', 'display_name', 'skin'])
             ->map(fn (User $user) => [
-                'user' => [
-                    'etwin_id' => $user->etwin_id,
-                    'display_name' => $user->display_name,
-                ],
+                'user' => UserLightResource::make($user)->resolve(),
             ] + $players[$user->id])
             ->sort(fn ($leftPlayer, $rightPlayer) => ($rightPlayer['feathers_count'] <=> $leftPlayer['feathers_count'])
                 ?: strcasecmp($leftPlayer['user']['display_name'], $rightPlayer['user']['display_name']))
@@ -162,7 +153,7 @@ class PoidsPlumeService
         $feathersByUser = [];
 
         foreach (Game::query()->get() as $game) {
-            $winnerRun = $this->scoreService->getLeaderBoard($game, $period->id, $paradiseLeagueId)->first();
+            $winnerRun = $this->rankings->leaderboard($game, $period->id, $paradiseLeagueId)->first();
 
             if ($winnerRun) {
                 $feathersByUser[$winnerRun->user_id][] = $game->id;

@@ -1,0 +1,97 @@
+{
+  "total_pops": {
+    "name": "Ballons éclatés",
+    "levels": {
+      "1": {
+        "title": "Éclate-ballons",
+        "description": "Éclater un total cumulé de :target ballons."
+      },
+      "2": {
+        "title": "Anti-hélium",
+        "description": "Éclater un total cumulé de :target ballons."
+      },
+      "3": {
+        "title": "Terreur des baudruches",
+        "description": "Éclater un total cumulé de :target ballons."
+      }
+    }
+  },
+  "mini_score": {
+    "name": "Zéro combo",
+    "levels": {
+      "1": {
+        "title": "10.000 tout rond !",
+        "description": "Finir une partie avec 0 combos."
+      }
+    }
+  },
+  "black_balloons_popped": {
+    "name": "Ballons noirs éclatés",
+    "levels": {
+      "1": {
+        "title": "Adorateur de la mort",
+        "description": "Éclater :target ballon noir."
+      },
+      "2": {
+        "title": "Bonjour ténèbres",
+        "description": "Éclater :target ballons noirs."
+      },
+      "3": {
+        "title": "Noir c'est noir",
+        "description": "Éclater :target ballons noirs."
+      }
+    }
+  },
+  "fast_finish": {
+    "name": "Run express",
+    "levels": {
+      "1": {
+        "title": "J'ai pas compris le jeu",
+        "description": "Finir une partie en moins de 23 coups."
+      }
+    }
+  },
+  "empty_shots": {
+    "name": "Coups dans le vide",
+    "levels": {
+      "1": {
+        "title": "Il faut viser les ballons ?",
+        "description": "Faire :target coups dans le vide."
+      },
+      "2": {
+        "title": "Oups j'ai glissé",
+        "description": "Faire :target coups dans le vide."
+      },
+      "3": {
+        "title": "Rahhh, mais pourquoi ça bouge aussi !",
+        "description": "Faire :target coups dans le vide."
+      }
+    }
+  },
+  "five_thousand_combo": {
+    "name": "Ballons à 5.000 points",
+    "levels": {
+      "1": {
+        "title": "Combo !",
+        "description": "Obtenir :target ballon à 5.000 points en un coup."
+      },
+      "2": {
+        "title": "Le doublet !",
+        "description": "Obtenir :target ballons à 5.000 points en un coup."
+      },
+      "3": {
+        "title": "Brochette de points",
+        "description": "Obtenir :target ballons à 5.000 points en un coup."
+      }
+    }
+  },
+  "risk_lover": {
+    "name": "Ballons noirs épargnés",
+    "levels": {
+      "1": {
+        "title": "J'aime le risque",
+        "description": "Finir une partie sans mourir alors qu'il y a au moins 3 ballons noirs lorsqu'il reste au minimum 50 ballons à éclater."
+      }
+    }
+  }
+}

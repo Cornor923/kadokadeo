@@ -31,8 +31,19 @@ class ManageSiteSettings extends SettingsPage
     {
         return $schema
             ->components([
+                Section::make('Fonctionnalités')
+                    ->columnSpanFull()
+                    ->schema([
+                        Toggle::make('i18n_enabled')
+                            ->label('Choix de la langue')
+                            ->helperText('Désactivé : tout le site reste en français et le sélecteur de langue est masqué.'),
+                        Toggle::make('game_builds_enabled')
+                            ->label('Rejouer les replays avec leur version du jeu')
+                            ->helperText('Les anciennes versions des jeux sont archivées à chaque build (storage/app/game-builds). Désactivé : chaque replay est rejoué par la version actuelle. À laisser désactivé tant que la production vide storage/ à chaque déploiement.'),
+                    ]),
                 Section::make('Annonce')
                     ->description('Message affiché en haut de chaque page. Une langue sans texte montre le texte français ; sans texte français, pas d\'annonce.')
+                    ->columnSpanFull()
                     ->schema([
                         Toggle::make('announcement_enabled')
                             ->label('Activée'),
@@ -75,28 +86,6 @@ class ManageSiteSettings extends SettingsPage
                             ->required()
                             ->suffix('minutes'),
                     ]),
-                Section::make('Fonctionnalités')
-                    ->schema([
-                        Toggle::make('i18n_enabled')
-                            ->label('Choix de la langue')
-                            ->helperText('Désactivé : tout le site reste en français et le sélecteur de langue est masqué.'),
-                        Toggle::make('achievements_enabled')
-                            ->label('Succès')
-                            ->helperText('Désactivés : aucune progression n\'est calculée et rien n\'est affiché aux joueurs (l\'administration des succès reste accessible).'),
-                        Toggle::make('game_builds_enabled')
-                            ->label('Rejouer les replays avec leur version du jeu')
-                            ->helperText('Les anciennes versions des jeux sont archivées à chaque build (storage/app/game-builds). Désactivé : chaque replay est rejoué par la version actuelle. À laisser désactivé tant que la production vide storage/ à chaque déploiement.'),
-                    ]),
-                Section::make('Thèmes')
-                    ->description('Prix des thèmes du site, achetés une fois avec des points Kado.')
-                    ->columns(3)
-                    ->schema(collect(config('kado.themes'))->except('base')->map(fn (array $theme, string $key) => TextInput::make("theme_prices.{$key}")
-                        ->label($theme['name'])
-                        ->numeric()
-                        ->integer()
-                        ->minValue(0)
-                        ->required()
-                        ->suffix('points kado'))->values()->all()),
                 Section::make('Poids plume')
                     ->description('Récompenses versées à la clôture de chaque période aux joueurs ayant des plumes (une plume par jeu dominé en ligue Paradis).')
                     ->schema([
@@ -117,11 +106,33 @@ class ManageSiteSettings extends SettingsPage
                             ->required()
                             ->suffix('points kado'),
                     ]),
-                Section::make('Jeu du jour')
-                    ->description('Chaque jour, le top 10 du jeu du jour gagne des points de classement (10 pour le 1er, 1 pour le 10e). À la clôture de la période, ils sont convertis en points kado pour tous les joueurs qui en ont.')
+                Section::make('Récompenses d\'étoiles')
+                    ->description('Chaque étoile gagnée sur un jeu dans la période rapporte, dès la fin de la partie, les points kado de sa couleur et ceux des couleurs en dessous (une étoile rouge : verte + orange + rouge). Ils sont repris si la partie est déclarée trichée ou supprimée. Tout à 0 : rien n\'est versé.')
+                    ->columns(2)
                     ->schema([
-                        TextInput::make('daily_ranking_kado_per_point')
-                            ->label('Points kado par point de classement')
+                        TextInput::make('star_reward_green')
+                            ->label('Étoile verte')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->required()
+                            ->suffix('points kado'),
+                        TextInput::make('star_reward_orange')
+                            ->label('Étoile orange')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->required()
+                            ->suffix('points kado'),
+                        TextInput::make('star_reward_red')
+                            ->label('Étoile rouge')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->required()
+                            ->suffix('points kado'),
+                        TextInput::make('star_reward_purple')
+                            ->label('Étoile violette')
                             ->numeric()
                             ->integer()
                             ->minValue(0)

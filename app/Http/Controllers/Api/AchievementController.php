@@ -25,8 +25,7 @@ class AchievementController extends Controller implements HasMiddleware
         }
 
         $achievements = Achievement::query()
-            ->where('is_active', true)
-            ->where(fn ($query) => $query->whereNull('game_id')->orWhereHas('game', fn ($game) => $game->where('is_active', true)))
+            ->shown()
             ->with('levels', 'game')
             ->get();
 

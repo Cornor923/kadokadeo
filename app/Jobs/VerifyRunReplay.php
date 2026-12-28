@@ -2,13 +2,13 @@
 
 namespace App\Jobs;
 
+use App\Contracts\ReplayVerifier;
 use App\Enums\RunVerification;
 use App\Events\UserRefresh;
 use App\Models\ReplayVerification;
 use App\Models\Run;
 use App\Services\AchievementService;
-use App\Services\ReplayVerifier;
-use App\Services\RunService;
+use App\Services\RunOutcome;
 use App\Services\SuspicionService;
 use App\Settings\AntiCheatSettings;
 use App\Support\Realtime;
@@ -37,10 +37,10 @@ class VerifyRunReplay implements ShouldQueue
 
     public function __construct(public string $runId)
     {
-        $this->timeout = ReplayVerifier::timeout() + 60;
+        $this->timeout = app(AntiCheatSettings::class)->verifier_timeout + 60;
     }
 
-    public function handle(ReplayVerifier $verifier, RunService $runService, SuspicionService $suspicion, AchievementService $achievements): void
+    public function handle(ReplayVerifier $verifier, RunOutcome $outcome, SuspicionService $suspicion, AchievementService $achievements): void
     {
         $run = Run::with('game', 'gameBuild', 'user')->find($this->runId);
         if (!$run || $run->completed_at === null) {
@@ -50,7 +50,7 @@ class VerifyRunReplay implements ShouldQueue
         // the game always sends a replay it can read
         if (ReplayHeader::parse($run->replay) === null) {
             $this->finish($run, RunVerification::NO_REPLAY);
-            $runService->flagAsCheat($run);
+            $outcome->markCheated($run);
             $this->alert($run, 'partie sans replay valide : marquée comme triche');
 
             return;
@@ -84,7 +84,7 @@ class VerifyRunReplay implements ShouldQueue
 
                 return;
             }
-            $runService->flagAsCheat($run);
+            $outcome->markCheated($run);
             $this->alert($run, "{$scores} : marquée comme triche");
 
             return;

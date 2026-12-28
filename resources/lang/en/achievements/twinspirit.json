@@ -1,0 +1,89 @@
+{
+  "ships_killed": {
+    "name": "Ships killed",
+    "levels": {
+      "1": {
+        "title": "First Space Blood",
+        "description": "Kill :target ships."
+      },
+      "2": {
+        "title": "Hull Breaker",
+        "description": "Kill :target ships."
+      },
+      "3": {
+        "title": "Legend of the Sky",
+        "description": "Kill :target ships."
+      }
+    }
+  },
+  "volt_kills": {
+    "name": "Electric balls",
+    "levels": {
+      "1": {
+        "title": "Electric Shock",
+        "description": "Kill :target electric balls."
+      },
+      "2": {
+        "title": "Chain Short Circuit",
+        "description": "Kill :target electric balls."
+      },
+      "3": {
+        "title": "Certified Electrician",
+        "description": "Kill :target electric balls."
+      }
+    }
+  },
+  "max_combo": {
+    "name": "Biggest combo",
+    "levels": {
+      "1": {
+        "title": "First sparks",
+        "description": "Reach a combo of :target in a single run."
+      },
+      "2": {
+        "title": "Shooting virtuoso",
+        "description": "Reach a combo of :target in a single run."
+      },
+      "3": {
+        "title": "You shall not paaass!",
+        "description": "Reach a combo of :target in a single run."
+      }
+    }
+  },
+  "futuna_first": {
+    "name": "Futuna's death first",
+    "levels": {
+      "1": {
+        "title": "If I ever need nothing, I'll call you...",
+        "description": "Let Futuna die before Wallis."
+      }
+    }
+  },
+  "kill_robert": {
+    "name": "Robert",
+    "levels": {
+      "1": {
+        "title": "Vengeaaaance!",
+        "description": "Kill Robert."
+      }
+    }
+  },
+  "shield_futuna": {
+    "name": "Futuna as a shield",
+    "levels": {
+      "1": {
+        "title": "Close protection",
+        "description": "Take a bullet meant for Wallis with Futuna."
+      }
+    }
+  },
+  "wallis_score": {
+    "name": "Wallis's score",
+    "levels": {
+      "1": {
+        "title": "Wallis Maverick",
+        "description": "Score :target points with Wallis in a single run."
+      }
+    }
+  }
+}

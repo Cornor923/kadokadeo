@@ -86,7 +86,7 @@ class PeriodCloseConcurrencyTest extends TestCase
         $beginner = app(LeagueService::class)->getBeginnerLeague();
         $period = Period::factory()->create([
             'start_at' => now()->subDays(14),
-            'end_at' => now()->subSecond(),
+            'end_at' => now()->startOfDay()->subSecond(),
         ]);
         $game = Game::factory()->create(['name' => 'Kaskade']);
         $user = User::factory()->create();
@@ -154,7 +154,7 @@ class PeriodCloseConcurrencyTest extends TestCase
         $beginner = app(LeagueService::class)->getBeginnerLeague();
         $period = Period::factory()->create([
             'start_at' => now()->subDays(14),
-            'end_at' => now()->subSecond(),
+            'end_at' => now()->startOfDay()->subSecond(),
         ]);
         $game = Game::factory()->create(['name' => 'Kaskade']);
         $user = User::factory()->create();

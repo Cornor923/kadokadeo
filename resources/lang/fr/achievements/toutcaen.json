@@ -1,0 +1,80 @@
+{
+  "golden_fish": {
+    "name": "Poissons dorés",
+    "levels": {
+      "1": {
+        "title": "Écaille Brillante",
+        "description": "Attraper :target poissons dorés."
+      },
+      "2": {
+        "title": "Pêche Dorée",
+        "description": "Attraper :target poissons dorés."
+      },
+      "3": {
+        "title": "La Ruée vers l'Or",
+        "description": "Attraper :target poissons dorés."
+      }
+    }
+  },
+  "big_combo": {
+    "name": "Poissons en un coup",
+    "levels": {
+      "1": {
+        "title": "Joli coup de bec",
+        "description": "Attraper :target poissons d'un coup."
+      },
+      "2": {
+        "title": "Filet vivant",
+        "description": "Attraper :target poissons d'un coup."
+      },
+      "3": {
+        "title": "En mode chalutier",
+        "description": "Attraper :target poissons d'un coup."
+      }
+    }
+  },
+  "dives": {
+    "name": "Plongeons en une run",
+    "levels": {
+      "1": {
+        "title": "Petite Trempette",
+        "description": "Plonger dans l'eau :target fois en une partie."
+      },
+      "2": {
+        "title": "Grand Plongeur",
+        "description": "Plonger dans l'eau :target fois en une partie."
+      },
+      "3": {
+        "title": "Infatigable du Splash",
+        "description": "Plonger dans l'eau :target fois en une partie."
+      }
+    }
+  },
+  "solo_golden": {
+    "name": "Poisson doré tout seul",
+    "levels": {
+      "1": {
+        "title": "Pêche à la ligne",
+        "description": "Attraper un poisson doré tout seul."
+      }
+    }
+  },
+  "fast_level": {
+    "name": "Niveau en 3 plongeons",
+    "levels": {
+      "1": {
+        "title": "Pas le temps de niaiser",
+        "description": "Finir un niveau 10 ou plus en 3 plongeons ou moins."
+      }
+    }
+  },
+  "level1_score": {
+    "name": "Score au niveau 1",
+    "levels": {
+      "1": {
+        "title": "One shot!",
+        "description": "Faire :target points au niveau 1."
+      }
+    }
+  }
+}

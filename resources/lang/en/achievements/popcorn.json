@@ -1,0 +1,106 @@
+{
+  "total_buble_destroyed": {
+    "name": "Kernels eaten",
+    "levels": {
+      "1": {
+        "title": "Empty stomach",
+        "description": "Eat a total of :target kernels."
+      },
+      "2": {
+        "title": "Feeling peckish",
+        "description": "Eat a total of :target kernels."
+      },
+      "3": {
+        "title": "Full up",
+        "description": "Eat a total of :target kernels."
+      }
+    }
+  },
+  "total_damage_dealt": {
+    "name": "Lives taken from Pokepi",
+    "levels": {
+      "1": {
+        "title": "Recruit",
+        "description": "Take :target lives from the boss Pokepi."
+      },
+      "2": {
+        "title": "Fighter",
+        "description": "Take :target lives from the boss Pokepi."
+      },
+      "3": {
+        "title": "Assassin",
+        "description": "Take :target lives from the boss Pokepi."
+      }
+    }
+  },
+  "total_killed_times": {
+    "name": "Pokepi killed",
+    "levels": {
+      "1": {
+        "title": "Mum, I did it",
+        "description": "Kill Pokepi :target time."
+      },
+      "2": {
+        "title": "Pokedead",
+        "description": "Kill Pokepi :target times."
+      },
+      "3": {
+        "title": "Pioukepi",
+        "description": "Kill Pokepi :target times."
+      }
+    }
+  },
+  "buble_destroyed_in_a_row": {
+    "name": "Kernels in a row",
+    "levels": {
+      "1": {
+        "title": "Gourmet",
+        "description": "Eat :target kernels in a row without touching the ground."
+      },
+      "2": {
+        "title": "Gourmand",
+        "description": "Eat :target kernels in a row without touching the ground."
+      },
+      "3": {
+        "title": "Glutton",
+        "description": "Eat :target kernels in a row without touching the ground."
+      }
+    }
+  },
+  "combo_500_pts": {
+    "name": "Points in one combo",
+    "levels": {
+      "1": {
+        "title": "Sniper",
+        "description": "Reach a combo of :target points."
+      }
+    }
+  },
+  "three_times_outbounds": {
+    "name": "Trips to the very top",
+    "levels": {
+      "1": {
+        "title": "Sure there's nothing up there?",
+        "description": "Go to the very top of the world :target times in the same run."
+      }
+    }
+  },
+  "fastkill_pokepi": {
+    "name": "Pokepi in under a minute",
+    "levels": {
+      "1": {
+        "title": "Well, that's done.",
+        "description": "Kill Pokepi in less than 1 minute."
+      }
+    }
+  },
+  "perfect_kill": {
+    "name": "Pokepi without a kernel on the ground",
+    "levels": {
+      "1": {
+        "title": "Quick reflexes",
+        "description": "Kill Pokepi without a single kernel popping on the ground."
+      }
+    }
+  }
+}

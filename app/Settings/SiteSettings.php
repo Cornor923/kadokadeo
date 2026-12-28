@@ -24,6 +24,28 @@ class SiteSettings extends Settings
     // kado points of a point of the daily ranking, paid at the close of the period (App\Services\DailyRankingService)
     public int $daily_ranking_kado_per_point;
 
+    // the contract of the daily game (App\Services\DailyContract), drawn between the orange star and the "Score 1500" of the
+    // game. The slope of the draw: the higher, the more easy contracts
+    public float $daily_contract_lambda;
+
+    // its Kado points, from the minimum (orange star) to the maximum ("Score 1500"): the higher the exponent, the fewer
+    // points between the two
+    public float $daily_contract_kado_exponent;
+
+    public int $daily_contract_kado_min;
+
+    public int $daily_contract_kado_max;
+
+    // kado points of a star of each colour won on a game in a period, paid when the run that wins it ends and taken back
+    // with it (App\Services\RunOutcome): a star also brings the points of the colours below it. All at 0: nothing is paid
+    public int $star_reward_green;
+
+    public int $star_reward_orange;
+
+    public int $star_reward_red;
+
+    public int $star_reward_purple;
+
     // the games of a player each day (users.kado_games, App\Console\Commands\ResetDailyGames). -1: unlimited
     public int $games_per_day;
 
@@ -50,6 +72,17 @@ class SiteSettings extends Settings
     public static function group(): string
     {
         return 'site';
+    }
+
+    /**
+     * The kado points of a green, orange, red and purple star, by star (GamePeriodStar::star; the paliers of a game
+     * page show the first three).
+     *
+     * @return list<int>
+     */
+    public function starRewards(): array
+    {
+        return [$this->star_reward_green, $this->star_reward_orange, $this->star_reward_red, $this->star_reward_purple];
     }
 
     // the price of a theme of config kado.themes, -1 when there is no such theme

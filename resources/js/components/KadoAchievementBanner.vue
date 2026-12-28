@@ -14,8 +14,11 @@ const props = defineProps({
   current: { type: Number, default: 650 },
   goal: { type: Number, default: 1000 },
   achievementLevelIcon: { type: String, default: null },
+  // the skin of the name given with it: its key
+  skin: { type: String, default: null },
 })
 
+const skinsEnabled = window.Kado.skins_enabled
 const isComplete = computed(() => props.complete)
 const progressPercent = computed(() => {
   if (!props.goal) return 0
@@ -60,7 +63,7 @@ const achievementImages = computed(() => {
         :class="isComplete ? 'text-kado-green-300' : 'text-kado-blue-700/50'"
       />
 
-      <div class="relative flex items-center gap-4 p-2 h-28">
+      <div class="relative flex items-center gap-4 p-2 min-h-28">
         <!-- icon + optional ribbon -->
         <div class="relative grid shrink-0 place-items-center">
           <img
@@ -95,6 +98,13 @@ const achievementImages = computed(() => {
           <div class="mt-1 line-clamp-2 text-base font-semibold text-kado-slate-400">
             {{ description }}
           </div>
+
+          <i18n-t v-if="skinsEnabled && skin"
+                  keypath="achievement_banner.skin"
+                  tag="div"
+                  class="mt-1 text-base font-semibold text-kado-slate-400">
+            <template #skin><AchievementsSkin :skin="skin" /></template>
+          </i18n-t>
         </div>
 
         <!-- right status area -->

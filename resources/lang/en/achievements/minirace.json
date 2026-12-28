@@ -1,0 +1,80 @@
+{
+  "fast_lap": {
+    "name": "Fast lap",
+    "levels": {
+      "1": {
+        "title": "Economy driving",
+        "description": "Complete a lap in less than 10 seconds."
+      },
+      "2": {
+        "title": "Controlled driving",
+        "description": "Complete a lap in less than 9 seconds."
+      },
+      "3": {
+        "title": "Nitro on",
+        "description": "Complete a lap in less than 8 seconds."
+      }
+    }
+  },
+  "clean_laps": {
+    "name": "Laps without leaving the track",
+    "levels": {
+      "1": {
+        "title": "On the straight and narrow",
+        "description": "Complete :target laps without leaving the track."
+      },
+      "2": {
+        "title": "Side is lava",
+        "description": "Complete :target laps without leaving the track."
+      },
+      "3": {
+        "title": "Steady hands",
+        "description": "Complete :target laps without leaving the track."
+      }
+    }
+  },
+  "pink_overtakes": {
+    "name": "Overtakes of the pink car",
+    "levels": {
+      "1": {
+        "title": "Keep up, Barbie!",
+        "description": "Overtake the pink car :target times."
+      },
+      "2": {
+        "title": "In the rear-view mirror",
+        "description": "Overtake the pink car :target times."
+      },
+      "3": {
+        "title": "Fuchsia hunter",
+        "description": "Overtake the pink car :target times."
+      }
+    }
+  },
+  "exploded": {
+    "name": "Car blown up",
+    "levels": {
+      "1": {
+        "title": "Bumper car",
+        "description": "Blow up your car."
+      }
+    }
+  },
+  "slow_lap": {
+    "name": "Slow lap",
+    "levels": {
+      "1": {
+        "title": "Over the time limit",
+        "description": "Complete a lap in more than 24 seconds."
+      }
+    }
+  },
+  "perfect_first_lap": {
+    "name": "Perfect first lap",
+    "levels": {
+      "1": {
+        "title": "Right first time",
+        "description": "Drive a perfect lap 1."
+      }
+    }
+  }
+}

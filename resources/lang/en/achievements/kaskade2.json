@@ -1,0 +1,81 @@
+{
+  "total_blocks": {
+    "name": "Blocks destroyed",
+    "levels": {
+      "1": {
+        "title": "Clicker",
+        "description": "Destroy a total of :target blocks."
+      },
+      "2": {
+        "title": "Basher",
+        "description": "Destroy a total of :target blocks."
+      },
+      "3": {
+        "title": "Krusher",
+        "description": "Destroy a total of :target blocks."
+      }
+    }
+  },
+  "mini_score": {
+    "name": "Minimum score",
+    "levels": {
+      "1": {
+        "title": "First! From the bottom...",
+        "description": "Get a score of 2,000."
+      }
+    }
+  },
+  "destroy_fifty_blocks": {
+    "name": "Blocks in one move",
+    "levels": {
+      "1": {
+        "title": "Boom!",
+        "description": "Destroy :target blocks in a single move."
+      }
+    }
+  },
+  "same_color_clicks": {
+    "name": "Clicks on the same colour",
+    "levels": {
+      "1": {
+        "title": "It's a strategy",
+        "description": "Click on the same colour :target times in a row."
+      },
+      "2": {
+        "title": "It's a mistake",
+        "description": "Click on the same colour :target times in a row."
+      },
+      "3": {
+        "title": "It's plain stubborn",
+        "description": "Click on the same colour :target times in a row."
+      }
+    }
+  },
+  "same_cell_clicks": {
+    "name": "Clicks on the same square",
+    "levels": {
+      "1": {
+        "title": "There are other squares, you know",
+        "description": "Click on the same square three times in a row."
+      }
+    }
+  },
+  "rgb": {
+    "name": "Red, green, blue",
+    "levels": {
+      "1": {
+        "title": "RGB",
+        "description": "Reach a score of 160,000 while always alternating Red, Green, Blue, Red, Green, Blue..."
+      }
+    }
+  },
+  "bicolor": {
+    "name": "Two colours",
+    "levels": {
+      "1": {
+        "title": "Bicolour",
+        "description": "Reach a score of 200,000 using only 2 colours."
+      }
+    }
+  }
+}

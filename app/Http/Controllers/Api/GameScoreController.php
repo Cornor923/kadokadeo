@@ -12,7 +12,8 @@ use App\Services\DailyRankingService;
 use App\Services\GameService;
 use App\Services\LeagueService;
 use App\Services\PoidsPlumeService;
-use App\Services\ScoreService;
+use App\Services\Rankings;
+use App\Services\SkinService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -32,20 +33,20 @@ class GameScoreController extends Controller implements HasMiddleware
         ];
     }
 
-    public function index(Game $game, ScoreService $scoreService, LeagueService $leagueService)
+    public function index(Game $game, Rankings $rankings, LeagueService $leagueService)
     {
         $currentPeriod = Period::current()->first();
-        $league = $currentPeriod ? $leagueService->getCurrentLeagueFor(Auth::user(), $game, $currentPeriod) : null;
-        $scores = $scoreService->getLeaderBoard($game, $currentPeriod?->id, $league?->id)->take(10)->get();
-        $personalBest = $scoreService->getUserBestScore($game, Auth::id());
-        $personalBestForPeriod = $scoreService->getUserBestScore($game, Auth::id(), $currentPeriod?->id);
-        $worldsBest = $scoreService->getUserBestScore($game, null);
+        $league = $currentPeriod ? $leagueService->leagueFor(Auth::user(), $currentPeriod, [$game])[$game->id] : null;
+        $scores = $rankings->leaderboard($game, $currentPeriod?->id, $league?->id)->take(10)->get();
+        $personalBest = $rankings->bestRun($game, Auth::id());
+        $personalBestForPeriod = $rankings->bestRun($game, Auth::id(), $currentPeriod?->id);
+        $worldsBest = $rankings->bestRun($game, null);
         // without the promoted players (the arrows of the game list and of the profiles)
         $leaguesScores = $currentPeriod
-            ? $scoreService->getLeagueScoresForPromotion($game, $currentPeriod->id)->map(fn (array $leagueScore) => Arr::except($leagueScore, 'promoted_user_ids'))
+            ? $rankings->promotions($game, $currentPeriod->id)->map(fn (array $leagueScore) => Arr::except($leagueScore, 'promoted'))
             : collect();
         // nobody played in the league yet: any score with the stars is enough
-        if ($league && !$leaguesScores->has($league->id) && $leagueService->canBePromotedAlone($game, $currentPeriod, $league)) {
+        if ($league && !$leaguesScores->has($league->id) && $rankings->leagueOpenAlone($game, $currentPeriod->id, $league)) {
             $leaguesScores = $leaguesScores->put($league->id, ['required_score' => null, 'active_players_count' => 0, 'promotion_slots' => 1]);
         }
 
@@ -59,13 +60,13 @@ class GameScoreController extends Controller implements HasMiddleware
         ]);
     }
 
-    public function siteRecords(ScoreService $scoreService)
+    public function siteRecords(Rankings $rankings)
     {
         $games = Game::query()
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
-        $bestRuns = $scoreService->getBestRunsByGame($games);
+        $bestRuns = $rankings->recordsByGame($games);
         $records = $games->map(function (Game $game) use ($bestRuns) {
             $bestRun = $bestRuns->get($game->id);
 
@@ -86,15 +87,15 @@ class GameScoreController extends Controller implements HasMiddleware
 
     // the records of a player (the stats of their profile): by active game, their best score, the one of the current
     // period and their league in it
-    public function userRecords(User $user, ScoreService $scoreService, LeagueService $leagueService)
+    public function userRecords(User $user, Rankings $rankings, LeagueService $leagueService)
     {
         $currentPeriod = Period::current()->first();
         $games = Game::query()
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
-        $scores = $scoreService->getUserBestScoresByGame($games, $user->id, $currentPeriod?->id);
-        $leagues = $currentPeriod ? $leagueService->getCurrentLeaguesForGames($user, $games, $currentPeriod) : [];
+        $scores = $rankings->bestScoresByGame($games, $user->id, $currentPeriod?->id);
+        $leagues = $currentPeriod ? $leagueService->leagueFor($user, $currentPeriod, $games->all()) : [];
         $records = $games->map(fn (Game $game) => [
             'game' => [
                 'id' => $game->id,
@@ -109,9 +110,9 @@ class GameScoreController extends Controller implements HasMiddleware
         return response()->json($records);
     }
 
-    public function userPeriodRecords(Game $game, ScoreService $scoreService)
+    public function userPeriodRecords(Game $game, Rankings $rankings)
     {
-        $scoresByPeriod = $scoreService->getUserBestScoresByPeriod($game, Auth::id());
+        $scoresByPeriod = $rankings->bestScoresByPeriod($game, Auth::id());
         $periods = Period::query()
             ->orderBy('id')
             ->get(['id'])
@@ -130,7 +131,7 @@ class GameScoreController extends Controller implements HasMiddleware
     }
 
     // the ranking V1 of a period, COMPETITION_PER_PAGE players a page, and the line of the player wherever they are
-    public function competition(Request $request, ScoreService $scoreService)
+    public function competition(Request $request, Rankings $rankings, SkinService $skins)
     {
         $request->validate([
             'period' => 'sometimes|required|integer|exists:periods,id',
@@ -146,7 +147,7 @@ class GameScoreController extends Controller implements HasMiddleware
         $ranking = Cache::remember(
             'competition:'.($periodId ?? 'none'),
             $periodId !== null && $periodId === $currentPeriod?->id ? 60 : 3600,
-            fn () => $scoreService->get1500Leaderboard($periodId)->all(),
+            fn () => $rankings->leaderboardV1($periodId)->all(),
         );
 
         $total = count($ranking);
@@ -154,10 +155,13 @@ class GameScoreController extends Controller implements HasMiddleware
         $page = min($request->integer('page', 1), $lastPage);
         $etwinId = $request->user()->etwin_id;
 
+        $me = collect($ranking)->first(fn (array $player) => $player['user']['etwin_id'] === $etwinId);
+
+        // (the skins are out of the cache: they change without the scores)
         return response()->json([
-            'data' => array_slice($ranking, ($page - 1) * self::COMPETITION_PER_PAGE, self::COMPETITION_PER_PAGE),
+            'data' => $skins->dress(array_slice($ranking, ($page - 1) * self::COMPETITION_PER_PAGE, self::COMPETITION_PER_PAGE)),
             'meta' => ['current_page' => $page, 'last_page' => $lastPage, 'per_page' => self::COMPETITION_PER_PAGE, 'total' => $total],
-            'me' => collect($ranking)->first(fn (array $player) => $player['user']['etwin_id'] === $etwinId),
+            'me' => $me ? $skins->dress([$me])[0] : null,
         ]);
     }
 
@@ -173,25 +177,25 @@ class GameScoreController extends Controller implements HasMiddleware
         return response()->json($poidsPlumeService->getLeaderboardForPeriod($selectedPeriod));
     }
 
-    public function search(Request $request, Game $game, ScoreService $scoreService)
+    public function search(Request $request, Game $game, Rankings $rankings)
     {
         Gate::authorize('view', $game);
         $data = $request->validate([
             'period' => 'sometimes|required|integer|min:1|max_digits:6|exists:periods,id',
             'league' => 'sometimes|required|integer|min:1|exists:leagues,id',
         ]);
-        $scores = $scoreService->getLeaderBoard($game, data_get($data, 'period'), data_get($data, 'league'))->paginate(50);
+        $scores = $rankings->leaderboard($game, data_get($data, 'period'), data_get($data, 'league'))->paginate(50);
 
         return RunResource::collection($scores);
     }
 
-    public function dailyScores(Request $request, GameService $gameService, ScoreService $scoreService)
+    public function dailyScores(Request $request, GameService $gameService, Rankings $rankings)
     {
         $dailyGame = $gameService->getDailyGame();
         Gate::authorize('view', $dailyGame?->game);
 
-        $dailyGameRuns = $scoreService->getDailyLeaderBoard($dailyGame);
-        $myPosition = $scoreService->getUserPositionOnDailyGame($dailyGame, Auth::id());
+        $dailyGameRuns = $rankings->dailyLeaderboard($dailyGame);
+        $myPosition = $rankings->dailyPosition($dailyGame->id, Auth::id());
 
         return RunResource::collection($dailyGameRuns)
             ->additional([

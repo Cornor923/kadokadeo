@@ -4,8 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\UserResource;
 use App\Models\User;
-use App\Settings\ClanSettings;
-use App\Settings\SiteSettings;
+use App\Services\PlayRights;
 use Eternaltwin\Client\Auth as EtwinAuth;
 use Eternaltwin\Client\HttpEtwinClient;
 use Eternaltwin\OauthClient\RfcOauthClient;
@@ -138,8 +137,7 @@ class LoginController extends Controller implements HasMiddleware
             $dbUser->fill($attrs);
         } else {
             $dbUser = new User($attrs);
-            $dbUser->kado_games = app(SiteSettings::class)->games_per_day;
-            $dbUser->clan_attack_games = app(ClanSettings::class)->attack_games_per_day;
+            app(PlayRights::class)->grantFirst($dbUser);
         }
         $dbUser->save();
         Auth::login($dbUser, true);

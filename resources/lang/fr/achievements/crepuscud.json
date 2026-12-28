@@ -1,0 +1,80 @@
+{
+  "missiles_destroyed": {
+    "name": "Missiles détruits",
+    "levels": {
+      "1": {
+        "title": "Tirailleur",
+        "description": "Détruire :target missiles."
+      },
+      "2": {
+        "title": "Fusilier",
+        "description": "Détruire :target missiles."
+      },
+      "3": {
+        "title": "Sniper",
+        "description": "Détruire :target missiles."
+      }
+    }
+  },
+  "ammo_used": {
+    "name": "Munitions utilisées",
+    "levels": {
+      "1": {
+        "title": "Canonnier",
+        "description": "Utiliser :target munitions."
+      },
+      "2": {
+        "title": "Artilleur",
+        "description": "Utiliser :target munitions."
+      },
+      "3": {
+        "title": "Munitionnaire",
+        "description": "Utiliser :target munitions."
+      }
+    }
+  },
+  "missiles_in_one_explosion": {
+    "name": "Missiles en une explosion",
+    "levels": {
+      "1": {
+        "title": "Cinq en un",
+        "description": "Détruire :target missiles en une explosion."
+      },
+      "2": {
+        "title": "Six en un",
+        "description": "Détruire :target missiles en une explosion."
+      },
+      "3": {
+        "title": "Sept en un",
+        "description": "Détruire :target missiles en une explosion."
+      }
+    }
+  },
+  "machine_gun": {
+    "name": "Recharge complète",
+    "levels": {
+      "1": {
+        "title": "Machine Gun",
+        "description": "Utiliser toutes les munitions puis recharger jusqu'au maximum."
+      }
+    }
+  },
+  "surgical_strike": {
+    "name": "Défaite en 3 missiles",
+    "levels": {
+      "1": {
+        "title": "Frappe chirurgicale",
+        "description": "Perdre une partie où seulement 3 missiles ont atteint le sol."
+      }
+    }
+  },
+  "rainbow": {
+    "name": "Missiles de chaque couleur",
+    "levels": {
+      "1": {
+        "title": "Feux d'artifice",
+        "description": "Détruire un missile de chaque couleur en un seul tir."
+      }
+    }
+  }
+}

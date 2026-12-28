@@ -1,0 +1,80 @@
+{
+  "transformations": {
+    "name": "Transformations",
+    "levels": {
+      "1": {
+        "title": "Budding alchemist",
+        "description": "Make :target transformations."
+      },
+      "2": {
+        "title": "Master of Reactions",
+        "description": "Make :target transformations."
+      },
+      "3": {
+        "title": "Fusion Sorcerer",
+        "description": "Make :target transformations."
+      }
+    }
+  },
+  "rocks": {
+    "name": "Rocks blown up",
+    "levels": {
+      "1": {
+        "title": "Geologist",
+        "description": "Blow up :target rocks."
+      },
+      "2": {
+        "title": "Sculptor",
+        "description": "Blow up :target rocks."
+      },
+      "3": {
+        "title": "Chain gang veteran",
+        "description": "Blow up :target rocks."
+      }
+    }
+  },
+  "dynamites": {
+    "name": "Dynamite used",
+    "levels": {
+      "1": {
+        "title": "Firecracker pro",
+        "description": "Use :target sticks of dynamite."
+      },
+      "2": {
+        "title": "Mine blaster",
+        "description": "Use :target sticks of dynamite."
+      },
+      "3": {
+        "title": "Pyrotechnician",
+        "description": "Use :target sticks of dynamite."
+      }
+    }
+  },
+  "fly": {
+    "name": "Fly",
+    "levels": {
+      "1": {
+        "title": "Blowfly option",
+        "description": "Use a fly."
+      }
+    }
+  },
+  "rock_overflow": {
+    "name": "Column of rocks",
+    "levels": {
+      "1": {
+        "title": "Something doesn't stack up...",
+        "description": "Make a column of rocks that goes over the line."
+      }
+    }
+  },
+  "gold": {
+    "name": "Nugget",
+    "levels": {
+      "1": {
+        "title": "Nicolas Flamel",
+        "description": "Reach the nugget."
+      }
+    }
+  }
+}

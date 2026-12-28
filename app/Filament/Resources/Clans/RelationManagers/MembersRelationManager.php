@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Clans\RelationManagers;
 
 use App\Enums\ClanRole;
 use App\Filament\Resources\Users\UserResource;
+use App\Models\Clan;
 use App\Models\ClanMember;
 use App\Models\Period;
 use Filament\Actions\Action;
@@ -36,7 +37,8 @@ class MembersRelationManager extends RelationManager
 
     public function table(Table $table): Table
     {
-        $leaderId = $this->getOwnerRecord()->leader_id;
+        /** @var Clan $clan */
+        $clan = $this->getOwnerRecord();
 
         return $table
             ->modifyQueryUsing(fn ($query) => $query
@@ -63,7 +65,7 @@ class MembersRelationManager extends RelationManager
                     ->searchable(),
                 TextColumn::make('role')
                     ->label('Rôle')
-                    ->state(fn (ClanMember $record) => $record->user_id === $leaderId ? ClanRole::LEADER : $record->role)
+                    ->state(fn (ClanMember $record) => $record->roleIn($clan))
                     ->badge()
                     ->color(fn ($state) => match ($state) {
                         ClanRole::LEADER => 'warning',

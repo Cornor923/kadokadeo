@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Enums\ClanActionType;
 use App\Enums\ClanAttackStatus;
-use App\Events\UserCountersChanged;
+use App\Enums\ClanClosedReason;
 use App\Exceptions\ClanException;
 use App\Models\Clan;
 use App\Models\ClanAction;
@@ -15,7 +15,6 @@ use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
 use App\Settings\ClanSettings;
-use App\Support\Realtime;
 
 // a clan run is a normal run (contract, rankings): the player asks for it on the clan pages (ClanAction), then the run he
 // begins on its page (/clans/play/{action}: the game sends the action, pageAction, no time limit), or else the next run he
@@ -140,7 +139,7 @@ class ClanRunService
             if ($closed !== null) {
                 $action?->update(['result' => 'too_late', 'completed_at' => now()]);
 
-                throw new ClanException(__('server.clans.runs.closed_back_to_missions', ['reason' => $closed]));
+                throw ClanException::closedBackToMissions($closed);
             }
 
             // (refused out of the clan)
@@ -156,7 +155,7 @@ class ClanRunService
         if ($closed !== null) {
             $action->update(['result' => 'too_late', 'completed_at' => now()]);
 
-            throw new ClanException(__('server.clans.runs.closed_back_to_clan', ['reason' => $closed]));
+            throw ClanException::closedBackToClan($closed);
         }
 
         return $action;
@@ -175,34 +174,30 @@ class ClanRunService
         return $user && $action->run_id === null && $action->completed_at === null && $this->closedWarReason($action, $user) === null;
     }
 
-    // why an attack or a defense can't be played (null while it can): checked again when its run begins, as
-    // ClanWarService::startAttack / startImprovement / startDefense when it was asked
-    private function closedWarReason(ClanAction $action, User $user): ?string
+    private function closedWarReason(ClanAction $action, User $user): ?ClanClosedReason
     {
         $clanId = (int) $user->clanMember()->value('clan_id');
         if ($action->type === ClanActionType::ATTACK && $this->attacksClosed($action)) {
-            return __('server.clans.war.attacks_closed');
+            return ClanClosedReason::ATTACKS_CLOSED;
         }
         if ($action->clan_attack_id === null) {
             $clan = Clan::query()->find($action->clan_id);
             if (!$clan || $clanId !== $clan->id) {
-                return __('server.clans.no_longer_member');
+                return ClanClosedReason::NO_LONGER_MEMBER;
             }
 
-            // (an "Attaquant" whose seat was taken back, attacks launched from another page)
             return $this->warService->runningAttacksCount($user) >= $this->warService->maxAttacks($user, $clan)
-                ? __('server.clans.war.max_attacks')
+                ? ClanClosedReason::MAX_ATTACKS
                 : null;
         }
 
         $attack = ClanAttack::query()->find($action->clan_attack_id);
         if (!$attack || $attack->status !== ClanAttackStatus::ACTIVE || $attack->expires_at->isPast()) {
-            return __('server.clans.war.attack_over');
+            return ClanClosedReason::ATTACK_OVER;
         }
-        // the attacker for an improvement, a member of the clan attacked for a defense
         $side = $action->type === ClanActionType::ATTACK ? $attack->attacker_clan_id : $attack->defender_clan_id;
         if ($clanId !== (int) $side) {
-            return __('server.clans.no_longer_member');
+            return ClanClosedReason::NO_LONGER_MEMBER;
         }
 
         return null;
@@ -219,14 +214,13 @@ class ClanRunService
         return $period !== null && $this->warService->attacksClosed($period);
     }
 
-    // why a mission step can't be played (null while it is open)
-    private function closedStepReason(?ClanMissionStep $step): ?string
+    private function closedStepReason(?ClanMissionStep $step): ?ClanClosedReason
     {
         $mission = $step ? ClanMission::query()->find($step->clan_mission_id) : null;
 
         return match (true) {
-            !$mission || $mission->status !== ClanMission::ACTIVE || $mission->expires_at->isPast() => __('server.clans.missions.over'),
-            $step->isDone() => __('server.clans.missions.step_done'),
+            !$mission || $mission->status !== ClanMission::ACTIVE || $mission->expires_at->isPast() => ClanClosedReason::MISSION_OVER,
+            $step->isDone() => ClanClosedReason::STEP_DONE,
             default => null,
         };
     }
@@ -251,16 +245,14 @@ class ClanRunService
             if ($closed !== null) {
                 $action->update(['result' => 'too_late', 'completed_at' => now()]);
 
-                throw new ClanException(__('server.clans.runs.closed_back_to_missions', ['reason' => $closed]));
+                throw ClanException::closedBackToMissions($closed);
             }
         }
 
-        // an attack or an improvement begun in the last hours of the period: refused (the game shows why) rather than played
-        // for an attack cancelled with the period
         if ($action?->type === ClanActionType::ATTACK && $this->attacksClosed($action)) {
             $action->update(['result' => 'too_late', 'completed_at' => now()]);
 
-            throw new ClanException(__('server.clans.runs.closed_back_to_clan', ['reason' => __('server.clans.war.attacks_closed')]));
+            throw ClanException::closedBackToClan(ClanClosedReason::ATTACKS_CLOSED);
         }
 
         // a new attack checked again when it begins (out of the clan, or the maximum of attacks reached meanwhile: his seat
@@ -297,41 +289,6 @@ class ClanRunService
             // (the step completed meanwhile, the mission over...: a normal run)
             return null;
         }
-    }
-
-    // a mission step
-    public const COST_FREE = 'free';
-
-    // a normal run: a game of the day
-    public const COST_GAME = 'game';
-
-    // an attack or a defense: an attack game of the day, else a paid clan game
-    public const COST_CLAN = 'clan';
-
-    public function runCost(?ClanAction $action): string
-    {
-        return match ($action?->type) {
-            ClanActionType::MISSION => self::COST_FREE,
-            ClanActionType::ATTACK, ClanActionType::DEFENSE => self::COST_CLAN,
-            null => self::COST_GAME,
-        };
-    }
-
-    public function hasClanGame(User $user): bool
-    {
-        return $user->clan_attack_games > 0 || $user->clan_games > 0;
-    }
-
-    // an attack game of the day, else a paid clan game; false when there is none left
-    public function useClanGame(User $user): bool
-    {
-        $used = User::query()->whereKey($user->id)->where('clan_attack_games', '>', 0)->decrement('clan_attack_games') > 0
-            || User::query()->whereKey($user->id)->where('clan_games', '>', 0)->decrement('clan_games') > 0;
-        if ($used) {
-            Realtime::send(new UserCountersChanged($user->id));
-        }
-
-        return $used;
     }
 
     // shown in the bottom bar of the game instead of the contract: the score to reach (a mission step, a defense: higher than
@@ -389,15 +346,15 @@ class ClanRunService
         ];
     }
 
-    // a run found cheated after it counted for the clan (RunService::flagAsCheat)
-    public function revertCheatedRun(Run $run): void
+    // a run found cheated or deleted after it counted for the clan (RunOutcome::markCheated / delete)
+    public function revertRun(Run $run): void
     {
-        $this->warService->revertCheatedRun($run);
-        $this->missionService->revertCheatedRun($run);
+        $this->warService->revertRun($run);
+        $this->missionService->revertRun($run);
     }
 
     // the run of an attack, a defense or a mission step: its replay is verified like a run that counts
-    // (ReplayVerifier::shouldVerify)
+    // (RunOutcome::shouldVerify)
     public function isClanRun(Run $run): bool
     {
         return ClanAction::query()->where('run_id', $run->id)->exists();

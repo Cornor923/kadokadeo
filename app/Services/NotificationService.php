@@ -19,8 +19,9 @@ use Illuminate\Database\Eloquent\Builder;
 // The notifications of the players, next to their private messages (the tab « Notifications »), sent at once by the
 // realtime (App\Events\NotificationReceived): the comments on their replays and the answers to their comments (each one
 // a preference of the player, App\Enums\UserPreference), the likes of a comment in one notification (it comes back on
-// top, unread, at each like), the applications to their clan (leader and right hands) and their own one answered. Never
-// for what the player did himself. Deleted by the player, or two months after their last change (UserNotification).
+// top, unread, at each like), the applications to their clan (leader and right hands) and their own one answered, a skin
+// of their name received. Never for what the player did himself. Deleted by the player, or two months after their last
+// change (UserNotification).
 class NotificationService
 {
     // a comment on a replay: the author of the comment it answers, the player of the run (once, the answer first)
@@ -137,6 +138,12 @@ class NotificationService
     public function clanRefused(ClanApplication $application, User $manager): void
     {
         $this->notify($application->user_id, NotificationType::CLAN_REFUSED, $manager->id, ['clan_id' => $application->clan_id]);
+    }
+
+    // a skin of his name given by an achievement or an admin (not which one)
+    public function skinReceived(User $user, string $skin): void
+    {
+        $this->notify($user->id, NotificationType::SKIN_RECEIVED, null, ['skin' => $skin]);
     }
 
     // the notifications the player sees (not the ones of a comment deleted meanwhile)

@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 import { t } from '@/i18n'
 
 // "Parties de clan": the paid games of the player for the attacks and the defenses (used once the games of the day are),
@@ -16,6 +14,7 @@ const data = ref(null)
 const members = ref([])
 const donateCount = ref(1)
 const distribution = reactive({ member: null, count: 1 })
+// (components/TextWithNames.vue)
 const notice = ref(null)
 
 const load = () => fetchClanGames().then((response) => {
@@ -44,14 +43,14 @@ const donate = () => donateClanGames(props.clan.id, donateCount.value).then(() =
 const distribute = () => {
   const member = members.value.find((m) => m.user.etwin_id === distribution.member)
   distributeClanGames(props.clan.id, distribution.member, distribution.count)
-    .then(() => done(t('clan_games.distributed', { count: distribution.count, name: member?.user.display_name }, distribution.count)))
+    .then(() => done(textWithName(member.user, (name) => t('clan_games.distributed', { count: distribution.count, name }, distribution.count))))
 }
 </script>
 
 <template>
   <div class="relative space-y-4">
     <MessageError v-if="error">{{ error }}</MessageError>
-    <MessageSuccess v-else-if="notice">{{ notice }}</MessageSuccess>
+    <MessageSuccess v-else-if="notice"><TextWithNames :text="notice" /></MessageSuccess>
     <Loader v-if="isLoading && !data" />
 
     <template v-if="data">
@@ -67,7 +66,7 @@ const distribute = () => {
         <FormButton v-for="pack in data.packs"
                     :key="pack.count"
                     :disabled="data.kado_points < pack.price"
-                    :title="data.kado_points < pack.price ? $t('account.not_enough_points') : $t('clan_games.unit_price', { price: pack.unit_price })"
+                    :title="data.kado_points < pack.price ? $t('shop.not_enough_points') : $t('clan_games.unit_price', { price: pack.unit_price })"
                     @click="buy(pack)"
                     class="flex items-center gap-1">
           {{ $t('clan_games.pack', { count: pack.count, price: formatScore(pack.price) }, pack.count) }} <KadoPoints class="inline size-4"/>
@@ -108,8 +107,15 @@ const distribute = () => {
         <KadoSectionTitle>{{ $t('clan_games.last_donations') }}</KadoSectionTitle>
         <ul class="list-inside list-kado ml-4 space-y-1 text-sm">
           <li v-for="(transfer, index) in data.clan.transfers" :key="index">
-            <template v-if="transfer.type === 'donation'">{{ $t('clan_games.donation', { from: transfer.from?.display_name, count: transfer.count }) }}</template>
-            <template v-else>{{ $t('clan_games.transfer', { from: transfer.from?.display_name, count: transfer.count, to: transfer.to?.display_name }) }}</template>
+            <i18n-t v-if="transfer.type === 'donation'" keypath="clan_games.donation" tag="span">
+              <template #from><UserName :user="transfer.from" /></template>
+              <template #count>{{ transfer.count }}</template>
+            </i18n-t>
+            <i18n-t v-else keypath="clan_games.transfer" tag="span">
+              <template #from><UserName :user="transfer.from" /></template>
+              <template #count>{{ transfer.count }}</template>
+              <template #to><UserName :user="transfer.to" /></template>
+            </i18n-t>
           </li>
         </ul>
       </template>

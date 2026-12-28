@@ -1,0 +1,89 @@
+{
+  "total_neurons_connected": {
+    "name": "Neurons connected",
+    "levels": {
+      "1": {
+        "title": "Psychologist",
+        "description": "Connect a total of :target neurons."
+      },
+      "2": {
+        "title": "Psychiatrist",
+        "description": "Connect a total of :target neurons."
+      },
+      "3": {
+        "title": "Neurosurgeon",
+        "description": "Connect a total of :target neurons."
+      }
+    }
+  },
+  "level_one_score": {
+    "name": "Score on level 1",
+    "levels": {
+      "1": {
+        "title": "Approved",
+        "description": "Reach a score of :target on level 1."
+      },
+      "2": {
+        "title": "It's OK",
+        "description": "Reach a score of :target on level 1."
+      },
+      "3": {
+        "title": "Spot on",
+        "description": "Reach a score of :target on level 1."
+      }
+    }
+  },
+  "neuron_score": {
+    "name": "Points of a neuron",
+    "levels": {
+      "1": {
+        "title": "Common sense",
+        "description": "Reach a neuron worth :target points."
+      },
+      "2": {
+        "title": "Lucidity",
+        "description": "Reach a neuron worth :target points."
+      },
+      "3": {
+        "title": "Clear-sightedness",
+        "description": "Reach a neuron worth :target points."
+      }
+    }
+  },
+  "afk": {
+    "name": "Level without clicking",
+    "levels": {
+      "1": {
+        "title": "AFK",
+        "description": "Win a level without clicking."
+      }
+    }
+  },
+  "champion": {
+    "name": "Win against 4 opponents",
+    "levels": {
+      "1": {
+        "title": "Champion",
+        "description": "Win against 4 opponents at the same time with at least :target connected neurons."
+      }
+    }
+  },
+  "tie_win": {
+    "name": "Win on a tie",
+    "levels": {
+      "1": {
+        "title": "Biased referee",
+        "description": "Win on a tie."
+      }
+    }
+  },
+  "crushing_victory": {
+    "name": "Win from level 3",
+    "levels": {
+      "1": {
+        "title": "Crushing victory",
+        "description": "From level 3 onwards, win with at least :target connected neurons."
+      }
+    }
+  }
+}

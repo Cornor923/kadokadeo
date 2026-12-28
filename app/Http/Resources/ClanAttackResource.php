@@ -27,7 +27,7 @@ class ClanAttackResource extends JsonResource
         $isDefenderClan = $viewerClanId !== null && $viewerClanId === $this->defender_clan_id;
         // the leader and the right hands of the attacking clan cancel any of its attacks (ClanWarService::cancelAttack)
         $isAttackerManager = $viewerClanId !== null && $viewerClanId === $this->attacker_clan_id
-            && ($this->attackerClan->leader_id === $user->id || $viewerMember->role->canManage());
+            && $viewerMember->roleIn($this->attackerClan)->canManage();
 
         return [
             'id' => $this->id,

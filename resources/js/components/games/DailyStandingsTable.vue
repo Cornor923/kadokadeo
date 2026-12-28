@@ -22,7 +22,7 @@ const authStore = useAuthStore()
         <!-- w-full + max-w-0 : la colonne prend la place restante et peut descendre sous la largeur de son contenu -->
         <td class="w-full max-w-0">
           <RouterLink class="block truncate" :to="{ name: 'profile.show', params: { id: player.user.etwin_id } }">
-            {{ player.user.display_name }}
+            <UserName :user="player.user" />
           </RouterLink>
         </td>
         <td class="w-px whitespace-nowrap"><Number class="flex shrink-0 justify-center" :value="player.points" color="blue" /></td>

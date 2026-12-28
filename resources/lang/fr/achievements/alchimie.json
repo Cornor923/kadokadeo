@@ -1,0 +1,80 @@
+{
+  "transformations": {
+    "name": "Transformations",
+    "levels": {
+      "1": {
+        "title": "Laborantin",
+        "description": "Faire :target transformations."
+      },
+      "2": {
+        "title": "Maître Alchimiste",
+        "description": "Faire :target transformations."
+      },
+      "3": {
+        "title": "Docteur ès Transmutations",
+        "description": "Faire :target transformations."
+      }
+    }
+  },
+  "chain": {
+    "name": "Plus long enchaînement",
+    "levels": {
+      "1": {
+        "title": "Apprenti des cascades",
+        "description": "Faire un enchaînement de :target transformations."
+      },
+      "2": {
+        "title": "Alchimiste déchaîné",
+        "description": "Faire un enchaînement de :target transformations."
+      },
+      "3": {
+        "title": "Maître du grand enchaînement",
+        "description": "Faire un enchaînement de :target transformations."
+      }
+    }
+  },
+  "pious": {
+    "name": "Pious déposés",
+    "levels": {
+      "1": {
+        "title": "Ornithologue amateur",
+        "description": "Déposer :target pious."
+      },
+      "2": {
+        "title": "Volailler",
+        "description": "Déposer :target pious."
+      },
+      "3": {
+        "title": "Maître piou-kemon",
+        "description": "Déposer :target pious."
+      }
+    }
+  },
+  "leaf_rush": {
+    "name": "Feuille express",
+    "levels": {
+      "1": {
+        "title": "T'as la main verte",
+        "description": "Atteindre la feuille en moins de 10 coups."
+      }
+    }
+  },
+  "flasks_screen": {
+    "name": "Fioles basiques seulement",
+    "levels": {
+      "1": {
+        "title": "Peu importe le flacon pourvu qu'on ait l'ivresse",
+        "description": "Finir une partie avec uniquement des fioles basiques à l'écran."
+      }
+    }
+  },
+  "gold": {
+    "name": "Pépite",
+    "levels": {
+      "1": {
+        "title": "Orpailleur",
+        "description": "Atteindre la pépite."
+      }
+    }
+  }
+}

@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
+use App\Enums\KadoPointReason;
 use App\Models\Clan;
 use App\Models\ClanMember;
-use App\Models\ClanMemberStat;
 use App\Models\ClanMission;
 use App\Models\ClanPeriodScore;
 use App\Models\Period;
@@ -16,9 +16,9 @@ use Illuminate\Support\Facades\DB;
 class ClanPeriodService
 {
     public function __construct(
-        private readonly ClanService $clanService,
         private readonly ClanWarService $warService,
         private readonly ClanMissionService $missionService,
+        private readonly ClanTournament $tournament,
     ) {}
 
     // can be called again (PrepareNewPeriod closes the previous period on the next Monday too): a clan is paid once
@@ -29,14 +29,14 @@ class ClanPeriodService
         $this->warService->endWarsOf($period);
         app(ClanRunService::class)->cancelUnfinished($period);
 
-        // a mission not finished at the end of the period is failed: its points are lost
+        // a mission whose timer expired is failed (points lost); one still running is skipped (no penalty)
         $missions = ClanMission::query()->where('period_id', $period->id)->where('status', ClanMission::ACTIVE)->get();
         foreach ($missions as $mission) {
-            $this->missionService->loseMission($mission, ClanMission::FAILED);
+            $status = $mission->expires_at->isPast() ? ClanMission::FAILED : ClanMission::SKIPPED;
+            $this->missionService->loseMission($mission, $status);
         }
 
-        $this->rank($period, 'war_score', 'war_rank');
-        $this->rank($period, 'mission_score', 'mission_rank');
+        $this->tournament->freezeRanks($period);
 
         $scores = ClanPeriodScore::query()->where('period_id', $period->id)->whereNull('closed_at')->get();
         foreach ($scores as $score) {
@@ -59,21 +59,6 @@ class ClanPeriodService
         return 0;
     }
 
-    // only the clans that scored are ranked
-    private function rank(Period $period, string $column, string $rankColumn): void
-    {
-        $ids = ClanPeriodScore::query()
-            ->where('period_id', $period->id)
-            ->where($column, '>', 0)
-            ->orderByDesc($column)
-            ->orderBy('clan_id')
-            ->pluck('id');
-
-        foreach ($ids as $index => $id) {
-            ClanPeriodScore::query()->whereKey($id)->update([$rankColumn => $index + 1]);
-        }
-    }
-
     private function reward(ClanPeriodScore $score, Period $period): void
     {
         $score->refresh();
@@ -83,20 +68,12 @@ class ClanPeriodService
         $share = $memberIds->isNotEmpty() ? intdiv($total, $memberIds->count()) : 0;
 
         foreach ($memberIds as $userId) {
-            $stat = $this->clanService->memberStat($clan->id, $userId, $period->id);
+            $stat = $this->tournament->memberStat($clan->id, $userId, $period->id);
             if ($share <= 0 || $stat->user_point_id) {
                 continue;
             }
 
-            $user = $stat->user;
-            $user->increment('kado_points', $share);
-            $userPoint = $user->userPoints()->create([
-                'period_id' => $period->id,
-                'delta' => $share,
-                'reason' => 'clan ranking',
-                'source_type' => ClanMemberStat::class,
-                'source_id' => $stat->id,
-            ]);
+            $userPoint = app(KadoLedger::class)->credit($stat->user_id, $share, KadoPointReason::CLAN_RANKING, $stat, $period->id);
             $stat->update(['reward' => $share, 'user_point_id' => $userPoint->id]);
         }
 

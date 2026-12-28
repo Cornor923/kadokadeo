@@ -40,7 +40,7 @@ const shownDate = (date) => formatDate(date, 'shortDateAt')
       <RouterLink v-if="message.author"
                   :to="{ name: 'profile.show', params: { id: message.author.etwin_id } }"
                   class="text-sm font-bold small-caps break-all">
-        {{ message.author.display_name }}
+        <UserName :user="message.author" />
       </RouterLink>
       <span v-else class="text-sm italic">{{ $t('common.former_player') }}</span>
       <span v-if="message.author_role === 'leader'" class="inline-flex items-center gap-1">

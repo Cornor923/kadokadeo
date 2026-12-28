@@ -1,0 +1,97 @@
+{
+  "total_levels_finished": {
+    "name": "Niveaux terminés",
+    "levels": {
+      "1": {
+        "title": "Voyons ce qu'il y a par là",
+        "description": "Terminer :target niveaux."
+      },
+      "2": {
+        "title": "Explorateur spatial",
+        "description": "Terminer :target niveaux."
+      },
+      "3": {
+        "title": "Vers l'infini et au-delà",
+        "description": "Terminer :target niveaux."
+      }
+    }
+  },
+  "total_purple_asteroids_destroyed": {
+    "name": "Astéroïdes violets",
+    "levels": {
+      "1": {
+        "title": "Apprenti du mauve",
+        "description": "Détruire :target astéroïdes violets."
+      },
+      "2": {
+        "title": "Expert de l'ultraviolet",
+        "description": "Détruire :target astéroïdes violets."
+      },
+      "3": {
+        "title": "Maître de l'octarine",
+        "description": "Détruire :target astéroïdes violets."
+      }
+    }
+  },
+  "no_main_weapon_levels": {
+    "name": "Niveaux sans l'arme principale",
+    "levels": {
+      "1": {
+        "title": "À une main",
+        "description": "Terminer :target niveau sans tirer avec l'arme principale dans une seule partie."
+      },
+      "2": {
+        "title": "À un doigt",
+        "description": "Terminer :target niveaux sans tirer avec l'arme principale dans une seule partie."
+      },
+      "3": {
+        "title": "Sans les mains",
+        "description": "Terminer :target niveaux sans tirer avec l'arme principale dans une seule partie."
+      }
+    }
+  },
+  "fast_level": {
+    "name": "Niveau rapide",
+    "levels": {
+      "1": {
+        "title": "Rapide, l'ami",
+        "description": "Finir un niveau en moins de 35 secondes après le niveau 6."
+      },
+      "2": {
+        "title": "Vitesse supersonique",
+        "description": "Finir un niveau en moins de 25 secondes après le niveau 6."
+      },
+      "3": {
+        "title": "Célérité supraluminique",
+        "description": "Finir un niveau en moins de 15 secondes après le niveau 6."
+      }
+    }
+  },
+  "laser_overkill": {
+    "name": "Astéroïde au laser",
+    "levels": {
+      "1": {
+        "title": "Overkill",
+        "description": "Détruire un astéroïde en terre avec un laser."
+      }
+    }
+  },
+  "all_weapon_upgrades": {
+    "name": "Amélioration de chaque type",
+    "levels": {
+      "1": {
+        "title": "Indécis",
+        "description": "Obtenir une amélioration d'arme de chaque type dans une seule partie."
+      }
+    }
+  },
+  "same_weapon_upgrades": {
+    "name": "Améliorations identiques",
+    "levels": {
+      "1": {
+        "title": "Puissant",
+        "description": "Obtenir :target améliorations d'armes identiques dans une seule partie."
+      }
+    }
+  }
+}

@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 import { t } from '@/i18n'
 
 // the page of a clan: Présentation, Statut, Mission, Membres, Gestion, Parties de clan, Historique, and the choice of the game of an
@@ -153,7 +151,7 @@ const updated = () => {
         <FormButton type="submit"
                     size="lg"
                     :disabled="applying || !canPayApplication"
-                    :title="canPayApplication ? '' : $t('account.not_enough_points')">
+                    :title="canPayApplication ? '' : $t('shop.not_enough_points')">
           <template v-if="!applying"><Number :value="applicationPrice" color="green" /> <KadoPoints class="inline size-5" /></template>
           {{ applying ? $t('clan_show.sending') : $t('clan_show.send_application') }}
         </FormButton>

@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 const dailyGameStore = useDailyGameStore()
 const dailyGame = toRef(dailyGameStore, 'dailyGame')
 const game = toRef(dailyGameStore, 'game')

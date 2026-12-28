@@ -3,9 +3,10 @@
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\SelectsRunsWithReplay;
+use App\Contracts\ReplayVerifier;
 use App\Models\Game;
 use App\Models\Run;
-use App\Services\ReplayVerifier;
+use App\Settings\AntiCheatSettings;
 use Illuminate\Console\Command;
 
 // ANTI CHEAT: the analyzer of a game (resources/js/replay-verifier/analyzers) on the replays of its past runs, to set
@@ -34,7 +35,7 @@ class AnalyzeReplays extends Command
     public function handle(ReplayVerifier $verifier)
     {
         $key = (string) $this->argument('game');
-        if (!$verifier->hasAnalyzer($key)) {
+        if (!app(AntiCheatSettings::class)->hasAnalyzer($key)) {
             $this->error("No analyzer for {$key} (resources/js/replay-verifier/analyzers/{$key}.mjs), or the analysis is off (admin « Paramètres > Anti-triche »).");
 
             return self::FAILURE;

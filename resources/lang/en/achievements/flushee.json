@@ -1,0 +1,80 @@
+{
+  "total_animals_eliminated": {
+    "name": "Animals eliminated",
+    "levels": {
+      "1": {
+        "title": "Budding hunter",
+        "description": "Eliminate a total of :target animals."
+      },
+      "2": {
+        "title": "Seasoned predator",
+        "description": "Eliminate a total of :target animals."
+      },
+      "3": {
+        "title": "Shark slayer",
+        "description": "Eliminate a total of :target animals."
+      }
+    }
+  },
+  "total_tokens_grabbed": {
+    "name": "Tokens collected",
+    "levels": {
+      "1": {
+        "title": "Just one more go",
+        "description": "Collect a total of :target tokens."
+      },
+      "2": {
+        "title": "Never short",
+        "description": "Collect a total of :target tokens."
+      },
+      "3": {
+        "title": "Bonus banker",
+        "description": "Collect a total of :target tokens."
+      }
+    }
+  },
+  "combo_points": {
+    "name": "Points in one move",
+    "levels": {
+      "1": {
+        "title": "Nice move",
+        "description": "Make a move worth :target points."
+      },
+      "2": {
+        "title": "Master stroke",
+        "description": "Make a move worth :target points."
+      },
+      "3": {
+        "title": "Stroke of genius",
+        "description": "Make a move worth :target points."
+      }
+    }
+  },
+  "violet_animals": {
+    "name": "Purple animals",
+    "levels": {
+      "1": {
+        "title": "Monster invasion",
+        "description": "Have :target purple animals on the screen at the same time."
+      }
+    }
+  },
+  "apples_row": {
+    "name": "Apples in a row",
+    "levels": {
+      "1": {
+        "title": "Freebies",
+        "description": "Push :target apples onto the same row."
+      }
+    }
+  },
+  "big_group": {
+    "name": "Biggest group",
+    "levels": {
+      "1": {
+        "title": "Group rate",
+        "description": "Eliminate :target animals of the same colour in one move."
+      }
+    }
+  }
+}

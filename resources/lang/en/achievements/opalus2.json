@@ -1,0 +1,107 @@
+{
+  "mini_score": {
+    "name": "Minimum score",
+    "levels": {
+      "1": {
+        "title": "Minimalist",
+        "description": "Get a score of 6,750."
+      }
+    }
+  },
+  "total_fallen_bubbles": {
+    "name": "Marbles dropped",
+    "levels": {
+      "1": {
+        "title": "Tumble",
+        "description": "Drop a total of :target marbles."
+      },
+      "2": {
+        "title": "Collapse",
+        "description": "Drop a total of :target marbles."
+      },
+      "3": {
+        "title": "Avalanche",
+        "description": "Drop a total of :target marbles."
+      }
+    }
+  },
+  "destroyed_bubbles": {
+    "name": "Marbles destroyed",
+    "levels": {
+      "1": {
+        "title": "Marble popper",
+        "description": "Destroy a total of :target marbles."
+      },
+      "2": {
+        "title": "Ball wrecker",
+        "description": "Destroy a total of :target marbles."
+      },
+      "3": {
+        "title": "Exosphere annihilator",
+        "description": "Destroy a total of :target marbles."
+      }
+    }
+  },
+  "same_color_destroyed_bubbles": {
+    "name": "Marbles of one colour in one move",
+    "levels": {
+      "1": {
+        "title": "Burst",
+        "description": "Destroy :target marbles of one colour in a single move."
+      },
+      "2": {
+        "title": "Massacre",
+        "description": "Destroy :target marbles of one colour in a single move."
+      },
+      "3": {
+        "title": "Monochrome strike",
+        "description": "Destroy :target marbles of one colour in a single move."
+      }
+    }
+  },
+  "no_fallen_bubbles": {
+    "name": "No marble dropped",
+    "levels": {
+      "1": {
+        "title": "Steady on your feet",
+        "description": "Finish a run without dropping a single marble."
+      }
+    }
+  },
+  "fallen_bubbles": {
+    "name": "Marbles dropped in one move",
+    "levels": {
+      "1": {
+        "title": "Pile-up in the peloton",
+        "description": "Drop :target marbles in one move."
+      }
+    }
+  },
+  "magellan": {
+    "name": "Four edges of the board",
+    "levels": {
+      "1": {
+        "title": "Magellan",
+        "description": "Reach the 4 edges of the board in a single run."
+      }
+    }
+  },
+  "color_blindness": {
+    "name": "Two colours only",
+    "levels": {
+      "1": {
+        "title": "Colour blindness",
+        "description": "Finish a run by clicking only on marbles of 2 different colours."
+      }
+    }
+  },
+  "rainbow": {
+    "name": "Colours dropped in one move",
+    "levels": {
+      "1": {
+        "title": "Rainbow",
+        "description": "Drop a marble of each colour in a single move."
+      }
+    }
+  }
+}

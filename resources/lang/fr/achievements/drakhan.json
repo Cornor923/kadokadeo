@@ -1,0 +1,80 @@
+{
+  "black_balls": {
+    "name": "Boules noires",
+    "levels": {
+      "1": {
+        "title": "Black listée",
+        "description": "Faire tomber un total de :target boules noires."
+      },
+      "2": {
+        "title": "Black Friday",
+        "description": "Faire tomber un total de :target boules noires."
+      },
+      "3": {
+        "title": "Mo-mo-motus",
+        "description": "Faire tomber un total de :target boules noires."
+      }
+    }
+  },
+  "board_points": {
+    "name": "Points du plateau",
+    "levels": {
+      "1": {
+        "title": "On fait table rase",
+        "description": "Atteindre le plateau qui donne :target points."
+      },
+      "2": {
+        "title": "Grand ménage",
+        "description": "Atteindre le plateau qui donne :target points."
+      },
+      "3": {
+        "title": "Pro du Kärcher",
+        "description": "Atteindre le plateau qui donne :target points."
+      }
+    }
+  },
+  "combo": {
+    "name": "Plus gros combo",
+    "levels": {
+      "1": {
+        "title": "Effet domino",
+        "description": "Atteindre un combo de :target."
+      },
+      "2": {
+        "title": "Combo magique",
+        "description": "Atteindre un combo de :target."
+      },
+      "3": {
+        "title": "Cascade légendaire",
+        "description": "Atteindre un combo de :target."
+      }
+    }
+  },
+  "clear_board": {
+    "name": "Plateau vidé",
+    "levels": {
+      "1": {
+        "title": "Tout beau tout propre",
+        "description": "Vider un plateau."
+      }
+    }
+  },
+  "navy_ball": {
+    "name": "Boule bleu marine",
+    "levels": {
+      "1": {
+        "title": "Dernière couleur",
+        "description": "Poser une boule gelée bleu marine foncé."
+      }
+    }
+  },
+  "black_group": {
+    "name": "Groupe de boules noires",
+    "levels": {
+      "1": {
+        "title": "Total blackout",
+        "description": "Faire tomber un groupe de :target boules noires."
+      }
+    }
+  }
+}

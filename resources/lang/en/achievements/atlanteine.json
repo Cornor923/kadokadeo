@@ -1,0 +1,97 @@
+{
+  "ghosts_killed": {
+    "name": "Ghosts killed",
+    "levels": {
+      "1": {
+        "title": "Boo!",
+        "description": "Kill :target ghost."
+      },
+      "2": {
+        "title": "Ectoplasmic massacre",
+        "description": "Kill :target ghosts."
+      },
+      "3": {
+        "title": "Headless hunter",
+        "description": "Kill :target ghosts."
+      }
+    }
+  },
+  "boxes_moved": {
+    "name": "Crates moved",
+    "levels": {
+      "1": {
+        "title": "Second-hand dealer",
+        "description": "Move :target crates."
+      },
+      "2": {
+        "title": "Removal man",
+        "description": "Move :target crates."
+      },
+      "3": {
+        "title": "Haulier",
+        "description": "Move :target crates."
+      }
+    }
+  },
+  "water_deaths": {
+    "name": "Falls into the water",
+    "levels": {
+      "1": {
+        "title": "Parachutist",
+        "description": "Fall into the water :target times."
+      },
+      "2": {
+        "title": "Base jumper",
+        "description": "Fall into the water :target times."
+      },
+      "3": {
+        "title": "Baumgartner",
+        "description": "Fall into the water :target times."
+      }
+    }
+  },
+  "level_reached": {
+    "name": "Level reached",
+    "levels": {
+      "1": {
+        "title": "Stroller",
+        "description": "Reach level :target."
+      },
+      "2": {
+        "title": "Rambler",
+        "description": "Reach level :target."
+      },
+      "3": {
+        "title": "Explorer",
+        "description": "Reach level :target."
+      }
+    }
+  },
+  "bonus_boxes": {
+    "name": "Crate bonus",
+    "levels": {
+      "1": {
+        "title": "Crate expectations",
+        "description": "Collect :target bonus points from crates in a single level."
+      }
+    }
+  },
+  "push_box_on_ghost": {
+    "name": "Crate on a ghost",
+    "levels": {
+      "1": {
+        "title": "Take that!",
+        "description": "Push a crate onto a ghost."
+      }
+    }
+  },
+  "ghost_buster": {
+    "name": "Ghosts rammed",
+    "levels": {
+      "1": {
+        "title": "Ghost buster",
+        "description": "Charge into :target ghosts in the same level, then complete it."
+      }
+    }
+  }
+}

@@ -12,7 +12,7 @@ use App\Services\ClanService;
 use App\Services\GameService;
 use App\Services\LeagueService;
 use App\Services\PeriodSummaryService;
-use App\Services\ScoreService;
+use App\Services\Rankings;
 use App\Settings\ClanSettings;
 use App\Settings\SiteSettings;
 use Illuminate\Http\Request;
@@ -51,7 +51,7 @@ class UserController extends Controller implements HasMiddleware
     /**
      * Profile of a user. If no user is provided, it will return the profile of the authenticated user.
      */
-    public function show(?User $user, ScoreService $scoreService, LeagueService $leagueService, GameService $gameService, ClanService $clanService)
+    public function show(?User $user, Rankings $rankings, LeagueService $leagueService, GameService $gameService, ClanService $clanService)
     {
         if (!$user?->id) {
             $user = Auth::user();
@@ -64,9 +64,9 @@ class UserController extends Controller implements HasMiddleware
             ->groupBy('games.id')
             ->get();
 
-        $bestRuns = $scoreService->getUserBestRuns($user, $periodId)->keyBy('game_id');
+        $bestRuns = $rankings->bestRunsOf($user, $periodId)->keyBy('game_id');
         $bestRuns->load('game');
-        $currentLeagues = $leagueService->getCurrentLeagues($user, $periodId);
+        $currentLeagues = $leagueService->earnedLeagues($user, $periodId);
         $maxStars = $gameService->getMaxStarsCount();
 
         return UserResource::make($user)->additional([
@@ -80,6 +80,7 @@ class UserController extends Controller implements HasMiddleware
                 ? $user->achievementProgress->map(function ($progress) {
                     return [
                         'achievement_id' => $progress->achievement_id,
+                        'current_value' => $progress->current_value,
                         'completed_level' => $progress->completed_level,
                     ];
                 })

@@ -21,6 +21,9 @@ const countsAgain = ref(true)
 const closedMessage = ref(null)
 const BACK_TO_MISSIONS_MS = 3000
 let backTimer = null
+// an action that no longer exists (404): another one asked since replaced it before it was played
+// (ClanService::forgetUnplayedActions: the page opened again from the history, another tab...), or the player left the clan
+const missing = ref(false)
 
 fetchAction(route.params.action).then((data) => {
   action.value = data.data
@@ -29,6 +32,8 @@ fetchAction(route.params.action).then((data) => {
       game.value = gameData.data
     })
   }
+}).catch((e) => {
+  missing.value = e.response?.status === 404
 })
 
 const onGameFinished = (e) => {
@@ -74,14 +79,15 @@ const goals = computed(() => {
   }
   return action.value.is_improvement
     ? [{ score: target.score + 1, img: '/gfx/clan/atksmall.gif', alt: t('clans_play.improve_alt') }]
-    : [{ score: target.score + 1, img: '/gfx/clan/defsmall.gif', alt: t('clans_play.repel_alt', { attacker: target.attacker }) }]
+    : [{ score: target.score + 1, img: '/gfx/clan/defsmall.gif', alt: t('clans_play.repel_alt', { attacker: target.attacker.display_name }) }]
 })
 const isSuccess = computed(() => ['launched', 'improved', 'repelled', 'completed'].includes(result.value?.result))
 </script>
 
 <template>
   <div class="relative min-h-48 px-2">
-    <MessageError v-if="error">{{ error }}</MessageError>
+    <MessageError v-if="missing">{{ $t('clans_play.missing') }}</MessageError>
+    <MessageError v-else-if="error">{{ error }}</MessageError>
     <Loader v-else-if="!action">{{ $t('clans_play.loading') }}</Loader>
 
     <template v-else>
@@ -126,7 +132,7 @@ const isSuccess = computed(() => ['launched', 'improved', 'repelled', 'completed
           </i18n-t>
           <i18n-t v-else-if="action.type === 'defense'" keypath="clans_play.defense">
             <template #score><strong>{{ $t('clans_play.points', { score: action.target.score }) }}</strong></template>
-            <template #attacker>{{ action.target.attacker }}</template>
+            <template #attacker><UserName :user="action.target.attacker" /></template>
             <template #clan>{{ action.target.clan.name }}</template>
           </i18n-t>
           <i18n-t v-else keypath="clans_play.mission">

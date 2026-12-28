@@ -1,0 +1,97 @@
+{
+  "total_bubbles": {
+    "name": "Bubbles collected",
+    "levels": {
+      "1": {
+        "title": "Bubble bath",
+        "description": "Collect a total of :target bubbles."
+      },
+      "2": {
+        "title": "Bubble popper",
+        "description": "Collect a total of :target bubbles."
+      },
+      "3": {
+        "title": "Bubble-dozer",
+        "description": "Collect a total of :target bubbles."
+      }
+    }
+  },
+  "total_elevation": {
+    "name": "Total height",
+    "levels": {
+      "1": {
+        "title": "Tropopiou",
+        "description": "Climb a total of :target m."
+      },
+      "2": {
+        "title": "Stratopiou",
+        "description": "Climb a total of :target m."
+      },
+      "3": {
+        "title": "Exopiou",
+        "description": "Climb a total of :target m."
+      }
+    }
+  },
+  "elevation": {
+    "name": "Height in one run",
+    "levels": {
+      "1": {
+        "title": "Rising combo",
+        "description": "Reach :target m in one run."
+      },
+      "2": {
+        "title": "Sky Piouker",
+        "description": "Reach :target m in one run."
+      },
+      "3": {
+        "title": "Piou Infinity",
+        "description": "Reach :target m in one run."
+      }
+    }
+  },
+  "no_bubble": {
+    "name": "Height without points",
+    "levels": {
+      "1": {
+        "title": "Bubble trouble",
+        "description": "Reach :target m without collecting any points."
+      },
+      "2": {
+        "title": "The dodger",
+        "description": "Reach :target m without collecting any points."
+      },
+      "3": {
+        "title": "The invisible one",
+        "description": "Reach :target m without collecting any points."
+      }
+    }
+  },
+  "falling_bubbles": {
+    "name": "Bonuses caught in mid-air",
+    "levels": {
+      "1": {
+        "title": "Catcher",
+        "description": "Collect :target bonuses before they touch the ground in one run."
+      }
+    }
+  },
+  "pink_bubble_popped": {
+    "name": "Pink bubble crushed",
+    "levels": {
+      "1": {
+        "title": "There was nothing I could do",
+        "description": "Let a pink bubble get crushed."
+      }
+    }
+  },
+  "climb_height": {
+    "name": "Squares climbed in one go",
+    "levels": {
+      "1": {
+        "title": "Vertical breakthrough",
+        "description": "Climb :target squares in one go."
+      }
+    }
+  }
+}

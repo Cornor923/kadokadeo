@@ -51,7 +51,8 @@
   },
   "achievement_banner": {
     "unlocked": "Succès obtenu !",
-    "level": "Niveau {level}"
+    "level": "Niveau {level}",
+    "skin": "Skin de pseudo : {skin}"
   },
   "pending_runs": {
     "confirm_delete": "Supprimer définitivement la partie de {game} ({score} points) ?",
@@ -99,6 +100,7 @@
     "clan_application": "{actor} demande à rejoindre votre clan {clan}.",
     "clan_accepted": "Vous avez été accepté dans le clan {clan} !",
     "clan_refused": "Votre candidature au clan {clan} a été refusée : vos points Kado vous ont été rendus.",
+    "skin_received": "Vous avez reçu un nouveau skin de pseudo : {skin} !",
     "new": "Nouvelle notification.",
     "toast_title": "Notification",
     "clan_toast_title": "Clan",
@@ -110,6 +112,7 @@
   },
   "messages": {
     "new_message_toast": "Nouveau message",
+    "new_message_text": "{sender} : {subject}",
     "title": "Messages",
     "inbox": "Reçus",
     "inbox_count": "Reçus ({count})",
@@ -154,7 +157,7 @@
     "profile": "Profil",
     "messages": "Messages",
     "notifications": "Notifications",
-    "account": "Mon compte",
+    "kado": "Kado",
     "preferences": "Préférences",
     "clans": "Clans",
     "clans_debug": "Debug clans",
@@ -196,15 +199,23 @@
     "coming_soon": "Prochainement disponible",
     "no_clan": "Aucun clan",
     "war_ranking": "Classement des attaques",
-    "missions_ranking": "Classement des missions",
-    "other_games": "Nos autres jeux",
-    "etwin_project": "Projet EternalTwin",
-    "etwin_discord": "Discord EternalTwin",
-    "join_discord": "Nous rejoindre sur Discord"
+    "missions_ranking": "Classement des missions"
   },
-  "account": {
-    "title": "Mon compte",
-    "preferences": "Préférences",
+  "skin": {
+    "piou-frais": "Piou Frais",
+    "splash": "Splash",
+    "mandapomme": "Mandapomme",
+    "lave": "Lave",
+    "medusa": "Medusa",
+    "galaxie": "Galaxie",
+    "encre": "Encre",
+    "chouquette": "Chouquette blindée",
+    "arc-en-ciel": "Arc-en-ciel",
+    "tubulo": "Tubulo",
+    "premium": "Premium"
+  },
+  "shop": {
+    "themes": "Thèmes",
     "theme_title": "Thème du site",
     "theme_intro": "Changez l'apparence de {site} ! Le thème KadoKado est offert à tous les joueurs, les autres thèmes s'achètent une seule fois avec vos points Kado. Vous pouvez ensuite changer de thème quand vous le voulez.",
     "your_points": "Vos points Kado :",
@@ -218,7 +229,29 @@
     "confirm_buy": "Acheter le thème {theme} pour {price} points Kado ?",
     "theme_bought": "Le thème {theme} est à vous ! Il est maintenant utilisé sur le site.",
     "theme_used": "Le thème {theme} est maintenant utilisé sur le site.",
+    "skins_title": "Skins de pseudo",
+    "skins_intro": "Changez l'apparence de votre pseudo sur tout le site ! Vous pouvez changer de skin quand vous le voulez, parmi ceux que vous possédez.",
+    "skins_hidden": "Vous avez choisi de ne pas afficher les skins : les pseudos, même le vôtre, restent simples pour vous, sauf dans les aperçus de cette page. Vous pouvez les afficher dans {link}.",
+    "skins_hidden_link": "vos préférences",
+    "no_skin": "Aucun skin",
+    "no_skin_worn": "Choix actuel",
+    "take_off_skin": "Enlever mon skin",
+    "skin_worn": "Porté",
+    "skin_owned": "Possédé",
+    "skin_locked": "Verrouillé",
+    "skin_levels": "À gagner avec ce succès : | À gagner avec un de ces succès :",
+    "skin_levels_too": "Ou à gagner avec ce succès : | Ou à gagner avec un de ces succès :",
+    "use_skin": "Utiliser {skin}",
+    "buy_skin": "Acheter {skin}",
+    "confirm_buy_skin": "Acheter le skin {skin} pour {price} points Kado ?",
+    "skin_bought": "Le skin {skin} est à vous ! Votre pseudo le porte maintenant.",
+    "skin_used": "Votre pseudo porte maintenant le skin {skin}.",
+    "skin_taken_off": "Votre pseudo ne porte plus de skin."
+  },
+  "account": {
     "preferences_saved": "Vos préférences ont été enregistrées.",
+    "names": "Pseudos",
+    "show_skins": "Afficher les skins des pseudos",
     "replay_notifications": "Notifications des replays",
     "notify_run_comments": "Être averti lorsqu'un commentaire est posé sur un de mes replays",
     "notify_comment_replies": "Être averti des réponses à mes commentaires sur les replays",
@@ -270,21 +303,17 @@
     "announcement": "Annonce"
   },
   "nav": {
-    "account_preferences": "Préférences du compte",
     "period_day": "Période {period} - Jour {day}",
     "logout": "Déconnexion",
     "unread_messages": "{count} nouveau(x) message(s)",
     "unread_notifications": "{count} notification(s)",
     "mail_alt": "mail",
     "forum_alt": "forum",
-    "scores_alt": "scores",
     "my_clan": "Mon clan",
     "my_clan_soon": "Mon clan : prochainement disponible",
     "clans_alt": "clans",
-    "kado_points_alt": "points kado",
     "help_alt": "aide",
     "administration": "Administration",
-    "admin_label": "admin",
     "kado_points": "Points Kado",
     "green_star": "Étoile verte",
     "orange_star": "Étoile orange",
@@ -318,7 +347,7 @@
   "profile": {
     "tab_me": "moi",
     "tab_last": "dernière période",
-    "tab_stats": "stats",
+    "tab_scores": "scores",
     "loading": "Chargement...",
     "title": "Profil de {player}",
     "send_message": "Envoyer un message à {player}",
@@ -331,7 +360,8 @@
     "record": "Record",
     "progress": "Progression",
     "score_progress": "Progression du score de {game}",
-    "percent": "{percent} %"
+    "percent": "{percent} %",
+    "site_achievements": "Succès du site"
   },
   "last_period": {
     "title_me": "Votre dernière période",
@@ -349,6 +379,8 @@
     "feathers_other": "Ses plumes ({count}) lui ont rapporté {reward} {icon}",
     "daily_me": "Le jeu du jour ({rank}, {count} point de classement) vous a rapporté {reward} {icon} | Le jeu du jour ({rank}, {count} points de classement) vous a rapporté {reward} {icon}",
     "daily_other": "Le jeu du jour ({rank}, {count} point de classement) lui a rapporté {reward} {icon} | Le jeu du jour ({rank}, {count} points de classement) lui a rapporté {reward} {icon}",
+    "stars_me": "Vos étoiles vous ont rapporté {reward} {icon}",
+    "stars_other": "Ses étoiles lui ont rapporté {reward} {icon}",
     "ordinal_one": "er",
     "ordinal_two": "e",
     "ordinal_few": "e",
@@ -441,6 +473,8 @@
     "crash_close": "Fermer ce message",
     "crash_copied": "Détails techniques copiés.",
     "crash_copy_failed": "Copie impossible. Veuillez copier manuellement.",
+    "webgl_unsupported_title": "Votre navigateur ne peut pas afficher les jeux : WebGL y est désactivé ou indisponible.",
+    "webgl_unsupported_text": "Vérifiez que l'accélération graphique (ou matérielle) est activée dans les paramètres de votre navigateur, puis fermez-le complètement et rouvrez-le. Si cela ne suffit pas, mettez à jour le pilote de votre carte graphique, ou désactivez les extensions qui bloquent WebGL.",
     "no_canvas": "Votre navigateur ne supporte pas Canvas. Veuillez installer un navigateur plus moderne afin de jouer.",
     "star_green": "Étoile verte",
     "star_orange": "Étoile orange",
@@ -483,7 +517,7 @@
       "clan_ranking": "Le classement des clans",
       "clan_ranking_short": "Classement des clans",
       "v1_ranking": "Le classement V1",
-      "account": "Mon compte",
+      "kado": "Kado",
       "questions": "Questions"
     },
     "welcome": {
@@ -612,11 +646,12 @@
       "red_star": "Etoile rouge",
       "v1_score": "Score V1"
     },
-    "account": {
-      "look": "Dans {link}, vous pouvez changer l'apparence du site.",
-      "look_link": "Mon compte",
+    "kado": {
+      "look": "Sur la page {link}, vous pouvez dépenser vos points Kado pour changer l'apparence du site.",
       "karbon": "Le thème {theme} s'achète une seule fois avec vos points Kado : vous pourrez ensuite passer d'un thème à l'autre quand vous le voulez.",
-      "karbon_theme": "Karbon"
+      "karbon_theme": "Karbon",
+      "preferences": "Vos notifications se règlent dans vos {link}.",
+      "preferences_link": "préférences"
     },
     "questions": {
       "other": "Vous avez d'autres questions ? Les joueurs de KadoKadéo et l'équipe Eternaltwin vous répondent sur le {discord}.",
@@ -640,6 +675,7 @@
     "reserve": "Réserver",
     "score": "Score de mission du clan : {score} ({count} mission(s) réussie(s))",
     "mission": "Mission {number}",
+    "mission_attempt": "Mission {number} – essai {attempt}",
     "rules_member": "Réussissez toutes les étapes avant la fin du temps imparti ({countdown}) : votre clan remportera {reward} points{double} et passera à la mission suivante ({next} pour la réussir). Sinon, il perdra un point par étape non réussie, moins une. Les parties des missions sont gratuites !",
     "rules_other": "Si le clan réussit toutes les étapes avant la fin du temps imparti ({countdown}), il remportera {reward} points{double} et passera à la mission suivante ({next} pour la réussir).",
     "double_points": "Double points",
@@ -663,6 +699,7 @@
     "use": "Utiliser",
     "period_missions": "Missions de la période",
     "mission_status": "Mission {number} : {status}",
+    "mission_attempt_status": "Mission {number} – essai {attempt} : {status}",
     "points_double": "({points} points{double})",
     "points": "({points} points)",
     "option_won": "option gagnée :",
@@ -733,8 +770,7 @@
     "total": "Total"
   },
   "clan_game_picker": {
-    "loading": "Chargement des jeux...",
-    "favorite": "Jeu favori"
+    "loading": "Chargement des jeux..."
   },
   "clan_period_banner": {
     "title": "Tournoi des clans - Période {period}",
@@ -783,6 +819,7 @@
     "counts_again": "Si vous rejouez, votre nouvelle partie comptera aussi pour votre clan.",
     "normal_run": "Si vous rejouez, ce sera une partie normale : elle ne comptera plus pour votre clan.",
     "closed": "Cette action de clan est terminée ou a expiré. Retournez sur la page de votre clan pour en lancer une nouvelle.",
+    "missing": "Cette action de clan n'existe plus : une autre l'a remplacée avant que vous l'ayez jouée, ou vous avez quitté le clan. Retournez sur la page de votre clan pour en lancer une nouvelle.",
     "loading_game": "Chargement du jeu ...",
     "points": "{score} pts",
     "improve": "Améliorez votre attaque contre le clan {clan} : votre score ne remplacera celui de l'attaque ({score}) que s'il est meilleur.",

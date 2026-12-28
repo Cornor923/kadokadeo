@@ -1,6 +1,4 @@
 <script setup>
-import KadoPoints from '@svg/k.svg'
-
 import { t } from '@/i18n'
 
 const props = defineProps({
@@ -17,6 +15,8 @@ const periodStore = usePeriodStore()
 const leagueStore = useLeagueStore()
 const achievementStore = useAchievementStore()
 
+// the kado points of each star (green, orange, red), paid at the close of the period (App\Services\StarRewardService)
+const starRewards = window.Kado.star_rewards ?? []
 const scores = ref([])
 const personalBestForPeriod = ref(null)
 const personalBest = ref(null)
@@ -24,18 +24,20 @@ const worldsBest = ref(null)
 const currentScore = ref(0)
 const league = ref(null)
 const leaguesScores = ref({})
+// the usual stars, when nobody drew the ones of the game (star_images)
+const STARS = [
+  { img: '/gfx/achievements/levels/site/green_stars-1.png', alt: t('games.star_green') },
+  { img: '/gfx/achievements/levels/site/orange_stars-1.png', alt: t('games.star_orange') },
+  { img: '/gfx/achievements/levels/site/red_stars-1.png', alt: t('games.star_red') },
+]
 const palliers = computed(() => {
   const s = []
   if (props.game.stars?.length > 2) {
-    if (!personalBestForPeriod.value || personalBestForPeriod.value.score < props.game.stars[0]) {
-      s.push({ score: props.game.stars[0], points: 0, img: '/gfx/iconGreenStar.gif', alt: t('games.star_green') })
-    }
-    if (!personalBestForPeriod.value || personalBestForPeriod.value.score < props.game.stars[1]) {
-      s.push({ score: props.game.stars[1], points: 0, img: '/gfx/iconOrangeStar.gif', alt: t('games.star_orange') })
-    }
-    if (!personalBestForPeriod.value || personalBestForPeriod.value.score < props.game.stars[2]) {
-      s.push({ score: props.game.stars[2], points: 0, img: '/gfx/iconRedStar.gif', alt: t('games.star_red') })
-    }
+    STARS.forEach((star, index) => {
+      const score = props.game.stars[index]
+      if (personalBestForPeriod.value?.score >= score) return
+      s.push({ score, points: starRewards[index] ?? 0, img: props.game.star_images?.[index] ?? star.img, alt: star.alt, isSmooth: true })
+    })
   }
   if (personalBestForPeriod.value) {
     s.push({ score: personalBestForPeriod.value.score, points: null, img: '/gfx/iconBlueArrow.gif', alt: t('games.period_record') })
@@ -51,7 +53,9 @@ const palliers = computed(() => {
     // the promotion also asks for a minimum star
     const minStarScore = props.game.stars?.[league.value.promotion_min_stars] ?? 0
     const score = Math.max((leagueScore.required_score ?? -1) + 1, minStarScore)
-    s.push({ score, points: null, img: `/gfx/leagues/${league.value.level + 1}s.svg`, alt: t('games.next_league'), className: 'w-[18px] h-auto' })
+    const nextLevel = league.value.level + 1
+    const drawing = nextLevel === leagueStore.paradiseLeagueId ? props.game.paradise_image : null
+    s.push({ score, points: null, img: drawing ?? `/gfx/leagues/${nextLevel}s.svg`, alt: t('games.next_league'), isSmooth: !!drawing })
   }
   s.push(...props.goals.map((goal) => ({ points: null, ...goal })))
   s.push({ score: 0, points: 0, img: '/gfx/iconContract.png', alt: t('games.contract') })
@@ -176,7 +180,10 @@ const menus = [
         </KadoTable>
 
         <GamesGameSideHeading class="my-2 text-right">{{ $t('games.goals') }}</GamesGameSideHeading>
-        <KadoTable borderless plain-header class="w-full">
+        <KadoTable borderless
+                   plain-header
+                   rows="none"
+                   class="w-full">
           <thead>
             <tr>
               <th scope="col" class="w-7.5"></th>
@@ -185,19 +192,28 @@ const menus = [
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(pallier, index) in palliers" :key="index" :class="{'opacity-35': nextPallierIndex < index}">
-              <td>
-                <img v-if="nextPallierIndex === index" src="/gfx/iconOrangeArrow.gif" :alt="$t('games.next_step')" />
+            <!-- a palier reached during a run must not paint its row again (its SVG digits rasterized again by the GPU of the
+                 browser, under the WebGL of the game: a micro-lag): the cells faded on layers of their own (a <tr> gets none),
+                 with the blue and white of the rows (rows="none": on the <tr> they would not fade), the arrow on every row,
+                 only shown on the next one -->
+            <tr v-for="(pallier, index) in palliers"
+                :key="index"
+                :class="[index % 2 ? '*:bg-white' : '*:bg-kado-blue-100', { '*:opacity-35': nextPallierIndex < index }]">
+              <td class="py-0 will-change-[opacity]">
+                <img src="/gfx/iconOrangeArrow.gif"
+                     :alt="nextPallierIndex === index ? $t('games.next_step') : ''"
+                     :class="{ invisible: nextPallierIndex !== index }" />
               </td>
-              <td class="text-left">
+              <td class="py-0 text-left will-change-[opacity]">
+                <!-- all at the same size: twice the one of the small pixel art icons (17px), which stay sharp; no padding: five steps hold in the panel -->
                 <img :src="pallier.img"
                      :alt="pallier.alt"
                      :title="pallier.alt"
-                     class="max-w-5"
-                     :class="pallier.className"/>
+                     class="mr-1 size-8.5 object-contain align-middle"
+                     :class="{ '[image-rendering:pixelated]': !pallier.isSmooth }" />
                 <Number :value="pallier.score" color="orange" />
               </td>
-              <td class="text-right">
+              <td class="py-0 text-right will-change-[opacity]">
                 <template v-if="pallier.points !== null">
                   <Number :value="pallier.points" color="green" />
                   <KadoPoints class="inline size-4.25" />
@@ -213,8 +229,11 @@ const menus = [
       <GamesGameSideHeading v-if="isZoomed" class="my-2 text-center">{{ $t('common.ranking') }}</GamesGameSideHeading>
 
       <article id="gameRanking" class="m-2" :class="selectedTab === 'gameRanking' ? '' : notZoomedHiddenState">
-        <Loader v-if="isLoading">{{ $t('games.loading_scores') }}</Loader>
-        <GamesGameScoreTable v-else :scores="scores" class="mx-auto" />
+        <!-- the loader covers the scores only (absolute: the panel is not positioned, it would cover the game), they stay under it while they refresh -->
+        <div class="relative" :class="{ 'min-h-24': isLoading }">
+          <Loader v-if="isLoading">{{ $t('games.loading_scores') }}</Loader>
+          <GamesGameScoreTable :scores="scores" class="mx-auto" />
+        </div>
         <p class="my-2 text-center font-bold">
           <RouterLink :to="{ name: 'games.ranking', params: { id: game.id }, query: { period: periodStore.period?.id, league: league?.id } }">
             {{ $t('games.game_ranking') }}
@@ -226,7 +245,7 @@ const menus = [
     <div v-if="achievementStore.enabled">
       <GamesGameSideHeading v-if="isZoomed" class="my-2 text-center">{{ $t('common.achievements') }}</GamesGameSideHeading>
 
-      <article id="achievements" class="m-2" :class="selectedTab === 'achievements' ? '' : notZoomedHiddenState">
+      <article id="achievements" class="relative m-2 min-h-24" :class="selectedTab === 'achievements' ? '' : notZoomedHiddenState">
         <Loader v-if="achievementStore.isLoading">{{ $t('games.loading_achievements') }}</Loader>
         <template v-else>
           <GamesGameAchievements :game="game" />

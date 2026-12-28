@@ -2,12 +2,12 @@
 
 namespace App\Filament\Pages;
 
+use App\Contracts\ReplayVerifier;
 use App\Enums\RunVerification;
 use App\Filament\Resources\Runs\RunResource;
 use App\Filament\Resources\Runs\RunVerificationTable;
 use App\Filament\Widgets\ReplayVerificationStats;
 use App\Models\ReplayVerification;
-use App\Services\ReplayVerifier;
 use App\Settings\AntiCheatSettings;
 use BackedEnum;
 use Filament\Actions\Action;

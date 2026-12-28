@@ -1,0 +1,148 @@
+{
+  "gather_bonus": {
+    "name": "Bonuses collected",
+    "levels": {
+      "1": {
+        "title": "Picker",
+        "description": "Collect a total of :target bonuses."
+      },
+      "2": {
+        "title": "Gleaner",
+        "description": "Collect a total of :target bonuses."
+      },
+      "3": {
+        "title": "Collector",
+        "description": "Collect a total of :target bonuses."
+      }
+    }
+  },
+  "kill_storks": {
+    "name": "Bounces on storks",
+    "levels": {
+      "1": {
+        "title": "I hate wildlife",
+        "description": "Bounce on storks a total of :target times."
+      },
+      "2": {
+        "title": "Death to the birdies!",
+        "description": "Bounce on storks a total of :target times."
+      },
+      "3": {
+        "title": "Avian carnage",
+        "description": "Bounce on storks a total of :target times."
+      }
+    }
+  },
+  "wall_jumps": {
+    "name": "Bounces off the walls",
+    "levels": {
+      "1": {
+        "title": "Boing",
+        "description": "Bounce off the walls a total of :target times."
+      },
+      "2": {
+        "title": "These walls are solid!",
+        "description": "Bounce off the walls a total of :target times."
+      },
+      "3": {
+        "title": "Plasterer from father to son",
+        "description": "Bounce off the walls a total of :target times."
+      }
+    }
+  },
+  "avoid_boars": {
+    "name": "Boars avoided",
+    "levels": {
+      "1": {
+        "title": "Does it smell of bacon in here?",
+        "description": "Avoid a total of :target boars."
+      },
+      "2": {
+        "title": "We're not pen pals",
+        "description": "Avoid a total of :target boars."
+      },
+      "3": {
+        "title": "Master of the herd",
+        "description": "Avoid a total of :target boars."
+      }
+    }
+  },
+  "avoid_boars_short": {
+    "name": "Mini-jump dodges",
+    "levels": {
+      "1": {
+        "title": "Nobody's fool",
+        "description": "Dodge :target boar with mini-jumps in one run."
+      },
+      "2": {
+        "title": "Time for a somersault!",
+        "description": "Dodge :target boars with mini-jumps in one run."
+      },
+      "3": {
+        "title": "8th dan ninja",
+        "description": "Dodge :target boars with mini-jumps in one run."
+      }
+    }
+  },
+  "kill_streak": {
+    "name": "Storks without touching the ground",
+    "levels": {
+      "1": {
+        "title": "Floor is lava",
+        "description": "Bounce on :target storks without touching the ground."
+      },
+      "2": {
+        "title": "Aerobatics expert",
+        "description": "Bounce on :target storks without touching the ground."
+      },
+      "3": {
+        "title": "Red Arrows pilot",
+        "description": "Bounce on :target storks without touching the ground."
+      }
+    }
+  },
+  "no_stork_kill_score": {
+    "name": "Score without killing storks",
+    "levels": {
+      "1": {
+        "title": "Wildlife lover",
+        "description": "Reach :target points without killing any storks."
+      },
+      "2": {
+        "title": "Peace and love",
+        "description": "Reach :target points without killing any storks."
+      },
+      "3": {
+        "title": "Vegan",
+        "description": "Reach :target points without killing any storks."
+      }
+    }
+  },
+  "bonus_streak": {
+    "name": "Bonuses in one jump",
+    "levels": {
+      "1": {
+        "title": "Look how well I jump",
+        "description": "Collect :target bonuses in one jump without bouncing on storks."
+      }
+    }
+  },
+  "last_kill_count": {
+    "name": "Last stork alive",
+    "levels": {
+      "1": {
+        "title": "OK, you can stop spawning now",
+        "description": "Kill the last stork alive :target times in the same run."
+      }
+    }
+  },
+  "fly_streak": {
+    "name": "Time in the air",
+    "levels": {
+      "1": {
+        "title": "I believe I can fly",
+        "description": "Stay in the air for :target seconds."
+      }
+    }
+  }
+}

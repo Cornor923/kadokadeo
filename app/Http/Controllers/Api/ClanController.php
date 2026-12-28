@@ -26,6 +26,7 @@ use App\Rules\ClanName;
 use App\Services\ClanMissionService;
 use App\Services\ClanRunService;
 use App\Services\ClanService;
+use App\Services\ClanTournament;
 use App\Services\ClanWarService;
 use App\Settings\ClanSettings;
 use App\Support\ClanMarkdown;
@@ -47,13 +48,14 @@ class ClanController extends Controller implements HasMiddleware
     public function __construct(
         private readonly ClanService $clanService,
         private readonly ClanWarService $warService,
+        private readonly ClanTournament $tournament,
     ) {}
 
     // the ranking of the clans of the current period ("Classement")
     public function index(Request $request)
     {
         $validated = $request->validate([
-            'ranking' => ['sometimes', Rule::in(['war', 'missions'])],
+            'ranking' => ['sometimes', Rule::in(array_keys(ClanTournament::RANKINGS))],
             'q' => ['sometimes', 'nullable', 'string', 'max:32'],
         ]);
         $period = $this->clanService->currentPeriod();
@@ -61,7 +63,7 @@ class ClanController extends Controller implements HasMiddleware
         $this->warService->resolveExpired();
 
         $ranking = $validated['ranking'] ?? 'war';
-        $query = $this->clanService->rankingQuery($period, $ranking)->withCount('members');
+        $query = $this->tournament->ranking($period, $ranking)->withCount('members');
         // whatever the case; the wildcards of LIKE are removed (never in a name, App\Rules\ClanName)
         $search = trim(str_replace(['%', '_', '\\'], ' ', $validated['q'] ?? ''));
         if ($search !== '') {
@@ -81,7 +83,7 @@ class ClanController extends Controller implements HasMiddleware
                 ->keyBy('clan_id')
             : collect();
         // in a search, the position in the whole ranking
-        $ranks = $search !== '' ? $this->clanService->ranksOf($clans->getCollection()->pluck('id')->all(), $period, $ranking) : collect();
+        $ranks = $search !== '' ? $this->tournament->ranksOf($clans->getCollection()->pluck('id')->all(), $period, $ranking) : collect();
         $clans->getCollection()->each(function (Clan $clan, int $index) use ($clans, $search, $ranks, $missions) {
             $mission = $missions->get($clan->id);
             $clan->mission = $mission ? ['number' => $mission->number, 'steps' => $mission->steps_count, 'steps_done' => $mission->steps_done_count] : null;
@@ -100,7 +102,7 @@ class ClanController extends Controller implements HasMiddleware
         $period = $this->clanService->currentPeriod();
         $clan = $this->clanService->clanOf($user);
         $top = fn (string $ranking) => $period
-            ? $this->clanService->rankingQuery($period, $ranking)->limit(3)->get()->each(fn ($c, $i) => $c->rank = $i + 1)
+            ? $this->tournament->ranking($period, $ranking)->limit(3)->get()->each(fn ($c, $i) => $c->rank = $i + 1)
             : collect();
 
         return [
@@ -149,10 +151,10 @@ class ClanController extends Controller implements HasMiddleware
     {
         $user = $request->user();
         $period = $this->clanService->currentPeriod();
-        $this->warService->resolveExpired();
+        $this->warService->resolveExpired($clan);
         $clan->load('leader')->loadCount('members');
 
-        $score = $period ? ClanPeriodScore::query()->where('clan_id', $clan->id)->where('period_id', $period->id)->first() : null;
+        $score = $period ? $this->tournament->existingScore($clan, $period) : null;
         $myClan = $this->clanService->clanOf($user);
         $isMember = $myClan?->id === $clan->id;
         $role = $isMember ? $this->clanService->roleOf($user, $clan) : null;
@@ -174,9 +176,9 @@ class ClanController extends Controller implements HasMiddleware
                 // the paid clan games given by the members, to distribute ("coffre" of the clan)
                 'clan_games' => $isMember ? $clan->clan_games : null,
                 'stats' => [
-                    'war_rank' => $period ? $this->clanService->rankOf($clan, $period) : null,
+                    'war_rank' => $period ? $this->tournament->rankOf($clan, $period) : null,
                     'war_score' => $score?->war_score ?? 0,
-                    'mission_rank' => $period ? $this->clanService->rankOf($clan, $period, 'missions') : null,
+                    'mission_rank' => $period ? $this->tournament->rankOf($clan, $period, 'missions') : null,
                     'mission_score' => $score?->mission_score ?? 0,
                     'attacks_won' => $score?->attacks_won ?? 0,
                     'defenses_won' => $score?->defenses_won ?? 0,
@@ -212,7 +214,7 @@ class ClanController extends Controller implements HasMiddleware
                     'unfinished_actions' => $isMember ? $this->unfinishedActions($user) : [],
                     // the points his clan would win if the attack is not repelled
                     'attack_points' => $attackBlocked === null
-                        ? $this->clanService->attackPoints($this->clanService->warScore($myClan, $period), $this->clanService->warScore($clan, $period))
+                        ? $this->tournament->attackPoints($this->tournament->warScore($myClan, $period), $this->tournament->warScore($clan, $period))
                         : null,
                 ],
             ],
@@ -253,12 +255,12 @@ class ClanController extends Controller implements HasMiddleware
             ->get()
             ->map(function (ClanMember $member) use ($clan, $stats, $period, $viewer, $viewerRole) {
                 $stat = $stats->get($member->user_id);
-                $isLeader = $clan->leader_id === $member->user_id;
+                $role = $member->roleIn($clan);
 
                 return [
                     'user' => UserLightResource::make($member->user),
-                    'is_leader' => $isLeader,
-                    'role' => $isLeader ? ClanRole::LEADER->value : $member->role->value,
+                    'is_leader' => $role === ClanRole::LEADER,
+                    'role' => $role->value,
                     'combat_role' => $member->combat_role?->value,
                     // the seat was chosen during this period: it can't change before the next one
                     'combat_role_locked' => $period !== null && $member->combat_role_period_id === $period->id,
@@ -293,7 +295,7 @@ class ClanController extends Controller implements HasMiddleware
     // "Statut": the attacks launched by the clan and the attacks against it still waiting for a defense
     public function status(Request $request, Clan $clan)
     {
-        $this->warService->resolveExpired();
+        $this->warService->resolveExpired($clan);
         $base = fn () => ClanAttack::query()
             ->with(['game', 'attackerUser', 'attackerClan', 'defenderClan', 'defenderUser', 'reservedBy'])
             ->active()
@@ -318,7 +320,7 @@ class ClanController extends Controller implements HasMiddleware
     // "Historique": the finished attacks (A) and defenses (D) of the clan, the newest first (App\Http\Resources\ClanHistoryResource)
     public function history(Request $request, Clan $clan)
     {
-        $this->warService->resolveExpired();
+        $this->warService->resolveExpired($clan);
         $attacks = ClanAttack::query()
             ->with(['game', 'attackerUser', 'attackerClan', 'defenderClan', 'defenderUser', 'defenseRun'])
             ->whereIn('status', [ClanAttackStatus::WON, ClanAttackStatus::REPELLED])
@@ -429,9 +431,9 @@ class ClanController extends Controller implements HasMiddleware
         if ($this->warService->attacksClosed($period)) {
             return __('server.clans.war.attacks_closed');
         }
-        $attackerScore = $this->clanService->warScore($myClan, $period);
-        $defenderScore = $this->clanService->warScore($clan, $period);
-        if ($this->clanService->isProtected($attackerScore, $defenderScore)) {
+        $attackerScore = $this->tournament->warScore($myClan, $period);
+        $defenderScore = $this->tournament->warScore($clan, $period);
+        if ($this->tournament->isProtected($attackerScore, $defenderScore)) {
             return __('server.clans.war.protected');
         }
 

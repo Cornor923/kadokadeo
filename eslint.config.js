@@ -36,6 +36,8 @@ const FILES_WITH_TRANSLATED_TEXTS = [
   'resources/js/components/side/*.vue',
   'resources/js/pages/account.vue',
   'resources/js/components/account/*.vue',
+  'resources/js/pages/kado.vue',
+  'resources/js/components/shop/*.vue',
   'resources/js/pages/runs/*.vue',
   'resources/js/components/runs/**/*.vue',
   'resources/js/components/etwin/**/*.vue',

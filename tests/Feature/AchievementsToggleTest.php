@@ -5,8 +5,11 @@ namespace Tests\Feature;
 use App\Achievements\Events\GameRunCompleted;
 use App\Enums\AchievementCategory;
 use App\Enums\AchievementProgressScope;
+use App\Models\Achievement;
 use App\Models\AchievementEvent;
 use App\Models\Game;
+use App\Models\GamePeriodStar;
+use App\Models\Period;
 use App\Models\Run;
 use App\Models\User;
 use App\Models\UserAchievementProgress;
@@ -25,7 +28,7 @@ class AchievementsToggleTest extends TestCase
     public function test_nothing_is_evaluated_when_achievements_are_disabled(): void
     {
         $this->setSettings(SiteSettings::class, ['achievements_enabled' => false]);
-        [$user, $game, $run] = $this->runWithStarsAchievement();
+        [$user, $game, $run] = $this->runWithAnAchievement();
 
         $updates = app(AchievementService::class)->handleGameRunCompleted(new GameRunCompleted($user, $game, $run, []));
 
@@ -38,7 +41,7 @@ class AchievementsToggleTest extends TestCase
     public function test_achievements_progress_when_enabled(): void
     {
         $this->setSettings(SiteSettings::class, ['achievements_enabled' => true]);
-        [$user, $game, $run] = $this->runWithStarsAchievement();
+        [$user, $game, $run] = $this->runWithAnAchievement();
 
         $updates = app(AchievementService::class)->handleGameRunCompleted(new GameRunCompleted($user, $game, $run, []));
 
@@ -70,8 +73,10 @@ class AchievementsToggleTest extends TestCase
         $game = Game::factory()->create(['name' => 'Bactery']);
         $this->seed(AchievementsSeeder::class);
         $user = User::factory()->create();
+        // (its red star, as RunOutcome saves it before)
+        GamePeriodStar::query()->create(['user_id' => $user->id, 'game_id' => $game->id, 'period_id' => Period::factory()->create()->id, 'star' => 2]);
         $service = app(AchievementService::class);
-        $event = fn () => new GameRunCompleted($user, $game, Run::factory()->for($game)->for($user)->create(), ['k' => 50, 'm' => 25, 'w' => 20, 'b' => 5]);
+        $event = fn () => new GameRunCompleted($user, $game, Run::factory()->for($game)->for($user)->create(['score' => 35]), ['k' => 50, 'm' => 25, 'w' => 20, 'b' => 5]);
         $first = $event();
         $second = $event();
         $service->handleGameRunCompleted($first);
@@ -86,27 +91,27 @@ class AchievementsToggleTest extends TestCase
     public function test_the_api_lists_no_achievement_when_disabled(): void
     {
         $this->setSettings(SiteSettings::class, ['achievements_enabled' => false]);
-        $this->runWithStarsAchievement();
+        $this->runWithAnAchievement();
         Sanctum::actingAs(User::factory()->create());
 
         $this->getJson('/api/achievements')->assertOk()->assertExactJson(['data' => []]);
     }
 
     /**
-     * A run reaching the first star of a game that has a one level "stars" achievement.
+     * A run of a player, with an achievement of one level reached by it.
      */
-    private function runWithStarsAchievement(): array
+    private function runWithAnAchievement(): array
     {
         $user = User::factory()->create(['kado_points' => 0]);
-        $game = Game::factory()->create(['stars' => [10, 20, 30, 40]]);
-        $run = Run::factory()->for($game)->for($user)->create(['score' => 15]);
+        $game = Game::factory()->create();
+        $run = Run::factory()->for($game)->for($user)->create();
 
-        $achievement = $game->achievements()->create([
-            'key' => 'stars',
-            'category' => AchievementCategory::GAME,
+        $achievement = Achievement::query()->create([
+            'key' => 'games_played',
+            'category' => AchievementCategory::GLOBAL,
             'progress_scope' => AchievementProgressScope::LIFETIME,
         ]);
-        $achievement->levels()->create(['level' => 1, 'target' => 1, 'reward' => 100, 'title' => 'Étoile', 'description' => 'Obtenir une étoile.']);
+        $achievement->levels()->create(['level' => 1, 'target' => 1, 'reward' => 100]);
 
         return [$user, $game, $run];
     }

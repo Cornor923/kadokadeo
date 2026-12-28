@@ -6,11 +6,22 @@
     "banned_multi_account": "Votre compte a été banni pour multicompte.",
     "unknown_preferences": "Préférence inconnue : :keys."
   },
+  "kado_points": {
+    "not_enough": "Il vous faut :price points Kado, vous n'en avez que :balance."
+  },
   "themes": {
     "not_found": "Thème introuvable.",
     "already_owned": "Vous possédez déjà ce thème.",
     "not_enough_points": "Vous n'avez pas assez de points Kado pour acheter ce thème.",
     "buy_first": "Vous devez d'abord acheter ce thème."
+  },
+  "skins": {
+    "disabled": "Les skins de pseudo ne sont pas disponibles pour le moment.",
+    "not_for_sale": "Ce skin n'est pas en vente.",
+    "already_owned": "Vous possédez déjà ce skin.",
+    "not_enough_points": "Vous n'avez pas assez de points Kado pour acheter ce skin.",
+    "price_changed": "Le prix de ce skin vient de changer : vérifiez-le avant de l'acheter.",
+    "not_owned": "Vous ne possédez pas ce skin."
   },
   "runs": {
     "already_completed": "Partie déjà terminée.",

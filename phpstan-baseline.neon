@@ -79,12 +79,6 @@ parameters:
 			path: app/Filament/Resources/Clans/RelationManagers/MembersRelationManager.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$leader_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Resources/Clans/RelationManagers/MembersRelationManager.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\ClanMission\:\:\$steps\.$#'
 			identifier: property.notFound
 			count: 3
@@ -619,18 +613,6 @@ parameters:
 			path: app/Http/Controllers/Api/PeriodController.php
 
 		-
-			message: '#^Relation ''gameBuild'' is not found in App\\Models\\Run model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Api/RunController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>score" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Api/RunController.php
-
-		-
 			message: '#^Property App\\Models\\User\:\:\$unlocked_themes \(string\|null\) does not accept array\<mixed\>\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -647,18 +629,6 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: app/Http/Controllers/Api/UserController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Run\:\:\$gameBuild\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/RunReplayController.php
-
-		-
-			message: '#^Relation ''gameBuild'' is not found in App\\Models\\Run model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RunReplayController.php
 
 		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\AchievementLevelResource\:\:\$description\.$#'
@@ -1381,22 +1351,10 @@ parameters:
 			path: app/Http/Resources/UserStarResource.php
 
 		-
-			message: '#^Relation ''gameBuild'' is not found in App\\Models\\Run model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Jobs/VerifyRunReplay.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Livewire/GameLeaguesOverview.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\AchievementLevel\:\:\$achievement\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/AchievementLevel.php
 
 		-
 			message: '#^Relation ''category'' is not found in App\\Models\\Game model\.$#'
@@ -1447,12 +1405,6 @@ parameters:
 			path: app/Services/ClanMissionService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\ClanMission\:\:\$clan\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/ClanMissionService.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\ClanMissionStep\:\:\$mission\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1469,12 +1421,6 @@ parameters:
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Services/ClanMissionService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\ClanMemberStat\:\:\$user\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/ClanPeriodService.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\ClanAction\:\:\$attack\.$#'
@@ -1537,12 +1483,6 @@ parameters:
 			path: app/Services/ClanService.php
 
 		-
-			message: '#^Relation ''periodScores'' is not found in App\\Models\\Clan model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/ClanService.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\ClanAttack\:\:\$reserved_by_user_id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1561,69 +1501,21 @@ parameters:
 			path: app/Services/ClanWarService.php
 
 		-
-			message: '#^Binary operation "/" between \(float\|int\) and \-1\|\-1\.0\|\-0\.99\|\-0\.97\|\-0\.94\|\-0\.88\|\-0\.75\|\-0\.5\|\-0\.49\|\-0\.47\|\-0\.43999999999999995\|\-0\.38\|\-0\.25\|\-0\.24\|\-0\.21999999999999997\|\-0\.18999999999999995\|\-0\.13\|\-0\.12\|\-0\.10999999999999999\|\-0\.08999999999999997\|\-0\.06000000000000005\|\-0\.05999999999999994\|\-0\.050000000000000044\|\-0\.030000000000000027\|\-0\.020000000000000018\|\-0\.010000000000000009\|0\|0\.0\|0\.010000000000000009\|0\.020000000000000018\|0\.030000000000000027\|0\.050000000000000044\|0\.05999999999999994\|0\.06000000000000005\|0\.08999999999999997\|0\.10999999999999999\|0\.12\|0\.13\|0\.18999999999999995\|0\.21999999999999997\|0\.24\|0\.25\|0\.38\|0\.43999999999999995\|0\.47\|0\.49\|0\.5\|0\.75\|0\.88\|0\.94\|0\.97\|0\.99\|1\|1\.0 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/GameService.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\LeagueMembership\:\:\$league\.$#'
 			identifier: property.notFound
-			count: 5
-			path: app/Services/LeagueService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\LeaguePromotion\:\:\$user\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/LeagueService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Run\:\:\$rank_position\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/LeagueService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
 			count: 3
-			path: app/Services/LeagueService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/LeagueService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/LeagueService.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\Run\)\: bool given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/LeagueService.php
-
-		-
-			message: '#^Parameter \#6 \$run of method App\\Services\\LeagueService\:\:createPromotion\(\) expects App\\Models\\Run, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
 			path: app/Services/LeagueService.php
 
 		-
 			message: '#^Relation ''league'' is not found in App\\Models\\LeagueMembership model\.$#'
 			identifier: larastan.relationExistence
-			count: 4
+			count: 2
 			path: app/Services/LeagueService.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>league" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
-			count: 3
+			count: 2
 			path: app/Services/LeagueService.php
 
 		-
@@ -1633,52 +1525,16 @@ parameters:
 			path: app/Services/PeriodService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\PoidsPlumeResult\:\:\$user\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/PoidsPlumeService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Services/PoidsPlumeService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Run\:\:\$gameBuild\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/ReplayVerifier.php
-
-		-
 			message: '#^Call to an undefined method App\\Contracts\\Reportable&Illuminate\\Database\\Eloquent\\Model\:\:trashed\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Services/ReportService.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: int\<4, max\>$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Services/RunService.php
-
-		-
-			message: '#^Match expression does not handle remaining values\: int\<0, 15\>\|int\<17, 23\>\|int\<25, 31\>\|int\<33, max\>$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Services/RunService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/ScoreService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>stars" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/ScoreService.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>hash" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'

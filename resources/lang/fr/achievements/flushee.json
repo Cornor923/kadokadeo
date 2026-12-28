@@ -1,0 +1,80 @@
+{
+  "total_animals_eliminated": {
+    "name": "Animaux éliminés",
+    "levels": {
+      "1": {
+        "title": "Chasseur en herbe",
+        "description": "Éliminer un total de :target animaux."
+      },
+      "2": {
+        "title": "Prédateur confirmé",
+        "description": "Éliminer un total de :target animaux."
+      },
+      "3": {
+        "title": "Tueur de squale",
+        "description": "Éliminer un total de :target animaux."
+      }
+    }
+  },
+  "total_tokens_grabbed": {
+    "name": "Tokens récupérés",
+    "levels": {
+      "1": {
+        "title": "Encore un p'tit coup",
+        "description": "Récupérer un total de :target tokens."
+      },
+      "2": {
+        "title": "Jamais à court",
+        "description": "Récupérer un total de :target tokens."
+      },
+      "3": {
+        "title": "Banquier du bonus",
+        "description": "Récupérer un total de :target tokens."
+      }
+    }
+  },
+  "combo_points": {
+    "name": "Points en un coup",
+    "levels": {
+      "1": {
+        "title": "Joli coup",
+        "description": "Faire un coup à :target points."
+      },
+      "2": {
+        "title": "Coup de maître",
+        "description": "Faire un coup à :target points."
+      },
+      "3": {
+        "title": "Coup de génie",
+        "description": "Faire un coup à :target points."
+      }
+    }
+  },
+  "violet_animals": {
+    "name": "Animaux violets",
+    "levels": {
+      "1": {
+        "title": "Invasion de monstres",
+        "description": "Avoir :target animaux violets à l'écran en même temps."
+      }
+    }
+  },
+  "apples_row": {
+    "name": "Pommes alignées",
+    "levels": {
+      "1": {
+        "title": "Gratuité",
+        "description": "Pousser :target pommes sur la même ligne."
+      }
+    }
+  },
+  "big_group": {
+    "name": "Plus gros groupe",
+    "levels": {
+      "1": {
+        "title": "Tarif groupé",
+        "description": "Éliminer :target animaux d'une même couleur en un coup."
+      }
+    }
+  }
+}

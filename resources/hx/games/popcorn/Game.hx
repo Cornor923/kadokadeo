@@ -10,6 +10,8 @@ import mt.bumdum.Lib.Col;
 import js.lib.Uint8Array;
 import pixi.core.textures.RenderTexture;
 import common_haxe_avm1.KeyboardManager;
+import kado.TouchControlsConfig.TouchButtonShape;
+import kado.TouchControlsConfig.TouchControlsMode;
 import common_haxe_avm1.KKApi;
 import mt.DepthManager;
 import mt.Timer;
@@ -30,6 +32,38 @@ class GpListSprite extends ASprite {
 
 @:expose('GamePopcorn')
 class Game implements kado.GameInterface {
+	// Tactile : une moitié de l'écran tourne / avance vers la gauche, l'autre vers la droite ;
+	// le bouton du saut est le dernier : il passe devant les zones
+	public static var TOUCH_CONTROLS:kado.TouchControlsConfig = {
+		mode: TouchControlsMode.KEYBOARD,
+		buttons: [
+			{
+				id: "left_zone",
+				label: "",
+				leftPx: -450,
+				size: 600,
+				keyCode: KeyboardManager.LEFT,
+				invisible: true,
+			},
+			{
+				id: "right_zone",
+				label: "",
+				rightPx: -450,
+				size: 600,
+				keyCode: KeyboardManager.RIGHT,
+				invisible: true,
+			},
+			{
+				id: "jump",
+				label: "▲",
+				bottomPx: 80,
+				size: 88,
+				keyCode: KeyboardManager.SPACE,
+				shape: TouchButtonShape.CIRCLE,
+			},
+		],
+	};
+
 	public static var LIMIT = KadoKadeoManager.I(290);
 
 	public static var DP_BASE = 0;

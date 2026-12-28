@@ -4,7 +4,6 @@ namespace App\Filament\Pages;
 
 use App\Enums\AntiCheatBit;
 use App\Models\Game;
-use App\Services\ReplayVerifier;
 use App\Settings\AntiCheatSettings;
 use BackedEnum;
 use Filament\Forms\Components\CheckboxList;
@@ -202,7 +201,7 @@ class ManageAntiCheatSettings extends SettingsPage
         return once(function () {
             $names = $this->gameOptions();
 
-            return collect(ReplayVerifier::analyzerKeys())->mapWithKeys(fn (string $key) => [$key => $names[$key] ?? $key])->all();
+            return collect(AntiCheatSettings::analyzerKeys())->mapWithKeys(fn (string $key) => [$key => $names[$key] ?? $key])->all();
         });
     }
 }

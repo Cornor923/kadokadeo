@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\UserNotification;
+use App\Services\SkinService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -13,7 +14,7 @@ use Illuminate\Support\Str;
 class UserNotificationResource extends JsonResource
 {
     // what it shows
-    public const RELATIONS = ['actor:id,etwin_id,display_name', 'run:id,game_id', 'run.game:id,name', 'comment:id,run_id,parent_id,frame,content', 'clan:id,name'];
+    public const RELATIONS = ['actor:id,etwin_id,display_name,skin', 'run:id,game_id', 'run.game:id,name', 'comment:id,run_id,parent_id,frame,content', 'clan:id,name'];
 
     public static function loadFor(UserNotification $notification): UserNotification
     {
@@ -51,6 +52,8 @@ class UserNotificationResource extends JsonResource
                 'excerpt' => Str::limit($this->comment->content, 80),
             ] : null,
             'clan' => $this->clan ? ['id' => $this->clan->id, 'name' => $this->clan->name] : null,
+            // (null while the skins are off, or once it is withdrawn from the catalogue)
+            'skin' => app(SkinService::class)->shown($this->skin),
         ];
     }
 }

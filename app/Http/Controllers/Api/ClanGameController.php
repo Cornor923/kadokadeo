@@ -7,8 +7,8 @@ use App\Http\Resources\UserLightResource;
 use App\Models\Clan;
 use App\Models\ClanGameTransfer;
 use App\Models\User;
-use App\Services\ClanGameService;
 use App\Services\ClanService;
+use App\Services\PlayRights;
 use App\Settings\ClanSettings;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -27,7 +27,7 @@ class ClanGameController extends Controller implements HasMiddleware
 
     public function __construct(
         private readonly ClanService $clanService,
-        private readonly ClanGameService $gameService,
+        private readonly PlayRights $playRights,
     ) {}
 
     public function index(Request $request, ClanSettings $settings)
@@ -37,7 +37,7 @@ class ClanGameController extends Controller implements HasMiddleware
 
         return [
             'data' => [
-                'packs' => collect($this->gameService->packs())->map(fn (int $price, int $count) => [
+                'packs' => collect($this->playRights->packs())->map(fn (int $price, int $count) => [
                     'count' => $count,
                     'price' => $price,
                     'unit_price' => intdiv($price, $count),
@@ -67,7 +67,7 @@ class ClanGameController extends Controller implements HasMiddleware
     public function buy(Request $request)
     {
         $validated = $request->validate(['count' => ['required', 'integer']]);
-        $this->gameService->buy($request->user(), $validated['count']);
+        $this->playRights->buy($request->user(), $validated['count']);
 
         return response()->noContent();
     }
@@ -76,7 +76,7 @@ class ClanGameController extends Controller implements HasMiddleware
     public function donate(Request $request, Clan $clan)
     {
         $validated = $request->validate(['count' => ['required', 'integer', 'min:1']]);
-        $this->gameService->donate($request->user(), $clan, $validated['count']);
+        $this->playRights->donate($request->user(), $clan, $validated['count']);
 
         return response()->noContent();
     }
@@ -85,7 +85,7 @@ class ClanGameController extends Controller implements HasMiddleware
     public function distribute(Request $request, Clan $clan, User $user)
     {
         $validated = $request->validate(['count' => ['required', 'integer', 'min:1']]);
-        $this->gameService->distribute($request->user(), $clan, $user, $validated['count']);
+        $this->playRights->distribute($request->user(), $clan, $user, $validated['count']);
 
         return response()->noContent();
     }

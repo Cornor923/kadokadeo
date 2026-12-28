@@ -1,0 +1,70 @@
+{
+  "green_stars": {
+    "name": "Étoiles vertes",
+    "levels": {
+      "1": {
+        "title": "Feu vert",
+        "description": "Obtenir l'étoile verte sur :target jeux différents."
+      },
+      "2": {
+        "title": "Voie lactée bio",
+        "description": "Obtenir l'étoile verte sur :target jeux différents."
+      },
+      "3": {
+        "title": "Petit homme vert",
+        "description": "Obtenir l'étoile verte sur :target jeux différents."
+      }
+    }
+  },
+  "orange_stars": {
+    "name": "Étoiles orange",
+    "levels": {
+      "1": {
+        "title": "Zeste d'étoile",
+        "description": "Obtenir l'étoile orange sur :target jeux différents."
+      },
+      "2": {
+        "title": "Cocktail vitaminé",
+        "description": "Obtenir l'étoile orange sur :target jeux différents."
+      },
+      "3": {
+        "title": "100 % pur jus d'étoiles",
+        "description": "Obtenir l'étoile orange sur :target jeux différents."
+      }
+    }
+  },
+  "red_stars": {
+    "name": "Étoiles rouges",
+    "levels": {
+      "1": {
+        "title": "Ça commence à chauffer",
+        "description": "Obtenir l'étoile rouge sur :target jeux différents."
+      },
+      "2": {
+        "title": "Géante rouge",
+        "description": "Obtenir l'étoile rouge sur :target jeux différents."
+      },
+      "3": {
+        "title": "Supernova",
+        "description": "Obtenir l'étoile rouge sur :target jeux différents."
+      }
+    }
+  },
+  "paradise_league": {
+    "name": "Ligue Paradis",
+    "levels": {
+      "1": {
+        "title": "Premier nuage à gauche",
+        "description": "Atteindre la ligue Paradis sur :target jeux différents."
+      },
+      "2": {
+        "title": "Au septième ciel",
+        "description": "Atteindre la ligue Paradis sur :target jeux différents."
+      },
+      "3": {
+        "title": "Saint Pierre m'a laissé les clés",
+        "description": "Atteindre la ligue Paradis sur :target jeux différents."
+      }
+    }
+  }
+}

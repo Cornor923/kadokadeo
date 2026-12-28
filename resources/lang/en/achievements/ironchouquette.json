@@ -1,0 +1,159 @@
+{
+  "kill_shield": {
+    "name": "Magnetic field",
+    "levels": {
+      "1": {
+        "title": "Your bonuses can't touch me",
+        "description": "Destroy a magnetic field."
+      }
+    }
+  },
+  "kill_total_blocks": {
+    "name": "Blocks destroyed",
+    "levels": {
+      "1": {
+        "title": "Tickler",
+        "description": "Destroy a total of :target Blocks."
+      },
+      "2": {
+        "title": "Killer",
+        "description": "Destroy a total of :target Blocks."
+      },
+      "3": {
+        "title": "Destroyer",
+        "description": "Destroy a total of :target Blocks."
+      }
+    }
+  },
+  "kill_storms": {
+    "name": "Storms in one run",
+    "levels": {
+      "1": {
+        "title": "Rookie",
+        "description": "Destroy :target Storms in a single run."
+      },
+      "2": {
+        "title": "Pilot",
+        "description": "Destroy :target Storms in a single run."
+      },
+      "3": {
+        "title": "Elite",
+        "description": "Destroy :target Storms in a single run."
+      }
+    }
+  },
+  "sacrifices": {
+    "name": "Bonuses sacrificed",
+    "levels": {
+      "1": {
+        "title": "A matter of survival",
+        "description": "Sacrifice :target bonuses in a single run."
+      },
+      "2": {
+        "title": "A matter of clumsiness",
+        "description": "Sacrifice :target bonuses in a single run."
+      },
+      "3": {
+        "title": "A matter of principle",
+        "description": "Sacrifice :target bonuses in a single run."
+      }
+    }
+  },
+  "five_empty_slots": {
+    "name": "Empty slots",
+    "levels": {
+      "1": {
+        "title": "Empty magazines",
+        "description": "Have :target bonus slots but no bonus."
+      }
+    }
+  },
+  "same_bonus": {
+    "name": "Bonuses of the same colour",
+    "levels": {
+      "1": {
+        "title": "Anything but pink...",
+        "description": "Have :target bonuses of the same colour at the same time."
+      }
+    }
+  },
+  "six_bonuses": {
+    "name": "Different bonuses",
+    "levels": {
+      "1": {
+        "title": "Rainbow Color x15!",
+        "description": "Have :target different bonuses in one run."
+      }
+    }
+  },
+  "surgromphs_killed": {
+    "name": "Surgromphs in one run",
+    "levels": {
+      "1": {
+        "title": "One less Surgromph",
+        "description": "Destroy :target Surgromph in a single run."
+      },
+      "2": {
+        "title": "Surgromph killer",
+        "description": "Destroy :target Surgromphs in a single run."
+      },
+      "3": {
+        "title": "Surgromphs get out of my way!",
+        "description": "Destroy :target Surgromphs in a single run."
+      }
+    }
+  },
+  "cutty_closed_killed": {
+    "name": "Closed Cuttys",
+    "levels": {
+      "1": {
+        "title": "Cutty short",
+        "description": "Destroy :target Cutty before it opens in a single run."
+      },
+      "2": {
+        "title": "Cutty cutter",
+        "description": "Destroy :target Cuttys before they open in a single run."
+      },
+      "3": {
+        "title": "A Cutty? What's that?",
+        "description": "Destroy :target Cuttys before they open in a single run."
+      }
+    }
+  },
+  "pink_bonus_kills": {
+    "name": "Enemies with the pink bonus",
+    "levels": {
+      "1": {
+        "title": "Not so bad after all",
+        "description": "Destroy :target enemies with the pink bonus in a single run."
+      }
+    }
+  },
+  "black_hole_projectiles": {
+    "name": "Projectiles sucked in",
+    "levels": {
+      "1": {
+        "title": "Spring cleaning",
+        "description": "Suck in :target projectiles with a single black hole."
+      }
+    }
+  },
+  "lapinvincibles_wave": {
+    "name": "Wave of the invincibunnies",
+    "levels": {
+      "1": {
+        "title": "Is that even a thing??",
+        "description": "Get past the wave of the invincibunnies."
+      }
+    }
+  },
+  "max_enemy_shots": {
+    "name": "Projectiles on the screen",
+    "levels": {
+      "1": {
+        "title": "I can't see a thing!",
+        "description": "Have at least :target enemy projectiles on the screen."
+      }
+    }
+  }
+}

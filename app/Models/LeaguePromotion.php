@@ -51,7 +51,8 @@ class LeaguePromotion extends Model
         return $this->belongsTo(Game::class);
     }
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }

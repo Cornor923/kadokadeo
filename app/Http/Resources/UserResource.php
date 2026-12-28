@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\SkinService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,11 +20,13 @@ class UserResource extends JsonResource
             'id' => $this->when($request->user()?->is($this->resource), fn () => $this->resource->id),
             'etwin_id' => $this->etwin_id,
             'display_name' => $this->display_name,
+            // the skin of his name (config kado.skins), null for none
+            'skin' => app(SkinService::class)->shown($this->resource->skin),
             'kado_points' => $this->kado_points,
             'kado_games' => $this->kado_games,
             // the free games of the attacks and defenses of the clans left today
             'clan_attack_games' => $this->clan_attack_games,
-            // the paid clan games of the player (App\Services\ClanGameService)
+            // the paid clan games of the player (App\Services\PlayRights)
             'clan_games' => $this->clan_games,
             'theme' => $this->theme ?? 'base',
             // only for the user themself (the profiles of the other players use this resource too): the button of the

@@ -2,28 +2,16 @@
 import { t } from '@/i18n'
 
 const clanStore = useClanStore()
-const otherGames = [
-  { name: 'Eternalfest', url: 'https://eternalfest.net' },
-  { name: 'eMush', url: 'https://emush.eternaltwin.org' },
-  { name: 'Neoparc', url: 'https://neoparc.eternal-twin.net' },
-  { name: 'MyHordes', url: 'https://myhordes.eu' },
-  { name: 'Directquiz', url: 'https://directquiz.org' },
-  { name: 'La Brute', url: 'https://brute.eternaltwin.org' },
-  { name: 'ePopotamo', url: 'https://epopotamo.eternaltwin.org' },
-  { name: 'DinoRPG', url: 'https://dinorpg.eternaltwin.org' },
-  { name: 'EternalKingdom', url: 'https://kingdom.eternaltwin.org' },
-  { name: 'DinoCard', url: 'https://dinocard.eternaltwin.org/' },
-]
-// the menu: each link with its icon
+// the menu: each link with its icon (gear: the cog of the Kalendrier)
 const menu = [
   { label: t('side.news'), to: '/', icon: 'bg-[url(/gfx/menuIconNews.gif)] bg-[position:0_2px]', disabled: true },
-  { label: t('side.my_scores'), to: { name: 'profile.index' }, icon: 'bg-[url(/gfx/menuIconScores.gif)] bg-[position:-2px_3px]' },
+  { label: t('side.my_scores'), to: { name: 'profile.index.scores' }, icon: 'bg-[url(/gfx/menuIconScores.gif)] bg-[position:-2px_3px]' },
   { label: t('site_records.title'), to: { name: 'site-records' }, icon: 'bg-[url(/gfx/iconKingPiou.png)] bg-[position:-2px_-1px] bg-size-[auto_22px]' },
-  { label: t('account.title'), to: { name: 'account' }, icon: 'bg-[url(/gfx/menuIconAccount.gif)] bg-[position:0_3px]' },
+  { label: t('titles.preferences'), to: { name: 'account' }, gear: true },
   { label: t('side.discord'), href: 'https://discord.gg/cqasFsD', icon: 'bg-[url(/gfx/menuIconForum.gif)] bg-[position:0_1px]' },
   { label: t('side.help'), to: { name: 'help' }, icon: 'bg-[url(/gfx/menuIconHelp.gif)] bg-[position:-3px_0]' },
 ]
-const menuLinkClasses = 'my-px block w-full bg-no-repeat pl-6.25 hover:pl-6.75 hover:no-underline'
+const menuLinkClasses = 'relative my-px block w-full bg-no-repeat pl-6.25 hover:pl-6.75 hover:no-underline'
 </script>
 
 <template>
@@ -40,7 +28,8 @@ const menuLinkClasses = 'my-px block w-full bg-no-repeat pl-6.25 hover:pl-6.75 h
           <RouterLink v-else
                       :to="item.to"
                       :title="item.label"
-                      :class="[menuLinkClasses, item.icon]">{{ item.label }}</RouterLink>
+                      :class="[menuLinkClasses, item.icon]">
+            <NavGear v-if="item.gear" class="absolute top-1/2 left-0.5 -translate-y-1/2 text-kado-orange-500" />{{ item.label }}</RouterLink>
         </li>
       </ul>
     </KadoSideBox>
@@ -72,30 +61,6 @@ const menuLinkClasses = 'my-px block w-full bg-no-repeat pl-6.25 hover:pl-6.75 h
         <li v-if="!clanStore.topMissions.length" class="text-center italic">{{ $t('side.no_clan') }}</li>
         <li class="text-center mt-1">
           <RouterLink :to="{ name: 'clans.index', query: { tab: 'missions' } }">{{ $t('side.missions_ranking') }}</RouterLink>
-        </li>
-      </ul>
-    </KadoSideBox>
-    <KadoSideBox :title="$t('side.other_games')" color="pink">
-      <ul class="m-1.25">
-        <li class="text-center mb-1">
-          <a href="https://eternaltwin.org"
-             :title="$t('side.etwin_project')"
-             class="font-bold"
-             target="_blank">
-            {{ $t('side.etwin_project') }}
-          </a>
-          <br />
-          <a href="https://discord.gg/ERc3svy" :title="$t('side.etwin_discord')" target="_blank">
-            {{ $t('side.join_discord') }}
-          </a>
-        </li>
-        <li>
-          <template v-for="og of otherGames" :key="og.name">
-            <a :href="og.url" :title="og.name" target="_blank">
-              {{ og.name }}
-            </a>
-            <br />
-          </template>
         </li>
       </ul>
     </KadoSideBox>

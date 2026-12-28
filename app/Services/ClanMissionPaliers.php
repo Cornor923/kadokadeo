@@ -12,7 +12,8 @@ use App\Settings\ClanSettings;
 // the first star and goes up by `starsPerMission` with each mission, stays at the last star for a star of missions, then
 // goes up by `beyondPerMission` beyond it. A share of the steps is at the top difficulty (bigger with the missions), the
 // others are spread from the bottom difficulty up to it: half the first star, up by `bottomPerMission` with each mission
-// up to `bottomMax`, so the missions keep easy steps. Used by ClanMissionService::generateMission and the admin preview.
+// up to `bottomMax`, so the missions keep easy steps. Used by ClanMissionService::generateMission and the admin preview;
+// scoreAt() also by the contract of the daily game (DailyContract).
 final class ClanMissionPaliers
 {
     // the easiest steps: half the first star
