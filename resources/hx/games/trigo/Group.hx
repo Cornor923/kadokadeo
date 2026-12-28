@@ -71,7 +71,7 @@ class Group {
 			newBlocks = new List();
 
 			// (the original drew the triangle in a BitmapData of 1 px per block, read by isInside: computeMask)
-			computeMask();
+			computeMask(Game.me.maskRule);
 
 			xMin = Game.GRID_SIZE;
 			yMin = Game.GRID_SIZE;
@@ -155,7 +155,12 @@ class Group {
 	// integer arithmetic only (2 c^2 <= l^2, the same in every browser). Measured against the canvas of the HTML5 port, it
 	// keeps every block the canvas keeps (and 1.25 more per triangle, the ones on the edge of its threshold), and for every
 	// triangle of the grid the blocks it keeps touch by a side, never by a corner only.
-	function computeMask() {
+	// That is rule 0. Rule 1 (Game.MASK_RULE): an edge at 45 degrees takes no block beyond it. The blocks just beyond
+	// (their centre sqrt(2) / 2 from the edge, a corner on it) were kept by that margin, as by the canvas (157 <= 160): a
+	// staircase too many, (1, 1) taken by the triangle (0, 0) (1, 0) (0, 1). The blocks of the triangle now stop at the
+	// diagonal; along the other edges, nothing changes. 3 blocks on one diagonal (no inside): the blocks of the diagonal
+	// only, touching by a corner (their border still goes round each of them).
+	function computeMask(rule:Int) {
 		var gs = Game.GRID_SIZE;
 		var ax = arr[0].x, ay = arr[0].y;
 		var bx = arr[1].x, by = arr[1].y;
@@ -164,17 +169,27 @@ class Group {
 		mask = [];
 		for (x in 0...gs) {
 			for (y in 0...gs) {
+				var e0 = (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+				var e1 = (cx - bx) * (y - by) - (cy - by) * (x - bx);
+				var e2 = (ax - cx) * (y - cy) - (ay - cy) * (x - cx);
 				var inside = false;
-				if (s != 0) {
-					var e0 = (bx - ax) * (y - ay) - (by - ay) * (x - ax);
-					var e1 = (cx - bx) * (y - by) - (cy - by) * (x - bx);
-					var e2 = (ax - cx) * (y - cy) - (ay - cy) * (x - cx);
+				if (s != 0)
 					inside = s > 0 ? (e0 >= 0 && e1 >= 0 && e2 >= 0) : (e0 <= 0 && e1 <= 0 && e2 <= 0);
-				}
-				mask[x * gs + y] = inside || nearEdge(ax, ay, bx, by, x, y) || nearEdge(bx, by, cx, cy, x, y)
-					|| nearEdge(cx, cy, ax, ay, x, y);
+				mask[x * gs + y] = inside || nearSide(ax, ay, bx, by, x, y, e0, s, rule)
+					|| nearSide(bx, by, cx, cy, x, y, e1, s, rule) || nearSide(cx, cy, ax, ay, x, y, e2, s, rule);
 			}
 		}
+	}
+
+	// (x, y) near the edge (ax, ay) - (bx, by) (nearEdge), on the side of the triangle when the edge is at 45 degrees
+	// (rule 1): e, the side of (x, y) (0: on the edge), s the side of the triangle (0: flat)
+	static function nearSide(ax:Int, ay:Int, bx:Int, by:Int, x:Int, y:Int, e:Int, s:Int, rule:Int):Bool {
+		if (!nearEdge(ax, ay, bx, by, x, y))
+			return false;
+		var ex = bx - ax, ey = by - ay;
+		if (rule == 0 || (ex != ey && ex != -ey))
+			return true;
+		return s == 0 ? e == 0 : s > 0 ? e >= 0 : e <= 0;
 	}
 
 	// (x, y) at most sqrt(2) / 2 from the segment (ax, ay) - (bx, by): squared distance <= 1 / 2
@@ -199,10 +214,10 @@ class Group {
 
 	#if debug
 	// (test bots) the blocks a triangle of 3 cells would take, without touching the game: x * GRID_SIZE + y
-	public static function maskOf(cells:Array<Array<Int>>):Array<Bool> {
+	public static function maskOf(cells:Array<Array<Int>>, ?rule:Int):Array<Bool> {
 		var g:Group = Type.createEmptyInstance(Group);
 		g.arr = [for (c in cells) {var b:Block = Type.createEmptyInstance(Block); b.x = c[0]; b.y = c[1]; b;}];
-		g.computeMask();
+		g.computeMask(rule == null ? Game.MASK_RULE : rule);
 		return g.mask;
 	}
 	#end

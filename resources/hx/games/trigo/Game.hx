@@ -38,7 +38,8 @@ enum EventType {
 //    and `fxSeed` an mt.Rand seeded from it like the original: its draws (the order the new blocks come in, the particles)
 //    are gameplay, the steps wait for every effect to end (fxm.fxs.length) while the clock runs;
 //  - the blocks of a triangle (Group.isInside): the bitmap drawn by the Flash player is a test on the centres of the
-//    blocks, in integer arithmetic (see Group.computeMask);
+//    blocks, in integer arithmetic (see Group.computeMask); an edge at 45 degrees takes no block beyond it (MASK_RULE,
+//    recorded in the replay: the replays recorded before play the rule they were played with);
 //  - the 40 frames/s of the SWF on the 32 steps/s of KadoKadeo: 5 frames of the game every 4 steps, shown interpolated
 //    (arkadeo.Flash);
 //  - the pictures of the original drawn at run time and never changed afterwards are drawn by the asset pipeline: the
@@ -92,6 +93,12 @@ class Game extends Sprite implements kado.GameInterface {
 
 	public static var MAX_ID = 5;
 
+	// the rule of the triangles (Group.computeMask) of a live game: 1, no block beyond an edge at 45 degrees; 0, the
+	// rule before (the blocks just beyond it taken)
+	public static inline var MASK_RULE = 1;
+	// the event of the replay giving the rule played, at frame 0
+	static inline var EV_MASK_RULE = 0;
+
 	public static var COLORS = [
 		0x6AC24D, // vert
 		0xEEC55F, // jaune
@@ -126,6 +133,9 @@ class Game extends Sprite implements kado.GameInterface {
 	public var sameColorGroups:Int;
 
 	public var swapingBlocks:Int;
+
+	// the rule of the triangles played (MASK_RULE, or the one of the replay)
+	public var maskRule:Int;
 
 	var clock:MovieClip;
 	var comboMeter:MovieClip;
@@ -164,10 +174,16 @@ class Game extends Sprite implements kado.GameInterface {
 		KadoKadeoManager.kkm.replay.init({
 			recordedKeys: new UInt16Array(0),
 			recordInputs: true,
-			recordEvents: false,
+			// (one event only: the rule of the triangles, at frame 0)
+			recordEvents: true,
 			recordMousePosition: true,
 			recordedMouseButtons: buttons,
 		});
+		// a live game plays MASK_RULE and records it; a replay plays the rule it recorded (none: recorded before, rule 0)
+		var replay = KadoKadeoManager.kkm.replay;
+		maskRule = replay.isPlayingReplay() ? recordedMaskRule() : MASK_RULE;
+		if (replay.isRecordingReplay())
+			replay.recordEvent({k: EV_MASK_RULE, r: maskRule}, 0, kado.ReplayManager.PHASE_NONE);
 
 		resetStatics();
 		frameAcc = 0;
@@ -225,6 +241,14 @@ class Game extends Sprite implements kado.GameInterface {
 		#if debug
 		untyped js.Browser.window.__trigoMask = Group.maskOf;
 		#end
+	}
+
+	// the rule of the triangles recorded by the live game of the replay being played (0: a replay recorded before)
+	static function recordedMaskRule():Int {
+		for (e in KadoKadeoManager.kkm.replay.getReplayEvents())
+			if (e.event != null && e.event.k == EV_MASK_RULE)
+				return e.event.r;
+		return 0;
 	}
 
 	// seed.random of the original
