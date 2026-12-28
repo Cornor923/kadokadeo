@@ -227,6 +227,9 @@ oursouinvader.Game
 -js ./resources/js/games/memopsy.js
 memopsy.Game
 --next
+-js ./resources/js/games/cataclismo.js
+cataclismo.Game
+--next
 -js ./resources/js/games/mel.js
 mel.Game
 --next
