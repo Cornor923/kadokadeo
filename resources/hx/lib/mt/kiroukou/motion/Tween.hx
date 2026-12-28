@@ -2,8 +2,8 @@ package mt.kiroukou.motion;
 
 #if macro
 import haxe.macro.Expr;
-import mt.MLib;
 #end
+import kado.Seed;
 
 /**
  * Librarie de tweening qui essaie de satisfaire les points suivants:
@@ -28,6 +28,8 @@ import mt.MLib;
  *			.to( 1, x = 100, alpha = 0 ).loop(2).onComplete( function(t) { if( !t.backward ) t.reverse(); } );
  *
  * Visualisation des effets de tweens: http://hosted.zeh.com.br/tweener/docs/en-us/misc/transitions.html
+ * KadoKadeo: updateTweens is called at each frame of the game, the random of the shaking tweens is the one of the effects
+ * (Seed.*Vfx), resetAll() empties the statics (one page plays several games and replays).
  * TODO : 	components pour propriÃ©tÃ©s plus funky
  */
 
@@ -66,7 +68,16 @@ class Tween<T>
 					nme.Lib.getTimer();
 				#elseif flash
 					flash.Lib.getTimer();
+				#else
+					Std.int(haxe.Timer.stamp() * 1000);
 				#end
+	}
+
+	public static function resetAll()
+	{
+		tweens = new Storage<Tween<Dynamic>>();
+		tweensCache = new Storage<Int>();
+		ID = 0;
 	}
 
 	/**
@@ -119,7 +130,7 @@ class Tween<T>
 			{
 				if( cb != null ) cb(cast t);
 				t.stop();
-				t.destroy();
+				t.dispose();
 			}
 		}
 	}
@@ -304,7 +315,7 @@ class Tween<T>
 		_fx = e;
 		_ease = switch(e) {
 			case TLinear		: function(v) return v;
-			case TRand(proba)	: function(v) return if( v == 0 || v == 1 || Std.random(100) < proba) v else ke;
+			case TRand(proba)	: function(v) return if( v == 0 || v == 1 || Seed.randomVfx(100) < proba) v else ke;
 			case TEase			: #if haxe3 bezier.bind( #else bezier.bind(#end _, 0, 0, 1, 1);
 			case TEaseIn		: #if haxe3 bezier.bind( #else bezier.bind(#end _, 0,	0, 0.5, 1);
 			case TEaseOut		: #if haxe3 bezier.bind( #else bezier.bind(#end _, 0,	0.5, 1,	1);
@@ -541,12 +552,12 @@ class Tween<T>
 						if ( backward )
 						{
 							if( parent != null  ) parent.start(realTime - _cachedDuration);
-							else if( _canDispose ) this.destroy();
+							else if( _canDispose ) this.dispose();
 						}
 						else
 						{
 							if( next != null ) next.start(realTime - _cachedDuration);
-							else if( _canDispose ) this.destroy();
+							else if( _canDispose ) this.dispose();
 						}
 					}
 				}
@@ -682,8 +693,8 @@ class FloatProperty implements Property
 	{
 		switch( fx )
 		{
-			case TShake: _set( start +  Std.int(Math.random() * p * delta));
-			case TShakeBoth: _set( start + Std.int(Math.random() * p * delta)) * (Std.random(2) * 2 - 1);
+			case TShake: _set( start +  Std.int(Seed.randVfx() * p * delta));
+			case TShakeBoth: _set( start + Std.int(Seed.randVfx() * p * delta)) * (Seed.randomVfx(2) * 2 - 1);
 			default : _set(start + delta * p);
 		}
 	}

@@ -46,19 +46,12 @@ class ExprTools {
 		return toMBlock(Lambda.array(exprs), pos);
 	}
 	
-	static inline function isUC(s:String) {
-		return std.StringTools.fastCodeAt(s, 0) < 0x5B;
-	}
-	
 	///builds an expression from an identifier path
 	static public function drill(parts:Array<String>, ?pos) {
 		var first = parts.shift();
-		var ret = at(EConst(isUC(first) ? CType(first) : CIdent(first)), pos);
+		var ret = at(EConst(CIdent(first)), pos);
 		for (part in parts)
-			ret =	if (isUC(part))
-						at(EType(ret, part), pos);
-					else
-						field(ret, part, pos);
+			ret = field(ret, part, pos);
 		return ret;
 	}
 	

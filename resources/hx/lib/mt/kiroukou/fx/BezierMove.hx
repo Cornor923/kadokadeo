@@ -1,16 +1,9 @@
 package mt.kiroukou.fx;
-import flash.display.DisplayObject;
-import flash.geom.Point;
-import mt.MLib;
+import arkadeo.DisplayObject;
+import arkadeo.Point;
 
-#if flash
+// (on the AS3 display list of arkadeo)
 typedef Movable = DisplayObject;
-#else
-typedef Movable = { 
-	var x:Float;
-	var y:Float;
-}
-#end
 
 class BezierMove<T:Movable>
 {
