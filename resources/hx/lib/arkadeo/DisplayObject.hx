@@ -128,6 +128,19 @@ class DisplayObject {
 		fresh = true;
 	}
 
+	// a change of place that is not a move: the place of the previous Flash frame and the one shown at the last step change with
+	// it, the object keeps sliding between them (Overdrive: the road moved back by a row when its BitmapData scrolls by it)
+	public function shift(dx:Float, dy:Float) {
+		x += dx;
+		y += dy;
+		ox += dx;
+		oy += dy;
+		if (node._prevState != null) {
+			node._prevState.x += dx;
+			node._prevState.y += dy;
+		}
+	}
+
 	// ---------------------------------------------------------------- colour, filters, blend
 	public var colorTransform(get, set):ColorTransform;
 

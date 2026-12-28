@@ -221,11 +221,17 @@ spiroule.Game
 -js ./resources/js/games/julianus.js
 julianus.Game
 --next
+-js ./resources/js/games/overdrive.js
+overdrive.Game
+--next
 -js ./resources/js/games/oursouinvader.js
 oursouinvader.Game
 --next
 -js ./resources/js/games/memopsy.js
 memopsy.Game
+--next
+-js ./resources/js/games/cataclismo.js
+cataclismo.Game
 --next
 -js ./resources/js/games/mel.js
 mel.Game
@@ -253,6 +259,9 @@ charlottesquest.Game
 --next
 -js ./resources/js/games/fafi360.js
 fafi360.Game
+--next
+-js ./resources/js/games/badabloom.js
+badabloom.Game
 --next
 -js ./resources/js/games/nosushi.js
 nosushi.Game

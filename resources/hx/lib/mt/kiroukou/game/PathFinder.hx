@@ -89,25 +89,25 @@ class PathFinder<T> {
 		gridW = grid[0].length;
 		gridH = grid.length;
 		//
-		cache = new Storage<_PathNode<T>>(gridW * gridH, true);
-		for (i in 0...cache.length)
+		cache = new Storage<_PathNode<T>>();
+		for (i in 0...gridW * gridH)
 			cache[i] = new _PathNode();
 		//
-		pathNodeGrid = new Storage<PathNode<T>>(gridW * gridH, true);
+		pathNodeGrid = new Storage<PathNode<T>>();
 		for (i in 0...gridH)
 			for (j in 0...gridW)
-				pathNodeGrid.get('${i * gridW + j] = new PathNode(j, i, grid[i},${j}'));
+				pathNodeGrid[i * gridW + j] = new PathNode(j, i, grid[i][j]);
 	}
 
 	public function dispose() {
 		for (i in 0...cache.length) {
-			cache[i].destroy();
+			cache[i].dispose();
 			cache[i] = null;
 		}
 		cache = null;
 		for (i in 0...gridH)
 			for (j in 0...gridW) {
-				pathNodeGrid[i * gridW + j].destroy();
+				pathNodeGrid[i * gridW + j].dispose();
 				pathNodeGrid[i * gridW + j] = null;
 			}
 		pathNodeGrid = null;
@@ -115,7 +115,7 @@ class PathFinder<T> {
 	}
 
 	inline function get(x, y) {
-		return grid.get('${y},${x}');
+		return grid[y][x];
 	}
 
 	inline function getpn(x, y):_PathNode<T> {

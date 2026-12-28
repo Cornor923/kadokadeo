@@ -80,6 +80,10 @@ class MLib {
 		return rad * 180 / Math.PI;
 	}
 
+	public static function frand(?rnd:Void->Float):Float {
+		return (rnd != null) ? rnd() : Seed.randVfx();
+	}
+
 	public static function randRange(lo:Int, hi:Int, ?rnd:Void->Float):Int {
 		var r = (rnd != null) ? rnd() : Seed.randVfx();
 		return lo + Std.int(r * (hi - lo + 1));
