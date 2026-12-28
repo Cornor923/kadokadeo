@@ -302,6 +302,12 @@ Look at the pages (and show them to the user) before saying the graphics are rig
   (`cms`, 0 = none) instead of dropping it, applied at run time by a PIXI ColorMatrixFilter (`puzzlemanda/Clip.hx`
   `setCm`; Flash's offsets are 0..255, PIXI's 0..1). With `effects`, a blurred nested clip in "add" (`bl` + `bf`)
   gets the blend on its blur filter: Flash adds the filtered picture, not each sprite.
+- The reference of the colours when Ruffle draws the original (Bad a Bloom: the blue trees shown green, the grass too bright):
+  Ruffle ignored the ColorMatrixFilter of its symbols. Check the renders of `swfrender` against a picture of the real Flash
+  player (the thumbnail of the site, `public/assets/img/games/<Game>.png`), not against Ruffle.
+- Pictures flattened at the size of a grid that changes (Bad a Bloom: squares of 57, 50, 44, 40 or 36 px, `Lib.flatten` in the
+  original): one picture per size, drawn at whole pixels of the square (`write_common` of `badabloom_assets.py`), not one
+  picture scaled.
 - Blend modes inside a mask (NosuShi: the multiply and overlay layers of gfx.Plateau, each under a clipDepth mask, colour
   the wood of the Bg under them): `swfrender` draws the masked items on an empty layer, so their blend sees nothing under
   it. `SWF.mask_blend = True` draws them over what is already drawn and keeps the result where the mask covers (off: the
