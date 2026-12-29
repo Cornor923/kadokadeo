@@ -24,7 +24,9 @@ class GamesTable
             ->columns([
                 ImageColumn::make('image_path')
                     ->label('Image')
-                    ->state(fn ($record) => config('app.url').$record->image_path)
+                    // encoded: an URL with an accent (Chakré Bouddha) fails FILTER_VALIDATE_URL and Filament
+                    // would look for it on the default disk (s3 in production: not installed)
+                    ->state(fn ($record) => config('app.url').implode('/', array_map('rawurlencode', explode('/', $record->image_path ?? ''))))
                     ->checkFileExistence(false),
                 TextColumn::make('name')
                     ->label('Nom')
