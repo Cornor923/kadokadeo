@@ -101,7 +101,9 @@ export default defineConfig({
     include: ['resources/js/**/*.spec.js'],
   },
   server: {
-    origin: 'http://kadokadeo.localhost/vite',
+    // the URL of the assets in the pages (nginx sends /vite to Vite); VITE_ORIGIN when nginx is not on the port 80
+    // (compose.override.yaml)
+    origin: process.env.VITE_ORIGIN || 'http://kadokadeo.localhost/vite',
     cors: true,
   },
 })

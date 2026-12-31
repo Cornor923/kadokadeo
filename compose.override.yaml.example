@@ -8,10 +8,21 @@ services:
   kadokadeo_nginx:
       ports:
         - 80:80
+      # nginx on another port (e.g. 8088, SELF_URL=http://kadokadeo.localhost:8088 in .env):
+      #   - 8088:80
+      # and Vite on another port (e.g. 5174): a copy of docker/app/conf/kadokadeo.conf with 5173 -> 5174
+      # volumes:
+      #   - ./docker/app/conf/kadokadeo.local.conf:/etc/nginx/conf.d/kadokadeo.conf:ro
 
   kadokadeo_front:
     ports:
       - 5173:5173
+    # Vite on another port (e.g. 5174), VITE_ORIGIN: the URL of nginx + /vite (vite.config.js); the WebSockets follow
+    # the port of the page, nothing to set
+    #   - 5174:5174
+    # command: 'sh -c "yarn && yarn dev --port 5174 --strictPort"'
+    # environment:
+    #   VITE_ORIGIN: http://kadokadeo.localhost:8088/vite
 
   kadokadeo_database:
     ports:
