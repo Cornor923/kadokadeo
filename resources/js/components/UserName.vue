@@ -27,8 +27,8 @@ const SKINS = {
   'galaxie': 'skin-galaxie',
   'encre': 'skin-encre',
   'chouquette': 'skin-chouquette',
-  'arc-en-ciel': 'skin-arc-en-ciel',
-  'tubulo': 'skin-tubulo',
+  'arc-en-ciel': 'skin-letters skin-arc-en-ciel',
+  'tubulo': 'skin-letters skin-tubulo',
   'premium': 'skin-premium',
 }
 
@@ -45,15 +45,25 @@ const skin = computed(() => (props.preview || (authStore.user?.preferences?.show
 const treatment = computed(() => (props.size === 'lg' ? 'skin-lg' : props.dark ? 'skin-sm-dark' : 'skin-sm'))
 // (the ink runs in large only)
 const decor = computed(() => (props.user.skin === 'encre' ? props.size === 'lg' && 'skin-encre-drip' : DECORS[props.user.skin]))
-// binary: one box by letter (an accent or an emoji stays whole)
-const letters = computed(() => {
-  if (props.user.skin !== 'binary') return null
-  const name = props.user.display_name ?? ''
-  return Intl.Segmenter ? Array.from(new Intl.Segmenter().segment(name), ({ segment }) => segment) : [...name]
+// (an accent or an emoji stays whole)
+const split = (text) => (Intl.Segmenter ? Array.from(new Intl.Segmenter().segment(text), ({ segment }) => segment) : [...text])
+const name = computed(() => props.user.display_name ?? '')
+// binary: one box by letter
+const letters = computed(() => (props.user.skin === 'binary' ? split(name.value) : null))
+// the skins whose letters move one by one (skin-letters): the words and the spaces between them, in turn, with the rank of
+// the first letter of each
+const words = computed(() => {
+  if (!['arc-en-ciel', 'tubulo'].includes(props.user.skin)) return null
+  let rank = 0
+  return name.value.split(/(\s+)/).map((text, i) => {
+    const word = { text, start: rank, letters: i % 2 ? null : split(text) }
+    rank += split(text).length
+    return word
+  })
 })
 </script>
 
 <template>
-  <span v-if="skin" :class="decor"><span class="skin-text in-[a:hover]:underline" :class="[skin, treatment]"><template v-if="letters"><span v-for="(letter, i) in letters" :key="i">{{ letter }}</span></template><template v-else>{{ user.display_name }}</template></span><span v-if="user.skin === 'cosmocrash' || user.skin === 'kslash'" aria-hidden="true"><span v-if="user.skin === 'kslash'"></span></span></span>
+  <span v-if="skin" :class="decor"><span class="skin-text in-[a:hover]:underline" :class="[skin, treatment]"><template v-if="letters"><span v-for="(letter, i) in letters" :key="i">{{ letter }}</span></template><template v-else-if="words"><template v-for="(word, i) in words" :key="i"><span v-if="word.letters"><span v-for="(letter, j) in word.letters" :key="j" :style="{ '--i': word.start + j }">{{ letter }}</span></span><template v-else>{{ word.text }}</template></template></template><template v-else>{{ user.display_name }}</template></span><span v-if="user.skin === 'cosmocrash' || user.skin === 'kslash'" aria-hidden="true"><span v-if="user.skin === 'kslash'"></span></span></span>
   <template v-else>{{ user?.display_name }}</template>
 </template>

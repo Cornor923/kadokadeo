@@ -247,7 +247,7 @@
   --background-image-skin-galaxie-light: linear-gradient(90deg, #7a4bff, #d65cff, #4b8bff, #7a4bff);
   --color-skin-galaxie-outline: #1d1157;
   --color-skin-galaxie-glow: #8a5cff;
-  /* the sepia of Interwheel, under its ink (public/gfx/skins/ink*.svg) */
+  /* the sepia of Interwheel, under its ink (public/gfx/skins/ink-*.svg) */
   --background-image-skin-encre: linear-gradient(#c88a28, #9a5a1c 60%, #6e3c14);
   --background-image-skin-encre-light: linear-gradient(#f8dc94 12%, #dda443 50%, #a5672a);
   --color-skin-encre-outline: #4a2a10;
@@ -259,53 +259,40 @@
   --background-image-skin-chouquette-shine-light: linear-gradient(110deg, #fff0 42%, var(--color-white) 50%, #fff0 58%);
   --color-skin-chouquette-outline: #3f3b1c;
   --color-skin-chouquette-glow: #16d5ee;
+  /* (they start and end with the same colour, as the ones of the galaxy) */
   --background-image-skin-arc-en-ciel: linear-gradient(
     90deg,
     #ee4c00,
-    #ef8600 17%,
-    #cfae00 33%,
-    #62ab00 50%,
-    #3a66e0 67%,
-    #b400e6 84%,
-    #e4489e
+    #ef8600,
+    #cfae00,
+    #62ab00,
+    #3a66e0,
+    #b400e6,
+    #e4489e,
+    #ee4c00
   );
   --background-image-skin-arc-en-ciel-light: linear-gradient(
     90deg,
     #ff5a1c,
-    #ff9a1c 17%,
-    #ffe02a 33%,
-    #8fe01a 50%,
-    #5a8cff 67%,
-    #cf4bff 84%,
-    #ff7cc4
+    #ff9a1c,
+    #ffe02a,
+    #8fe01a,
+    #5a8cff,
+    #cf4bff,
+    #ff7cc4,
+    #ff5a1c
   );
   --color-skin-arc-en-ciel-outline: #2b2350;
   --color-skin-arc-en-ciel-glow: #b48cff;
-  /* the tubes of Tubulo, cut sharply: green, orange, green, blue, green */
-  --background-image-skin-tubulo: linear-gradient(
-    90deg,
-    #25892b 27%,
-    #d27e00 27% 42%,
-    #25892b 42% 58%,
-    #3f3fd8 58% 73%,
-    #25892b 73%
-  );
-  --background-image-skin-tubulo-light: linear-gradient(
-    90deg,
-    #23be27 27%,
-    #ff9900 27% 42%,
-    #23be27 42% 58%,
-    #3f3fd8 58% 73%,
-    #23be27 73%
-  );
-  --background-image-skin-tubulo-dark: linear-gradient(
-    90deg,
-    #45d649 27%,
-    #ff9900 27% 42%,
-    #45d649 42% 58%,
-    #8f8fff 58% 73%,
-    #45d649 73%
-  );
+  /* the tubes of Tubulo, a colour by letter: green, orange, green, blue, green */
+  --color-skin-tubulo-green: #25892b;
+  --color-skin-tubulo-green-light: #23be27;
+  --color-skin-tubulo-green-dark: #45d649;
+  --color-skin-tubulo-orange: #d27e00;
+  --color-skin-tubulo-orange-light: #ff9900;
+  --color-skin-tubulo-blue: #3f3fd8;
+  --color-skin-tubulo-blue-light: #5050f0;
+  --color-skin-tubulo-blue-dark: #8f8fff;
   /* (the light on the tubes, their shadow) */
   --background-image-skin-tubulo-shade: linear-gradient(#fff9 12%, #fff0 46%, #0000 62%, #0004 90%);
   --color-skin-tubulo-outline: #14501a;
@@ -336,6 +323,11 @@
   --animate-skin-galaxie: skin-galaxie 14s linear infinite;
   --animate-skin-chouquette: skin-chouquette 5s linear infinite;
   --animate-skin-premium: skin-premium 3.5s linear infinite;
+  --animate-skin-encre: skin-encre-flow 3.2s linear infinite, skin-encre-tide 5.5s ease-in-out infinite alternate;
+  --animate-skin-encre-drip: skin-encre-drip 5.5s ease-in-out infinite alternate;
+  /* (the colours in 48 steps, the same instants for every letter: 12 drawings by second instead of 60) */
+  --animate-skin-arc-en-ciel: skin-arc-en-ciel-colors 4s steps(48) infinite, skin-arc-en-ciel-hop 2.6s ease-in-out infinite;
+  --animate-skin-tubulo: skin-tubulo 4.8s ease-in-out infinite;
   --animate-skin-cosmocrash: skin-cosmocrash 2.3s ease-in-out infinite;
   --animate-skin-phagocytoz: skin-phagocytoz 7s linear infinite;
   --animate-skin-kslash-fly: skin-kslash-fly 4.6s linear infinite;
@@ -347,6 +339,86 @@
       background-position:
         2.7em 0,
         150% 0;
+    }
+  }
+
+  /* the ink: its waves go by, its level goes up and down (the sepia under it does not move) */
+  @keyframes skin-encre-flow {
+    to {
+      background-position-x: -3em, 0;
+    }
+  }
+
+  @keyframes skin-encre-tide {
+    from {
+      background-position-y: 0.93em, 0;
+    }
+
+    to {
+      background-position-y: 0.55em, 0;
+    }
+  }
+
+  @keyframes skin-encre-drip {
+    from {
+      transform: scaleY(0.35);
+    }
+
+    to {
+      transform: scaleY(1.15);
+    }
+  }
+
+  /* the letters of the rainbow: each one goes through the colours, and hops */
+  @keyframes skin-arc-en-ciel-colors {
+    from {
+      background-position: 0 0;
+    }
+
+    to {
+      background-position: 100% 0;
+    }
+  }
+
+  @keyframes skin-arc-en-ciel-hop {
+    0%,
+    45%,
+    100% {
+      transform: none;
+    }
+
+    15% {
+      transform: translateY(-0.24em) rotate(-4deg);
+    }
+
+    30% {
+      transform: translateY(0.05em) scaleY(0.94);
+    }
+  }
+
+  /* a tube goes down, waits, comes up and bounces */
+  @keyframes skin-tubulo {
+    0%,
+    62%,
+    100% {
+      transform: none;
+    }
+
+    8%,
+    24% {
+      transform: translateY(0.24em) scaleY(0.8);
+    }
+
+    32% {
+      transform: translateY(-0.2em) scaleY(1.08);
+    }
+
+    40% {
+      transform: translateY(0.05em);
+    }
+
+    47% {
+      transform: translateY(-0.03em);
     }
   }
 
@@ -823,11 +895,16 @@
 
 /* (the ink is turquoise on a dark background) */
 @utility skin-encre {
-  --skin-fill: url('/gfx/skins/ink.svg') 62% 0 / 2.7em 1.35em no-repeat, var(--background-image-skin-encre);
-  --skin-fill-light: url('/gfx/skins/ink.svg') 62% 0 / 2.7em 1.35em no-repeat, var(--background-image-skin-encre-light);
-  --skin-fill-dark: url('/gfx/skins/ink-dark.svg') 62% 0 / 2.7em 1.35em no-repeat, var(--background-image-skin-encre-light);
+  --skin-fill: url('/gfx/skins/ink-wave.svg') 0 0.74em / 3em 1.8em repeat-x, var(--background-image-skin-encre);
+  --skin-fill-light: url('/gfx/skins/ink-wave.svg') 0 0.74em / 3em 1.8em repeat-x, var(--background-image-skin-encre-light);
+  --skin-fill-dark: url('/gfx/skins/ink-wave-dark.svg') 0 0.74em / 3em 1.8em repeat-x, var(--background-image-skin-encre-light);
   --skin-outline: var(--color-skin-encre-outline);
   --skin-glow: drop-shadow(0 0 0.16em var(--color-skin-encre-glow));
+
+  @variant motion-safe {
+    animation: var(--animate-skin-encre);
+    will-change: opacity;
+  }
 }
 
 /* the ink runs under the letters, in large: on an element around the name, out of its filter */
@@ -842,6 +919,11 @@
     width: 0.62em;
     height: 0.58em;
     background: url('/gfx/skins/ink-drip.svg') 0 0 / 100% 100% no-repeat;
+    transform-origin: top;
+
+    @variant motion-safe {
+      animation: var(--animate-skin-encre-drip);
+    }
   }
 }
 
@@ -858,19 +940,101 @@
   }
 }
 
+/*
+ * The skins whose letters move one by one (UserName.vue): in skin-text, the words, and in them the letters, cut each in
+ * its own gradient (--skin-letter), --i their rank in the name. A word is wrapped only when it is longer than its line.
+ */
+@utility skin-letters {
+  --skin-fill: none;
+  --skin-fill-light: none;
+  /* room for the roundings of the letters: in an element as wide as the name, Firefox wrapped the last one. Each word may
+     go over its line by it (its margin), the space or the padding after the word gives it back: nothing is moved */
+  --skin-slack: 0.1em;
+  word-spacing: var(--skin-slack);
+
+  &.skin-text {
+    padding-inline-end: calc(0.06em + var(--skin-slack));
+  }
+
+  & > span {
+    display: inline-block;
+    max-width: calc(100% + var(--skin-slack));
+    margin-inline-end: calc(-1 * var(--skin-slack));
+  }
+
+  & > span > span {
+    display: inline-block;
+    margin: -0.25em -0.06em;
+    padding: 0.25em 0.06em;
+    background: var(--skin-letter);
+    background-clip: text;
+
+    /* (the underline of a link does not go in an inline-block) */
+    :any-link:hover & {
+      text-decoration: underline;
+      text-decoration-color: var(--skin-outline);
+    }
+  }
+}
+
 @utility skin-arc-en-ciel {
-  --skin-fill: var(--background-image-skin-arc-en-ciel);
-  --skin-fill-light: var(--background-image-skin-arc-en-ciel-light);
+  --skin-rainbow: var(--background-image-skin-arc-en-ciel);
   --skin-outline: var(--color-skin-arc-en-ciel-outline);
   --skin-glow: drop-shadow(0 0 0.16em var(--color-skin-arc-en-ciel-glow));
+
+  &:is(.skin-lg, .skin-sm-dark) {
+    --skin-rainbow: var(--background-image-skin-arc-en-ciel-light);
+  }
+
+  & > span > span {
+    --skin-letter: var(--skin-rainbow) calc(var(--i) * 8%) 0 / 1200% 100%;
+
+    @variant motion-safe {
+      animation: var(--animate-skin-arc-en-ciel);
+      animation-delay: calc(var(--i) * -1s / 3), calc(var(--i) * 0.09s);
+    }
+  }
 }
 
 @utility skin-tubulo {
-  --skin-fill: var(--background-image-skin-tubulo);
-  --skin-fill-light: var(--background-image-skin-tubulo-shade), var(--background-image-skin-tubulo-light);
-  --skin-fill-dark: var(--background-image-skin-tubulo-dark);
+  --tube-green: var(--color-skin-tubulo-green);
+  --tube-orange: var(--color-skin-tubulo-orange);
+  --tube-blue: var(--color-skin-tubulo-blue);
+  --tube-light: none;
   --skin-outline: var(--color-skin-tubulo-outline);
   --skin-glow: drop-shadow(0 0 0.16em var(--color-skin-tubulo-glow));
+
+  &.skin-lg {
+    --tube-green: var(--color-skin-tubulo-green-light);
+    --tube-orange: var(--color-skin-tubulo-orange-light);
+    --tube-blue: var(--color-skin-tubulo-blue-light);
+    --tube-light: var(--background-image-skin-tubulo-shade);
+  }
+
+  &.skin-sm-dark {
+    --tube-green: var(--color-skin-tubulo-green-dark);
+    --tube-orange: var(--color-skin-tubulo-orange-light);
+    --tube-blue: var(--color-skin-tubulo-blue-dark);
+  }
+
+  & > span > span {
+    --tube: var(--tube-green);
+    --skin-letter: var(--tube-light), var(--tube);
+
+    /* (not one after the other: the tubes move here and there) */
+    @variant motion-safe {
+      animation: var(--animate-skin-tubulo);
+      animation-delay: calc(mod(var(--i) * 5, 8) * -0.6s);
+    }
+  }
+
+  & > span > span:nth-child(5n + 2) {
+    --tube: var(--tube-orange);
+  }
+
+  & > span > span:nth-child(5n + 4) {
+    --tube: var(--tube-blue);
+  }
 }
 
 /* (one box by letter, in turn white on black and black on white: UserName.vue) */

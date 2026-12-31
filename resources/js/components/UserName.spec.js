@@ -55,6 +55,17 @@ test('binary: a box by letter, the name stays whole', () => {
   expect([...skinOf(container).children].map((letter) => letter.textContent)).toEqual(['Z', 'o', 'é', ' ', '👩‍🚀'])
 })
 
+test.each(['arc-en-ciel', 'tubulo'])('%s: the letters move one by one, in their words', (skin) => {
+  const container = show(UserName, { user: { display_name: 'Zoé 👩‍🚀 b', skin } })
+  const words = [...skinOf(container).children]
+
+  expect(skinOf(container).classList).toContain('skin-letters')
+  expect(container.textContent).toBe('Zoé 👩‍🚀 b')
+  expect(words.map((word) => [...word.children].map((letter) => letter.textContent))).toEqual([['Z', 'o', 'é'], ['👩‍🚀'], ['b']])
+  // (their rank in the name, spaces included)
+  expect(words.flatMap((word) => [...word.children].map((letter) => letter.style.getPropertyValue('--i')))).toEqual(['0', '1', '2', '4', '6'])
+})
+
 test.each([
   ['cosmocrash', 'skin-cosmocrash-sparkles', 1],
   ['phagocytoz', 'skin-phagocytoz-cell', 0],
