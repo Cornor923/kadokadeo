@@ -316,9 +316,30 @@
   --color-skin-premium-glow: #ffc400;
   --color-skin-premium-glow-deep: #ffb800;
 
+  /* the layers of the thumbnail of Cosmo Crash (public/gfx/skins/cosmocrash*.svg), a sparkle at its ends */
+  --color-skin-cosmocrash-outline: #0d0806;
+  --color-skin-cosmocrash-glow: #ffc83c;
+  /* the night of Phagocytoz, and its orange cell */
+  --background-image-skin-phagocytoz: linear-gradient(#6a4ad0 22%, #38298c 50%, #120c26 76%);
+  --background-image-skin-phagocytoz-light: linear-gradient(#b9a4ff 18%, #6a4ad8 48%, #1c1238 80%);
+  --background-image-skin-phagocytoz-dark: linear-gradient(#d2c4ff 20%, #8f72f0 75%);
+  --background-image-skin-phagocytoz-cell: radial-gradient(circle closest-side, #fff3b0 0 18%, #ff9a1c 45%, #e25a00 82%, #e25a0000);
+  --color-skin-phagocytoz-outline: #120c26;
+  --color-skin-phagocytoz-glow: #7a5cff;
+  /* the bamboos of K-Slash */
+  --background-image-skin-kslash: linear-gradient(#7aa812 22%, #4a7a08 50%, #24480a 78%);
+  --background-image-skin-kslash-light: linear-gradient(#eaffa0 16%, #9ed02a 46%, #467a08 82%);
+  --background-image-skin-kslash-dark: linear-gradient(#e6ff9a 25%, #9fd62c 75%);
+  --color-skin-kslash-outline: #1c3606;
+  --color-skin-kslash-glow: #8fd020;
+
   --animate-skin-galaxie: skin-galaxie 14s linear infinite;
   --animate-skin-chouquette: skin-chouquette 5s linear infinite;
   --animate-skin-premium: skin-premium 3.5s linear infinite;
+  --animate-skin-cosmocrash: skin-cosmocrash 2.3s ease-in-out infinite;
+  --animate-skin-phagocytoz: skin-phagocytoz 7s linear infinite;
+  --animate-skin-kslash-fly: skin-kslash-fly 4.6s linear infinite;
+  --animate-skin-kslash-spin: skin-kslash-spin 4.6s linear infinite;
 
   /* the stars, the gradient */
   @keyframes skin-galaxie {
@@ -326,6 +347,155 @@
       background-position:
         2.7em 0,
         150% 0;
+    }
+  }
+
+  /* a sparkle comes and goes, turning */
+  @keyframes skin-cosmocrash {
+    0%,
+    100% {
+      opacity: 0;
+      transform: scale(0.2) rotate(0);
+    }
+
+    45% {
+      opacity: 1;
+      transform: scale(1) rotate(35deg);
+    }
+
+    60% {
+      opacity: 0.55;
+      transform: scale(0.7) rotate(45deg);
+    }
+
+    72% {
+      opacity: 1;
+      transform: scale(0.95) rotate(55deg);
+    }
+  }
+
+  /* the cell goes and comes back, never by the same way (its element has the width of the name) */
+  @keyframes skin-phagocytoz {
+    0%,
+    100% {
+      transform: translate(calc(-100% + 0.3em), 0.12em);
+    }
+
+    6% {
+      transform: translate(-88%, -0.3em);
+    }
+
+    13% {
+      transform: translate(-70%, 0.26em);
+    }
+
+    18% {
+      transform: translate(-62%, -0.1em);
+    }
+
+    25% {
+      transform: translate(-44%, 0.34em);
+    }
+
+    32% {
+      transform: translate(-31%, -0.34em);
+    }
+
+    39% {
+      transform: translate(-13%, 0.16em);
+    }
+
+    45% {
+      transform: translate(0, -0.16em);
+    }
+
+    50% {
+      transform: translate(-3%, 0.22em);
+    }
+
+    57% {
+      transform: translate(-21%, -0.28em);
+    }
+
+    62% {
+      transform: translate(-29%, 0.08em);
+    }
+
+    70% {
+      transform: translate(-52%, -0.36em);
+    }
+
+    78% {
+      transform: translate(-66%, 0.32em);
+    }
+
+    84% {
+      transform: translate(-79%, -0.06em);
+    }
+
+    92% {
+      transform: translate(-91%, 0.3em);
+    }
+  }
+
+  /* the shuriken crosses the name, sinks in its end, disappears; it spins, then shakes */
+  @keyframes skin-kslash-fly {
+    0% {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+
+    3% {
+      opacity: 1;
+    }
+
+    30% {
+      transform: translateX(-0.4em);
+    }
+
+    33%,
+    100% {
+      transform: none;
+    }
+
+    70% {
+      opacity: 1;
+    }
+
+    80%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes skin-kslash-spin {
+    0% {
+      transform: rotate(-1420deg);
+    }
+
+    33% {
+      transform: rotate(20deg);
+    }
+
+    35% {
+      transform: rotate(32deg);
+    }
+
+    37% {
+      transform: rotate(11deg);
+    }
+
+    39% {
+      transform: rotate(26deg);
+    }
+
+    41% {
+      transform: rotate(17deg);
+    }
+
+    43%,
+    100% {
+      transform: rotate(20deg);
     }
   }
 
@@ -701,6 +871,169 @@
   --skin-fill-dark: var(--background-image-skin-tubulo-dark);
   --skin-outline: var(--color-skin-tubulo-outline);
   --skin-glow: drop-shadow(0 0 0.16em var(--color-skin-tubulo-glow));
+}
+
+/* (one box by letter, in turn white on black and black on white: UserName.vue) */
+@utility skin-binary {
+  --skin-fill: none;
+  --skin-fill-light: none;
+  --skin-outline: var(--color-black);
+
+  & > span {
+    padding: 0.06em 0.1em;
+    box-decoration-break: clone;
+    letter-spacing: 0;
+    color: var(--color-white);
+    background: var(--color-black);
+    box-shadow: inset 0 0 0 1px var(--color-black);
+  }
+
+  & > span:nth-child(even) {
+    color: var(--color-black);
+    background: var(--color-white);
+  }
+
+  &.skin-sm-dark > span {
+    box-shadow: inset 0 0 0 1px var(--color-white);
+  }
+}
+
+@utility skin-cosmocrash {
+  --skin-fill: url('/gfx/skins/cosmocrash.svg') 0 0 / 3.4em 100%;
+  --skin-fill-light: url('/gfx/skins/cosmocrash-light.svg') 0 0 / 3.4em 100%;
+  --skin-fill-dark: url('/gfx/skins/cosmocrash-dark.svg') 0 0 / 3.4em 100%;
+  --skin-outline: var(--color-skin-cosmocrash-outline);
+  --skin-glow: drop-shadow(0 0 0.14em var(--color-skin-cosmocrash-glow));
+}
+
+/* two sparkles at each end of the name, each at its own pace */
+@utility skin-cosmocrash-sparkles {
+  position: relative;
+
+  &::before,
+  &::after,
+  & > [aria-hidden]::before,
+  & > [aria-hidden]::after {
+    content: '';
+    position: absolute;
+    width: var(--sparkle);
+    height: var(--sparkle);
+    background: url('/gfx/skins/sparkle.svg') 0 0 / 100% 100% no-repeat;
+    pointer-events: none;
+
+    @variant motion-safe {
+      animation: var(--animate-skin-cosmocrash);
+    }
+  }
+
+  &::before {
+    --sparkle: max(8px, 0.5em);
+    top: 8%;
+    left: calc(var(--sparkle) * -0.65);
+  }
+
+  &::after {
+    --sparkle: max(8px, 0.52em);
+    right: calc(var(--sparkle) * -0.6);
+    bottom: 12%;
+    animation-duration: 2.9s;
+    animation-delay: -1.1s;
+  }
+
+  & > [aria-hidden]::before {
+    --sparkle: max(5px, 0.3em);
+    bottom: 14%;
+    left: calc(var(--sparkle) * -0.7);
+    animation-duration: 1.7s;
+    animation-delay: -0.6s;
+  }
+
+  & > [aria-hidden]::after {
+    --sparkle: max(5px, 0.32em);
+    top: 12%;
+    right: calc(var(--sparkle) * -0.8);
+    animation-duration: 1.9s;
+    animation-delay: -1.5s;
+  }
+}
+
+@utility skin-phagocytoz {
+  --skin-fill: var(--background-image-skin-phagocytoz);
+  --skin-fill-light: var(--background-image-skin-phagocytoz-light);
+  --skin-fill-dark: var(--background-image-skin-phagocytoz-dark);
+  --skin-outline: var(--color-skin-phagocytoz-outline);
+  --skin-glow: drop-shadow(0 0 0.16em var(--color-skin-phagocytoz-glow));
+}
+
+/* the cell, at the right of an element as wide as the name: it only moves to the left, a page never scrolls for it */
+@utility skin-phagocytoz-cell {
+  position: relative;
+
+  &::after {
+    --cell: max(5px, 0.3em);
+    content: '';
+    position: absolute;
+    top: calc(50% - var(--cell) / 2);
+    right: 0;
+    left: 0;
+    height: var(--cell);
+    background: var(--background-image-skin-phagocytoz-cell) 100% 0 / var(--cell) 100% no-repeat;
+    pointer-events: none;
+
+    @variant motion-safe {
+      animation: var(--animate-skin-phagocytoz);
+    }
+  }
+}
+
+@utility skin-kslash {
+  --skin-fill: var(--background-image-skin-kslash);
+  --skin-fill-light: var(--background-image-skin-kslash-light);
+  --skin-fill-dark: var(--background-image-skin-kslash-dark);
+  --skin-outline: var(--color-skin-kslash-outline);
+  --skin-glow: drop-shadow(0 0 0.16em var(--color-skin-kslash-glow));
+}
+
+/* the shuriken: cut by the end of the name (it sinks in it), moved by an element as wide as the name, spun in it */
+@utility skin-kslash-shuriken {
+  position: relative;
+
+  & > [aria-hidden] {
+    --shuriken: url('/gfx/skins/shuriken-small.svg');
+    position: absolute;
+    inset: -0.1em -0.04em -0.1em -0.8em;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  & > .skin-lg + [aria-hidden] {
+    --shuriken: url('/gfx/skins/shuriken.svg');
+  }
+
+  & > [aria-hidden] > span {
+    position: absolute;
+    inset: 0;
+
+    @variant motion-safe {
+      animation: var(--animate-skin-kslash-fly);
+    }
+
+    &::before {
+      --size: max(11px, 0.74em);
+      content: '';
+      position: absolute;
+      top: calc(50% - var(--size) / 2);
+      right: calc(var(--size) * -0.42);
+      width: var(--size);
+      height: var(--size);
+      background: var(--shuriken) 0 0 / 100% 100% no-repeat;
+      transform: rotate(20deg);
+
+      @variant motion-safe {
+        animation: var(--animate-skin-kslash-spin);
+      }
+    }
+  }
 }
 
 @utility skin-premium {

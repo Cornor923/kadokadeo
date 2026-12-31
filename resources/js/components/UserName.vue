@@ -19,7 +19,11 @@ const SKINS = {
   'splash': 'skin-splash',
   'mandapomme': 'skin-mandapomme',
   'lave': 'skin-lave',
+  'binary': 'skin-binary',
   'medusa': 'skin-medusa',
+  'cosmocrash': 'skin-cosmocrash',
+  'phagocytoz': 'skin-phagocytoz',
+  'kslash': 'skin-kslash',
   'galaxie': 'skin-galaxie',
   'encre': 'skin-encre',
   'chouquette': 'skin-chouquette',
@@ -28,14 +32,28 @@ const SKINS = {
   'premium': 'skin-premium',
 }
 
+// what moves or runs around the letters, on an element around the name, out of its filter
+const DECORS = {
+  'cosmocrash': 'skin-cosmocrash-sparkles',
+  'phagocytoz': 'skin-phagocytoz-cell',
+  'kslash': 'skin-kslash-shuriken',
+}
+
 const authStore = useAuthStore()
 // (a visitor sees them)
 const skin = computed(() => (props.preview || (authStore.user?.preferences?.show_skins ?? true) ? SKINS[props.user?.skin] : undefined))
 const treatment = computed(() => (props.size === 'lg' ? 'skin-lg' : props.dark ? 'skin-sm-dark' : 'skin-sm'))
-const drips = computed(() => props.user.skin === 'encre' && props.size === 'lg')
+// (the ink runs in large only)
+const decor = computed(() => (props.user.skin === 'encre' ? props.size === 'lg' && 'skin-encre-drip' : DECORS[props.user.skin]))
+// binary: one box by letter (an accent or an emoji stays whole)
+const letters = computed(() => {
+  if (props.user.skin !== 'binary') return null
+  const name = props.user.display_name ?? ''
+  return Intl.Segmenter ? Array.from(new Intl.Segmenter().segment(name), ({ segment }) => segment) : [...name]
+})
 </script>
 
 <template>
-  <span v-if="skin" :class="{ 'skin-encre-drip': drips }"><span class="skin-text in-[a:hover]:underline" :class="[skin, treatment]">{{ user.display_name }}</span></span>
+  <span v-if="skin" :class="decor"><span class="skin-text in-[a:hover]:underline" :class="[skin, treatment]"><template v-if="letters"><span v-for="(letter, i) in letters" :key="i">{{ letter }}</span></template><template v-else>{{ user.display_name }}</template></span><span v-if="user.skin === 'cosmocrash' || user.skin === 'kslash'" aria-hidden="true"><span v-if="user.skin === 'kslash'"></span></span></span>
   <template v-else>{{ user?.display_name }}</template>
 </template>

@@ -29,7 +29,7 @@ test('every skin of the catalogue has its style and its names', () => {
   const keys = [...catalogue.matchAll(/^ {8}'([\w-]+)' =>/gm)].map((match) => match[1])
   const css = readFileSync(join(ROOT, 'resources/css/app.css'), 'utf8')
 
-  expect(keys).toHaveLength(11)
+  expect(keys).toHaveLength(15)
   for (const language of ['fr', 'en']) {
     expect(Object.keys(JSON.parse(readFileSync(join(ROOT, `resources/lang/${language}/site.json`), 'utf8')).skin)).toEqual(keys)
   }
@@ -46,6 +46,27 @@ test.each([
   [{ size: 'lg', dark: true }, 'skin-lg'],
 ])('with %o the treatment is %s', (props, treatment) => {
   expect(skinOf(show(UserName, { user: PLAYER, ...props })).classList).toContain(treatment)
+})
+
+test('binary: a box by letter, the name stays whole', () => {
+  const container = show(UserName, { user: { display_name: 'Zoé 👩‍🚀', skin: 'binary' } })
+
+  expect(container.textContent).toBe('Zoé 👩‍🚀')
+  expect([...skinOf(container).children].map((letter) => letter.textContent)).toEqual(['Z', 'o', 'é', ' ', '👩‍🚀'])
+})
+
+test.each([
+  ['cosmocrash', 'skin-cosmocrash-sparkles', 1],
+  ['phagocytoz', 'skin-phagocytoz-cell', 0],
+  ['kslash', 'skin-kslash-shuriken', 1],
+  ['encre', 'skin-encre-drip', 0],
+  ['lave', '', 0],
+])('the decor of %s is around the name, out of its text', (skin, decor, hidden) => {
+  const container = show(UserName, { user: { ...PLAYER, skin }, size: 'lg' })
+
+  expect(skinOf(container).parentElement.className).toBe(decor)
+  expect(container.querySelectorAll('[aria-hidden]')).toHaveLength(hidden)
+  expect(container.textContent).toBe('Zorglub')
 })
 
 test.each([
