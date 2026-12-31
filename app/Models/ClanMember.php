@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ClanCombatRole;
 use App\Enums\ClanRole;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ClanMember extends Model
 {
@@ -26,12 +27,14 @@ class ClanMember extends Model
         return $clan->leader_id === $this->user_id ? ClanRole::LEADER : $this->role;
     }
 
-    public function clan()
+    /** @return BelongsTo<Clan, $this> */
+    public function clan(): BelongsTo
     {
         return $this->belongsTo(Clan::class);
     }
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }

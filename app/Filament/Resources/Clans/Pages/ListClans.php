@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Clans\Pages;
 
 use App\Filament\Resources\Clans\ClanResource;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListClans extends ListRecords
@@ -12,6 +13,7 @@ class ListClans extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            CreateAction::make()->label('Créer un clan'),
         ];
     }
 }

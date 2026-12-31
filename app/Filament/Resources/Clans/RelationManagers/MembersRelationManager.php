@@ -3,11 +3,17 @@
 namespace App\Filament\Resources\Clans\RelationManagers;
 
 use App\Enums\ClanRole;
+use App\Exceptions\ClanException;
+use App\Filament\Resources\Clans\Schemas\ClanForm;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\Clan;
 use App\Models\ClanMember;
 use App\Models\Period;
+use App\Models\User;
+use App\Services\ClanService;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -16,7 +22,8 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 // the members of the clan with their stats of a period (clan_member_stats, the current period by default), as on the
-// "Membres" page of the clan
+// "Membres" page of the clan; the admin adds players without a clan, removes members, names right hands (the
+// *ByAdmin methods of App\Services\ClanService; the leader is changed on the form of the clan)
 class MembersRelationManager extends RelationManager
 {
     protected static string $relationship = 'members';
@@ -127,12 +134,67 @@ class MembersRelationManager extends RelationManager
                     // (it chooses the stats joined above, not the members)
                     ->query(fn ($query) => $query),
             ])
+            ->headerActions([
+                Action::make('add')
+                    ->label('Ajouter des membres')
+                    ->icon(Heroicon::OutlinedUserPlus)
+                    ->modalHeading('Ajouter des membres')
+                    ->modalDescription('Des joueurs sans clan, ajoutés comme simples membres. Ils peuvent quitter le clan ou en être exclus tout de suite. Leurs candidatures en attente sont annulées et remboursées, et une notification de l\'équipe les prévient.')
+                    ->modalSubmitActionLabel('Ajouter')
+                    ->schema([
+                        Select::make('user_ids')
+                            ->label('Joueurs')
+                            ->multiple()
+                            ->searchable()
+                            ->getSearchResultsUsing(fn (string $search) => ClanForm::playersWithoutClan($search))
+                            ->getOptionLabelsUsing(fn (array $values) => User::query()->whereKey($values)->pluck('display_name', 'id')->all())
+                            ->required(),
+                    ])
+                    ->action(function (array $data, Action $action) use ($clan): void {
+                        $this->run($action, fn (ClanService $clans) => $clans->addMembersByAdmin($clan, User::query()->whereKey($data['user_ids'])->get()));
+                        Notification::make()->title(count($data['user_ids']) > 1 ? 'Membres ajoutés.' : 'Membre ajouté.')->success()->send();
+                    }),
+            ])
             ->recordActions([
                 Action::make('user')
                     ->label('Joueur')
                     ->icon(Heroicon::OutlinedUser)
                     ->color('gray')
                     ->url(fn (ClanMember $record) => UserResource::getUrl('edit', ['record' => $record->user_id])),
+                Action::make('role')
+                    ->label(fn (ClanMember $record) => $record->role === ClanRole::RIGHT_HAND ? 'Rendre membre' : 'Nommer bras droit')
+                    ->icon(Heroicon::OutlinedShieldCheck)
+                    ->color('info')
+                    ->hidden(fn (ClanMember $record) => $record->user_id === $clan->leader_id)
+                    ->action(function (ClanMember $record, Action $action) use ($clan): void {
+                        $role = $record->role === ClanRole::RIGHT_HAND ? ClanRole::MEMBER : ClanRole::RIGHT_HAND;
+                        $this->run($action, fn (ClanService $clans) => $clans->setRoleByAdmin($clan, $record->user, $role));
+                        Notification::make()->title($role === ClanRole::RIGHT_HAND ? 'Nommé bras droit.' : 'Rendu simple membre.')->success()->send();
+                    }),
+                Action::make('remove')
+                    ->label('Retirer du clan')
+                    ->icon(Heroicon::OutlinedUserMinus)
+                    ->color('danger')
+                    ->hidden(fn (ClanMember $record) => $record->user_id === $clan->leader_id)
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (ClanMember $record) => "Retirer {$record->user->display_name} du clan")
+                    ->modalDescription('Même s\'il vient d\'arriver. Ses parties de clan demandées sont oubliées, celles qu\'il a commencées ne comptent plus pour le clan. Ses statistiques de la période restent. Une notification de l\'équipe le prévient.')
+                    ->modalSubmitActionLabel('Retirer')
+                    ->action(function (ClanMember $record, Action $action) use ($clan): void {
+                        $this->run($action, fn (ClanService $clans) => $clans->removeMemberByAdmin($clan, $record->user));
+                        Notification::make()->title('Membre retiré du clan.')->success()->send();
+                    }),
             ]);
+    }
+
+    // a refusal of the service (ClanException): told, the action stopped
+    private function run(Action $action, callable $change): void
+    {
+        try {
+            $change(app(ClanService::class));
+        } catch (ClanException $e) {
+            Notification::make()->title($e->getMessage())->danger()->send();
+            $action->halt();
+        }
     }
 }

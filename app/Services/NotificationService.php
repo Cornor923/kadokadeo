@@ -7,6 +7,7 @@ use App\Enums\NotificationType;
 use App\Enums\UserPreference;
 use App\Events\NotificationReceived;
 use App\Events\UnreadCountsChanged;
+use App\Models\Clan;
 use App\Models\ClanApplication;
 use App\Models\ClanMember;
 use App\Models\RunComment;
@@ -19,8 +20,8 @@ use Illuminate\Database\Eloquent\Builder;
 // The notifications of the players, next to their private messages (the tab « Notifications »), sent at once by the
 // realtime (App\Events\NotificationReceived): the comments on their replays and the answers to their comments (each one
 // a preference of the player, App\Enums\UserPreference), the likes of a comment in one notification (it comes back on
-// top, unread, at each like), the applications to their clan (leader and right hands) and their own one answered, a skin
-// of their name received. Never for what the player did himself. Deleted by the player, or two months after their last
+// top, unread, at each like), the applications to their clan (leader and right hands) and their own one answered, put in
+// a clan or taken out of it by the admin, a skin of their name received. Never for what the player did himself. Deleted by the player, or two months after their last
 // change (UserNotification).
 class NotificationService
 {
@@ -138,6 +139,17 @@ class NotificationService
     public function clanRefused(ClanApplication $application, User $manager): void
     {
         $this->notify($application->user_id, NotificationType::CLAN_REFUSED, $manager->id, ['clan_id' => $application->clan_id]);
+    }
+
+    // put in a clan or taken out of it by the admin: from the team (no actor), not from the admin who did it
+    public function clanAdded(User $user, Clan $clan): void
+    {
+        $this->notify($user->id, NotificationType::CLAN_ADDED, null, ['clan_id' => $clan->id]);
+    }
+
+    public function clanRemoved(User $user, Clan $clan): void
+    {
+        $this->notify($user->id, NotificationType::CLAN_REMOVED, null, ['clan_id' => $clan->id]);
     }
 
     // a skin of his name given by an achievement or an admin (not which one)

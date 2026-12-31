@@ -96,6 +96,11 @@
     "application_cannot_cancel": "This application cannot be cancelled.",
     "application_already_handled": "This application has already been handled.",
     "player_in_a_clan": "This player is already in a clan.",
+    "admin": {
+      "player_in_a_clan": ":name is already in a clan.",
+      "not_a_member": ":name is not in this clan.",
+      "too_many_members": "A clan cannot have more than :max members (« Clans > Paramètres »)."
+    },
     "not_in_a_clan": "You are not in a clan.",
     "name_new_leader_first": "You must name a new clan leader first.",
     "leave_next_period": "You joined this clan during this period: you can leave it from the next period on.",

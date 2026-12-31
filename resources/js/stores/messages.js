@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 
 import { textWithName } from '@/composables/helpers'
 import { useApi } from '@/composables/useApi'
-import { notificationLink, notificationText } from '@/composables/useNotifications'
+import { CLAN_CHANGING_NOTIFICATIONS, notificationLink, notificationText } from '@/composables/useNotifications'
 import { onRealtimeReconnect, refetchSoon, useChannel, usePolling, userChannel } from '@/composables/useRealtime'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -50,8 +50,8 @@ export const useMessagesStore = defineStore('messages', () => {
     'notification.received': (e) => {
       setCounts(e.unread)
       toastStore.show({ title: t('notifications.toast_title'), text: notificationText(e.notification), to: notificationLink(e.notification) ?? { name: 'messages.notifications' } })
-      // his application answered: the menus show his clan, or no longer his application
-      if (e.notification.type === 'clan_accepted' || e.notification.type === 'clan_refused') {
+      // his application answered, or the admin changed his clan: the menus show his clan, or no longer his application
+      if (CLAN_CHANGING_NOTIFICATIONS.includes(e.notification.type)) {
         useClanStore().reload()
       }
     },

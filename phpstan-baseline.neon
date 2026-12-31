@@ -301,12 +301,6 @@ parameters:
 			path: app/Http/Controllers/Api/ClanController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\ClanMember\:\:\$user\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/ClanController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\ClanWar\:\:\$clan\.$#'
 			identifier: property.notFound
 			count: 1
@@ -350,12 +344,6 @@ parameters:
 
 		-
 			message: '#^Relation ''steps'' is not found in App\\Models\\ClanMission model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Api/ClanController.php
-
-		-
-			message: '#^Relation ''user'' is not found in App\\Models\\ClanMember model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Api/ClanController.php
@@ -698,12 +686,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\ClanAttackResource\:\:\$reserved_by_user_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ClanAttackResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$clanMember\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Resources/ClanAttackResource.php

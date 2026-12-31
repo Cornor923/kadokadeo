@@ -370,11 +370,20 @@ class ClanService
             $this->assertLeader($leader, $clan);
             $this->assertMember($member, $clan);
 
-            $clan->update(['leader_id' => $member->id]);
-            $clan->members()->where('user_id', $member->id)->update(['role' => ClanRole::MEMBER]);
-            $clan->members()->where('user_id', $leader->id)->update(['role' => ClanRole::RIGHT_HAND]);
-            Realtime::send(new ClanUpdated($clan->id, [ClanUpdated::MEMBERS]));
+            $this->giveLeadership($clan, $member);
         });
+    }
+
+    // the clan locked: the new leader a plain member (his stored role not read meanwhile), the former one a right hand
+    private function giveLeadership(Clan $clan, User $member): void
+    {
+        $former = $clan->leader_id;
+        $clan->update(['leader_id' => $member->id]);
+        $clan->members()->where('user_id', $member->id)->update(['role' => ClanRole::MEMBER]);
+        if ($former !== null && $former !== $member->id) {
+            $clan->members()->where('user_id', $former)->update(['role' => ClanRole::RIGHT_HAND]);
+        }
+        Realtime::send(new ClanUpdated($clan->id, [ClanUpdated::MEMBERS]));
     }
 
     // the clan read again and locked, then the rows of these members (in the order of their ids, as everywhere)
@@ -402,6 +411,11 @@ class ClanService
     public function setRole(User $manager, Clan $clan, User $member, ClanRole $role): void
     {
         $this->assertManager($manager, $clan);
+        $this->changeRole($clan, $member, $role);
+    }
+
+    private function changeRole(Clan $clan, User $member, ClanRole $role): void
+    {
         if ($role === ClanRole::LEADER) {
             throw new ClanException(__('server.clans.use_name_leader'));
         }
@@ -477,6 +491,111 @@ class ClanService
         // (sent first: the members see their clan is gone)
         Realtime::send(new ClanUpdated($clan->id, [ClanUpdated::MEMBERS]));
         $clan->delete();
+    }
+
+    // ---------------------------------------------------------------- the admin (« Clans > Clans »), clans on or off
+
+    // free; its leader a player without a clan, whose applications are cancelled and paid back
+    public function createByAdmin(User $leader, string $name, ?string $description, bool $isRecruiting): Clan
+    {
+        return DB::transaction(function () use ($leader, $name, $description, $isRecruiting) {
+            $leader = $this->lockPlayerWithoutClan($leader);
+            $clan = $this->createClanRow([
+                'name' => $name,
+                'description' => $description,
+                'leader_id' => $leader->id,
+                'is_recruiting' => $isRecruiting,
+            ]);
+            $this->joinByAdmin($clan, $leader);
+
+            return $clan;
+        });
+    }
+
+    // players without a clan, all or none, within ClanSettings::$max_members; not new members (they can leave or be
+    // excluded at once: the admin put them there)
+    /**
+     * @param  iterable<User>  $players
+     */
+    public function addMembersByAdmin(Clan $clan, iterable $players): void
+    {
+        DB::transaction(function () use ($clan, $players) {
+            $clan = Clan::query()->lockForUpdate()->find($clan->id) ?? throw new ClanException(__('server.clans.gone'));
+            $players = collect($players)->unique('id')->sortBy('id');
+            $max = app(ClanSettings::class)->max_members;
+            if ($clan->members()->count() + $players->count() > $max) {
+                throw new ClanException(__('server.clans.admin.too_many_members', ['max' => $max]));
+            }
+
+            foreach ($players as $player) {
+                $this->joinByAdmin($clan, $this->lockPlayerWithoutClan($player));
+            }
+            Realtime::send(new ClanUpdated($clan->id, [ClanUpdated::MEMBERS]));
+        });
+    }
+
+    // even a new member; never the leader (another one named first)
+    public function removeMemberByAdmin(Clan $clan, User $member): void
+    {
+        DB::transaction(function () use ($clan, $member) {
+            $clan = $this->lockClan($clan, [$member->id]);
+            if ($member->id === $clan->leader_id) {
+                throw new ClanException(__('server.clans.cannot_kick_leader'));
+            }
+            $this->assertMemberForAdmin($member, $clan);
+
+            $clan->members()->where('user_id', $member->id)->delete();
+            $this->forgetClanActions($member, $clan);
+            $this->notifications->clanRemoved($member, $clan);
+            // (the removed one too, his pages still listen to the clan)
+            Realtime::send(new ClanUpdated($clan->id, [ClanUpdated::MEMBERS]));
+        });
+    }
+
+    // a member of the clan; the former leader becomes a right hand, as when a leader gives the leadership
+    public function setLeaderByAdmin(Clan $clan, User $member): void
+    {
+        DB::transaction(function () use ($clan, $member) {
+            $clan = $this->lockClan($clan, array_values(array_filter([$clan->leader_id, $member->id])));
+            $this->assertMemberForAdmin($member, $clan);
+            if ($clan->leader_id === $member->id) {
+                return;
+            }
+
+            $this->giveLeadership($clan, $member);
+        });
+    }
+
+    // "Bras droit" or member
+    public function setRoleByAdmin(Clan $clan, User $member, ClanRole $role): void
+    {
+        $this->assertMemberForAdmin($member, $clan);
+        $this->changeRole($clan, $member, $role);
+    }
+
+    // the player read again and locked, out of every clan
+    private function lockPlayerWithoutClan(User $player): User
+    {
+        $player = User::query()->lockForUpdate()->findOrFail($player->id);
+        if ($this->clanOf($player)) {
+            throw new ClanException(__('server.clans.admin.player_in_a_clan', ['name' => $player->display_name]));
+        }
+
+        return $player;
+    }
+
+    private function joinByAdmin(Clan $clan, User $player): void
+    {
+        $clan->members()->create(['user_id' => $player->id]);
+        $this->closeApplications(ClanApplication::query()->where('user_id', $player->id), ClanApplication::CANCELLED);
+        $this->notifications->clanAdded($player, $clan);
+    }
+
+    private function assertMemberForAdmin(User $member, Clan $clan): void
+    {
+        if (!$this->isMember($member, $clan)) {
+            throw new ClanException(__('server.clans.admin.not_a_member', ['name' => $member->display_name]));
+        }
     }
 
     // the clan runs he asked for but did not begin: a new one replaces them (he chose another game, left the page...)

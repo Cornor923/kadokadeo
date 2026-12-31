@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Clans;
 
 use App\Filament\Clusters\ClansCluster;
+use App\Filament\Resources\Clans\Pages\CreateClan;
 use App\Filament\Resources\Clans\Pages\EditClan;
 use App\Filament\Resources\Clans\Pages\ListClans;
 use App\Filament\Resources\Clans\RelationManagers\BonusesRelationManager;
@@ -56,6 +57,7 @@ class ClanResource extends Resource
     {
         return [
             'index' => ListClans::route('/'),
+            'create' => CreateClan::route('/create'),
             'edit' => EditClan::route('/{record}/edit'),
         ];
     }

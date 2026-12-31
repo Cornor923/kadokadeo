@@ -4,6 +4,9 @@ import { t } from '@/i18n'
 import { useApi } from './useApi'
 import { usePaginatedList } from './usePaginatedList'
 
+// the notifications that change the clan of the player, or his application: the menus and the page of the clan reload
+export const CLAN_CHANGING_NOTIFICATIONS = ['clan_accepted', 'clan_refused', 'clan_added', 'clan_removed']
+
 // the text and the link of a notification of the player (App\Http\Resources\UserNotificationResource), in the tab
 // « Notifications » and in the toasts (components/TextWithNames.vue)
 export function notificationText(notification) {
@@ -27,6 +30,10 @@ export function notificationText(notification) {
       return t('notifications.clan_accepted', { clan: notification.clan?.name ?? '' })
     case 'clan_refused':
       return t('notifications.clan_refused', { clan: notification.clan?.name ?? '' })
+    case 'clan_added':
+      return t('notifications.clan_added', { clan: notification.clan?.name ?? '' })
+    case 'clan_removed':
+      return t('notifications.clan_removed', { clan: notification.clan?.name ?? '' })
     case 'skin_received':
       return notification.skin ? t('notifications.skin_received', { skin: t(`skin.${notification.skin}`) }) : t('notifications.new')
     default:
@@ -44,6 +51,8 @@ export function notificationLink(notification) {
       return notification.clan ? { name: 'clans.manage', params: { id: notification.clan.id } } : null
     case 'clan_accepted':
     case 'clan_refused':
+    case 'clan_added':
+    case 'clan_removed':
       return notification.clan ? { name: 'clans.show', params: { id: notification.clan.id } } : null
     case 'skin_received':
       return { name: 'kado.skins' }

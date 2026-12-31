@@ -100,6 +100,8 @@
     "clan_application": "{actor} demande à rejoindre votre clan {clan}.",
     "clan_accepted": "Vous avez été accepté dans le clan {clan} !",
     "clan_refused": "Votre candidature au clan {clan} a été refusée : vos points Kado vous ont été rendus.",
+    "clan_added": "L'équipe de KadoKado vous a ajouté au clan {clan} !",
+    "clan_removed": "L'équipe de KadoKado vous a retiré du clan {clan}.",
     "skin_received": "Vous avez reçu un nouveau skin de pseudo : {skin} !",
     "new": "Nouvelle notification.",
     "toast_title": "Notification",

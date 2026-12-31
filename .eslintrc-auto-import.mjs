@@ -1,5 +1,6 @@
 export default {
   "globals": {
+    "CLAN_CHANGING_NOTIFICATIONS": true,
     "Component": true,
     "ComponentPublicInstance": true,
     "ComputedRef": true,

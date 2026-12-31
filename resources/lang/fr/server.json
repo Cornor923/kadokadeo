@@ -96,6 +96,11 @@
     "application_cannot_cancel": "Cette candidature ne peut pas être annulée.",
     "application_already_handled": "Cette candidature a déjà été traitée.",
     "player_in_a_clan": "Ce joueur fait déjà partie d'un clan.",
+    "admin": {
+      "player_in_a_clan": ":name fait déjà partie d'un clan.",
+      "not_a_member": ":name ne fait pas partie de ce clan.",
+      "too_many_members": "Un clan ne peut pas dépasser :max membres (« Clans > Paramètres »)."
+    },
     "not_in_a_clan": "Vous ne faites partie d'aucun clan.",
     "name_new_leader_first": "Vous devez d'abord nommer un nouveau chef de clan.",
     "leave_next_period": "Vous avez rejoint ce clan pendant cette période : vous pourrez le quitter à partir de la prochaine période.",

@@ -48,7 +48,7 @@ class ClanAttackResource extends JsonResource
             // "Je m'en occupe": only for the attacked clan
             'reserved_by' => $isDefenderClan && $this->reservedBy ? UserLightResource::make($this->reservedBy) : null,
             'reserved_at' => $isDefenderClan ? $this->reserved_at?->toIso8601String() : null,
-            'reserved_by_me' => $isDefenderClan && $this->reserved_by_user_id === $user?->id,
+            'reserved_by_me' => $isDefenderClan && $this->reserved_by_user_id === $user->id,
             'can_reserve' => $isActive && $isDefenderClan,
             'can_cancel' => $isActive && ($user?->id === $this->attacker_user_id || $isAttackerManager),
         ];

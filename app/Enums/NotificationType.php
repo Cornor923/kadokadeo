@@ -17,6 +17,10 @@ enum NotificationType: string
     case CLAN_ACCEPTED = 'clan_accepted';
     // his application refused by the leader or a right hand (his Kado points given back)
     case CLAN_REFUSED = 'clan_refused';
+    // put in a clan by the admin (a new clan he leads, or as a member)
+    case CLAN_ADDED = 'clan_added';
+    // taken out of his clan by the admin
+    case CLAN_REMOVED = 'clan_removed';
     // a skin of his name given by an achievement or an admin (App\Services\SkinService)
     case SKIN_RECEIVED = 'skin_received';
 }
