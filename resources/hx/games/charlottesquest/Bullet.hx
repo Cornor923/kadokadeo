@@ -73,12 +73,12 @@ class Bullet extends Entity {
 				}
 
 		// Trainée
-		if (trailWid > 0 && game.perf >= 0.8 && !dead()) {
+		if (trailWid > 0 && game.perf >= 0.8 && game.drawn && !dead()) {
 			var pt = getScreenPoint();
 			var s = Game.RAINBOW_SCALE;
 			pt.x = Std.int(pt.x / s);
 			pt.y = Std.int(pt.y / s);
-			game.rainbow.bitmapData.fillRect(new Rectangle(pt.x, pt.y, trailWid, trailWid), Color.addAlphaF(color));
+			game.rainbow.dot(pt.x, pt.y, trailWid, color);
 		}
 	}
 }
