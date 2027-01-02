@@ -335,9 +335,9 @@ class Player extends Entity {
 				m.translate(pt.x, pt.y);
 				var ct = new ColorTransform();
 				ct.alphaMultiplier = s / 5;
-				game.rainbow.bitmapData.draw(rainbowMC, m, ct);
+				game.rainbow.stamp(rainbowMC, m, ct);
 			} else if (s >= 1) {
-				game.rainbow.bitmapData.fillRect(new Rectangle(pt.x, pt.y, 2, 2), s == 1 ? 0xffFF80FF : 0xffFFAE40);
+				game.rainbow.dot(pt.x, pt.y, 2, s == 1 ? 0xFF80FF : 0xFFAE40);
 			}
 		}
 	}

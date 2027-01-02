@@ -36,7 +36,6 @@ class Game extends Sprite implements kado.GameInterface {
 	static inline var SCROLL_SPEED_LEAGUE = 16; // x10
 	public static inline var RAINBOW_SCALE = 6;
 
-	static var RAINBOW_LOSS:ColorTransform = null;
 
 	// the depths of the original (uniq++: 0 to 12); uniq goes on for the ids of the entities
 	public static inline var DP_BG = 0;
@@ -87,8 +86,8 @@ class Game extends Sprite implements kado.GameInterface {
 	public static inline var FPS = 30;
 	static inline var STEPS_PER_SECOND = 32;
 	// the effects are drawn again that many steps before the frame shown: the particles, the texts and the trail of the
-	// rainbow on screen are all younger
-	static inline var SEEN_STEPS = 64;
+	// rainbow on screen are all younger (3 seconds)
+	static inline var SEEN_STEPS = 96;
 
 	public var seed:Int;
 	public var rseed:Rand;
@@ -136,7 +135,7 @@ class Game extends Sprite implements kado.GameInterface {
 	public var plasmaSettings:{dx:Float, dy:Float, w:Int, h:Int};
 	public var ptime:Int;
 
-	public var rainbow:Bitmap;
+	public var rainbow:Trail;
 
 	public var mouseControls:Bool;
 	public var cursor:Sprite;
@@ -400,9 +399,8 @@ class Game extends Sprite implements kado.GameInterface {
 		// (the plasma of the shop: LvUP)
 
 		// Arc en ciel
-		RAINBOW_LOSS = Color.getColorizeCT(0x0, 0.01);
 		var s = RAINBOW_SCALE;
-		rainbow = new Bitmap(new BitmapData(Math.ceil(WID / s), Math.ceil(HEI / s), true, 0x0));
+		rainbow = new Trail(Math.ceil(WID / s), Math.ceil(HEI / s));
 		sdm.add(rainbow, DP_FX);
 		rainbow.scaleX = rainbow.scaleY = s;
 		rainbow.blendMode = BlendMode.ADD;
@@ -968,8 +966,7 @@ class Game extends Sprite implements kado.GameInterface {
 	// the effects are drawn again after steps nobody saw: the rooms as they are now, the trail of the rainbow from nothing
 	function drawLate() {
 		Room.drawLateAll();
-		var bd = rainbow.bitmapData;
-		bd.fillRect(bd.rect, 0x0);
+		rainbow.clear();
 	}
 
 	// a touch screen: the joystick presses the arrows (8 directions)
@@ -1166,10 +1163,7 @@ class Game extends Sprite implements kado.GameInterface {
 						rainbow.visible = true;
 					rainbow.x = viewport.x;
 					rainbow.y = viewport.y;
-					var bd = rainbow.bitmapData;
-					if (absoluteTime % 2 == 0)
-						bd.applyFilter(bd, bd.rect, new Point(0, 0), new BlurFilter(2, 2));
-					bd.colorTransform(bd.rect, RAINBOW_LOSS);
+					rainbow.step(absoluteTime % 2 == 0);
 				}
 			} else if (rainbow.visible)
 				rainbow.visible = false;
@@ -1195,6 +1189,7 @@ class Game extends Sprite implements kado.GameInterface {
 		for (p in popCache)
 			p.bd.dispose();
 		popCache = new Map();
+		rainbow.dispose();
 		resetStatics();
 		node.mask = null;
 		if (gameMask.parent != null)
@@ -1240,6 +1235,7 @@ class Game extends Sprite implements kado.GameInterface {
 		flts.push(new DropShadowFilter(6, -90, 0x0, 0.6, 8, 8, 1, 1, true));
 		flts.push(new DropShadowFilter(12, 90, 0x0, 0.2, 8, 8, 1));
 		flts.push(new ColorMatrixFilter());
+		flts.push(rainbow.fade);
 		var filters:Array<Dynamic> = [];
 		for (f in flts) {
 			var p = f.toPixi();
