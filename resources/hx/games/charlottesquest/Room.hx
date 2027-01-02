@@ -29,7 +29,21 @@ class Room {
 	public static var CHEI = Std.int(Game.HEI / GRID);
 	public static var PERLIN:BitmapData;
 
+	// The pictures of a room are drawn two rooms ahead, each step in several parts, one per frame: a step drawn at once
+	// froze the game for 15 to 40 ms at each new room
+	static var JOBS:Array<Void->Void> = [];
+	static inline var WALLS_PER_JOB = 50;
+	static inline var BRICKS_PER_JOB = 8;
+
+	static function runJobs(?all = false) {
+		if (JOBS.length > 0)
+			do
+				JOBS.shift()()
+			while (all && JOBS.length > 0);
+	}
+
 	public static function reset() {
+		JOBS = [];
 		ALL = [];
 		ATTACHED = [];
 		DISTANCE = 0;
@@ -63,6 +77,9 @@ class Room {
 	var extraCache:RandList<{a:String, f:Int}>;
 	var drawCont:Sprite;
 	var drawStep:Int;
+	// (Game.drawn) the first step of draw not drawn yet, and what was to be drawn over its pictures meanwhile
+	var lateStep:Int = -1;
+	var lateDraws:Array<Void->Void> = [];
 	var addList:Array<DisplayObject>;
 
 	public var seed:Int;
@@ -341,8 +358,74 @@ class Room {
 		return Type.enumIndex(theme) == Type.enumIndex(t);
 	}
 
+	// one step of the room: its pictures (when they are seen), then its enemies
 	function draw() {
-		var pt0 = new Point(0, 0);
+		if (game.drawn)
+			drawPictures(drawStep);
+		else if (lateStep < 0)
+			lateStep = drawStep;
+
+		if (drawStep >= 4)
+			ready = true;
+
+		if (drawStep == 0)
+			game.populateRoom(this);
+
+		drawStep++;
+	}
+
+	// what is drawn over the pictures of the room (the splashes, the open chests): kept for later while they are not drawn
+	public function drawOver(f:Void->Void) {
+		if (game.drawn) {
+			// (after the parts of the pictures still to draw)
+			if (JOBS.length > 0)
+				JOBS.push(f);
+			else
+				f();
+		} else if (!KadoKadeoManager.kkm.headless)
+			lateDraws.push(f);
+	}
+
+	// (Game.drawLate) the steps skipped are drawn: each one starts its own random again (rseed), the same pictures as if
+	// they had been drawn in time
+	public static function drawLateAll() {
+		runJobs(true);
+		for (r in ATTACHED) {
+			if (r.lateStep >= 0)
+				for (s in r.lateStep...r.drawStep)
+					r.drawPictures(s);
+			runJobs(true);
+			r.lateStep = -1;
+			for (f in r.lateDraws)
+				f();
+			r.lateDraws = [];
+		}
+	}
+
+	// the objects of `cont` drawn in the picture, `n` per job, in their order
+	static function drawParts(bd:BitmapData, cont:Sprite, n:Int) {
+		var m = new Matrix();
+		m.translate(PADDING, PADDING);
+		var all = cont.children.copy();
+		var i = 0;
+		while (i < all.length) {
+			var part = all.slice(i, i + n);
+			i += n;
+			JOBS.push(function() {
+				var c = new Sprite();
+				for (o in part)
+					c.addChild(o);
+				bd.draw(c, m);
+				releaseClips(c);
+			});
+		}
+	}
+
+	static function filterPicture(bd:BitmapData, f:BitmapFilter) {
+		JOBS.push(() -> bd.applyFilter(bd, bd.rect, new Point(0, 0), f));
+	}
+
+	function drawPictures(drawStep:Int) {
 
 		// (a new one at each step, like the original: the previous one freed)
 		var old = splashes.bitmapData;
@@ -404,13 +487,10 @@ class Room {
 		if (drawStep == 4) {
 			bg.bitmapData = picture();
 			var bd = bg.bitmapData;
-			var m = new Matrix();
-			m.translate(PADDING, PADDING);
 			// (stage.quality LOW while drawing: the bricks of the sheet are drawn smoothed)
-			bd.draw(drawCont, m);
-			releaseClips(drawCont);
-			bd.applyFilter(bd, bd.rect, pt0, Color.getContrastFilter(-0.5));
-			bd.applyFilter(bd, bd.rect, pt0, Color.getColorizeMatrixFilter(game.bgColor, 0.75, 0.25));
+			drawParts(bd, drawCont, BRICKS_PER_JOB);
+			filterPicture(bd, Color.getContrastFilter(-0.5));
+			filterPicture(bd, Color.getColorizeMatrixFilter(game.bgColor, 0.75, 0.25));
 			// (the clouds of the arrival: LvUP)
 		}
 
@@ -524,26 +604,23 @@ class Room {
 				drawCont.addChild(addList.splice(rseed.random(addList.length), 1)[0]);
 			walls.bitmapData = picture();
 			var bd = walls.bitmapData;
-			var m = new Matrix();
-			m.translate(PADDING, PADDING);
-			bd.draw(drawCont, m);
-			releaseClips(drawCont);
+			drawParts(bd, drawCont, WALLS_PER_JOB);
 
 			switch (theme) {
 				case Castle1, Castle2:
-					bd.applyFilter(bd, bd.rect, pt0, new GlowFilter(0x000000, 0.7, 32, 32, 2, 2));
+					filterPicture(bd, new GlowFilter(0x000000, 0.7, 32, 32, 2, 2));
 				case Castle3:
-					bd.applyFilter(bd, bd.rect, pt0, new DropShadowFilter(3, 90, 0x535A25, 0.8, 4, 2, 2, 1, true));
-					bd.applyFilter(bd, bd.rect, pt0, new DropShadowFilter(1, -90, 0x96A82F, 0.7, 2, 2, 3));
-					bd.applyFilter(bd, bd.rect, pt0, new GlowFilter(0x000000, 0.7, 32, 32, 2, 2));
+					filterPicture(bd, new DropShadowFilter(3, 90, 0x535A25, 0.8, 4, 2, 2, 1, true));
+					filterPicture(bd, new DropShadowFilter(1, -90, 0x96A82F, 0.7, 2, 2, 3));
+					filterPicture(bd, new GlowFilter(0x000000, 0.7, 32, 32, 2, 2));
 				case Bubbles1, Bubbles2:
-					bd.applyFilter(bd, bd.rect, pt0, new GlowFilter(0x0, 0.8, 4, 4, 1, 2));
-					bd.applyFilter(bd, bd.rect, pt0, new GlowFilter(0x0, 0.8, 32, 32, 1, 2));
-					bd.applyFilter(bd, bd.rect, pt0, new GlowFilter(0x472E5C, 0.8, 16, 16, 1, 2, true));
-					bd.applyFilter(bd, bd.rect, pt0, new DropShadowFilter(10, 90, 0x181B30, 0.4, 32, 32, 1));
+					filterPicture(bd, new GlowFilter(0x0, 0.8, 4, 4, 1, 2));
+					filterPicture(bd, new GlowFilter(0x0, 0.8, 32, 32, 1, 2));
+					filterPicture(bd, new GlowFilter(0x472E5C, 0.8, 16, 16, 1, 2, true));
+					filterPicture(bd, new DropShadowFilter(10, 90, 0x181B30, 0.4, 32, 32, 1));
 			}
 
-			bd.applyFilter(bd, bd.rect, pt0, Color.getColorizeMatrixFilter(game.bgColor, 0.2, 0.8));
+			filterPicture(bd, Color.getColorizeMatrixFilter(game.bgColor, 0.2, 0.8));
 		}
 
 		if (drawStep == 4) {
@@ -553,14 +630,6 @@ class Room {
 
 			// (the shop and the alarm clock: LvUP)
 		}
-
-		if (drawStep >= 4)
-			ready = true;
-
-		if (drawStep == 0)
-			game.populateRoom(this);
-
-		drawStep++;
 	}
 
 	public function getDuration() { // en secondes
@@ -584,6 +653,7 @@ class Room {
 	}
 
 	public static inline function updateAll() {
+		runJobs();
 		for (r in ATTACHED)
 			if (r.update())
 				break;

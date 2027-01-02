@@ -318,7 +318,7 @@ class Player extends Entity {
 	}
 
 	public inline function rainbowTail() {
-		if (game.perf >= 0.7) {
+		if (game.perf >= 0.7 && game.drawn) {
 			var s = build.speed;
 			if (hasCD("uber"))
 				s = 8;
