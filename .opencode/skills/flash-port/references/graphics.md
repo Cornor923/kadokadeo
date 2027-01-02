@@ -213,6 +213,10 @@ Look at the pages (and show them to the user) before saying the graphics are rig
   glow, a box blur of the alpha drawn under the clip; PIXI blends sprites, not containers: `add` is given to every picture inside). Baking a glow in each part
   would draw outlines inside the picture. A `lighten` layer inside a FLAT image: `SWF.lighten = True` (swfrender
   draws it normally otherwise, as the renders made before it did).
+- Particles with a filter that never changes (AS3 games: sparks with a `GlowFilter`, smokes with a `BlurFilter`): each one
+  costs 1 to 4 render passes per display, by dozens they slow weak GPUs down. `mt.deepnight.Particle.bake(key, draw,
+  opacity)` draws it once with its filters (`arkadeo.BakedPictures`) and shares the picture: the random opacity goes to
+  `opacity`, a random size is rounded and put in the key (Fafi 360: 67 passes per display down to 16).
 - Pixel art in Flash's "low" quality (Judo Commando: `root._quality = "low"`, bitmaps never smoothed): FFDec draws
   bitmap fills without smoothing at any zoom, so export the shapes at the zoom of the textures (`-zoom 2`, 2 px per
   Flash pixel), load them with `SWF.nearest = True` (nearest sampling instead of bicubic) and set

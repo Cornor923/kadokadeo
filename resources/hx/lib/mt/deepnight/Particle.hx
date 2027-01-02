@@ -128,6 +128,21 @@ class Particle extends arkadeo.Sprite {
 		drawBox(w, w, col, a);
 	}
 
+	// the drawing and the filters made by `draw`, drawn once for all the particles of the same key (arkadeo.BakedPictures: no
+	// filter pass per particle), shown with the opacity `opacity`. What changes from one particle to another stays out of
+	// `draw`, or goes into the key
+	public function bake(key:String, draw:Void->Void, ?opacity = 1.0) {
+		if (!arkadeo.BakedPictures.has(key)) {
+			draw();
+			arkadeo.BakedPictures.add(key, this);
+			graphics.clear();
+			filters = [];
+		}
+		var bmp = arkadeo.BakedPictures.get(key);
+		bmp.alpha = opacity;
+		addChild(bmp);
+	}
+
 	public inline function reset() {
 		gx = gy = dx = dy = dr = 0;
 		frictX = frictY = 1;

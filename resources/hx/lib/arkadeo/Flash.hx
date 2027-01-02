@@ -40,6 +40,7 @@ class Flash {
 		BlurFilter.forceQuality = 2;
 		GlowFilter.style = FLASH;
 		FlashGlow.maxStageScale = 1;
+		BakedPictures.clear();
 		BitmapData.gpuScaleMode = 1;
 		BitmapData.perlinFractal = false;
 		MovieClip.all = [];

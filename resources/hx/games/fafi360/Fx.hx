@@ -6,7 +6,8 @@ import mt.deepnight.Lib;
 import mt.deepnight.Color;
 
 // The effects: their random is the random of the effects (Seed.*Vfx), they never change the game. The effects of the
-// LvUP terrains (snow, water) and the debug markers of the original are not ported.
+// LvUP terrains (snow, water) and the debug markers of the original are not ported. The particles that come by dozens are
+// drawn once with their filters (Particle.bake), their sizes rounded to share their pictures.
 class Fx {
 	var game		: Game;
 
@@ -27,11 +28,15 @@ class Fx {
 
 	public function smoke(x:Float,y:Float) {
 		var p = new Particle(x+rnd(0,7,true), y-rnd(0,2));
-		p.drawBox(rnd(3,6),rnd(3,6), 0xDCDFA2, rnd(0.3, 0.8));
+		var w = Math.round(rnd(3,6));
+		var h = Math.round(rnd(3,6));
+		p.bake("smoke"+w+"x"+h, function() {
+			p.drawBox(w,h, 0xDCDFA2, 0.8);
+			p.filters = [ new BlurFilter(8,8) ];
+		}, rnd(0.3, 0.8)/0.8);
 		p.reset();
 		p.dr = rnd(5,10,true);
 		p.gy = -rnd(0.01, 0.06);
-		p.filters = [ new BlurFilter(8,8) ];
 		p.life = rnd(3,10);
 		register(p, BlendMode.NORMAL, true);
 	}
@@ -75,18 +80,18 @@ class Fx {
 		}
 	}
 
-	public function pick(x,y, col) {
+	public function pick(x,y, col:Int) {
 		for(i in 0...8) {
 			var p = new Particle(x+rnd(0,6,true), y+rnd(0,4,true));
 			p.reset();
-			p.drawBox(1,1,col, rnd(0.6, 1));
+			p.bake("pick"+col, function() {
+				p.drawBox(1,1, col);
+				p.filters = [ new GlowFilter(col, 0.8, 8,8,8) ];
+			}, rnd(0.6, 1));
 			p.dy = -rnd(2,4);
 			//p.gy = -rnd(0.02, 0.06);
 			p.frictY = 0.94;
 			p.life = rnd(10,20);
-			p.filters = [
-				new GlowFilter(col, 0.8, 8,8,8),
-			];
 			register(p);
 		}
 	}
@@ -132,10 +137,12 @@ class Fx {
 
 		var p = new Particle(x+rnd(0,4,true), y-rnd(0,7));
 		p.reset();
-		p.drawBox(1,1, 0xFFFF00, rnd(0.1,0.6));
+		p.bake("spark", function() {
+			p.drawBox(1,1, 0xFFFF00, 0.6);
+			p.filters = [ new GlowFilter(0xFFCC00, 1, 4,4,3) ];
+		}, rnd(0.1,0.6)/0.6);
 		p.dy = -0.6;
 		p.frictY = 0.97;
-		p.filters = [ new GlowFilter(0xFFCC00, 1, 4,4,3) ];
 		register(p);
 	}
 
@@ -257,14 +264,16 @@ class Fx {
 		for(i in 0...18) {
 			var p = new Particle(e.xx,e.yy);
 			p.reset();
-			p.drawBox(5,5, 0xDCDFA2, rnd(0.3, 0.6));
+			p.bake("airGrab", function() {
+				p.drawBox(5,5, 0xDCDFA2, 0.6);
+				p.filters = [ new BlurFilter(2,2) ];
+			}, rnd(0.3, 0.6)/0.6);
 			var a = rnd(0,6.28);
 			var s = rnd(3,5);
 			p.dx = Math.cos(a)*s;
 			p.dy = Math.sin(a)*s*0.6;
 			p.frictX = p.frictY = 0.9;
 			p.life = rnd(30,40);
-			p.filters = [ new BlurFilter(2,2) ];
 			register(p, BlendMode.NORMAL, true);
 		}
 	}
@@ -365,10 +374,12 @@ class Fx {
 
 		var p = new Particle(b.spr.x, b.spr.y);
 		p.reset();
-		p.graphics.beginFill(0xFFFF80, alpha*0.1);
-		p.graphics.drawCircle(0, -4, fafi360.en.Ball.RADIUS);
+		p.bake("ballTrail", function() {
+			p.graphics.beginFill(0xFFFF80, 0.1);
+			p.graphics.drawCircle(0, -4, fafi360.en.Ball.RADIUS);
+			p.filters = [ new BlurFilter(8,8) ];
+		}, alpha);
 		p.ds = -0.03;
-		p.filters = [new BlurFilter(8,8)];
 		p.life = 15;
 		register(p);
 	}
@@ -377,8 +388,10 @@ class Fx {
 		for(i in 0...(game.lowq ? 2 : 5)) {
 			var p = new Particle(b.spr.x+rnd(0,5,true), b.spr.y-3+rnd(0,5,true));
 			p.reset();
-			p.drawBox(1,1, 0xFFFF00, rnd(0.1, 0.5));
-			p.filters = [  new GlowFilter(0xEE40DD,1, 4,4,10) ];
+			p.bake("fire", function() {
+				p.drawBox(1,1, 0xFFFF00, 0.5);
+				p.filters = [ new GlowFilter(0xEE40DD,1, 4,4,10) ];
+			}, rnd(0.1, 0.5)/0.5);
 			p.life = 15;
 			p.gy = 0.1;
 			p.groundY = p.y+b.z;
@@ -411,7 +424,12 @@ class Fx {
 		for(i in 0...(game.lowq ? 5 : 14)) {
 			var p = new Particle(x+rnd(0,5,true), y+rnd(0,5,true)-4);
 			p.reset();
-			p.drawBox(rnd(2,7),1, 0xFFFF80, rnd(0.3,0.6));
+			// (by half pixels: the pixels of the screen)
+			var w = Math.round(rnd(2,7)*2)*0.5;
+			p.bake("slash"+w, function() {
+				p.drawBox(w,1, 0xFFFF80, 0.6);
+				p.filters = [ new GlowFilter(0xFFAC00,0.9, 8,8,3) ];
+			}, rnd(0.3,0.6)/0.6);
 			p.rotation = MLib.toDeg(a);
 			var s = i%4==0 ? rnd(0.5,1) : rnd(5, 7);
 			//var a2 = i%4==0 ? a+3.14 : a;
@@ -419,7 +437,6 @@ class Fx {
 			p.dx = Math.cos(a2)*s;
 			p.dy = Math.sin(a2)*s;
 			p.frictX = p.frictY = 0.92;
-			p.filters = [ new GlowFilter(0xFFAC00,0.9, 8,8,3) ];
 			p.life = rnd(1,5);
 			register(p);
 		}
