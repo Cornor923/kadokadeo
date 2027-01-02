@@ -32,6 +32,9 @@ L'orchestration globale (start/stop/frame + envoi replay) est deja geree par `re
 - Pour les controles souris, utiliser `common_haxe_avm1.MouseManager` (`getX/getY`, `isButtonDown`, `isButtonJustPressed`, `isButtonJustReleased`)
 - Si le jeu est base sur une grille, calculer la cellule depuis `MouseManager.getX/getY` dans `update()` (hover derive de la position)
 
+- Un jeu qui se joue au clavier **ou** a la souris (Charlotte's Quest, touche U) appelle `replay.trackMousePosition(true / false)` quand il commence / arrete de lire la position : elle n'est enregistree que pendant ce temps (meme appel en partie et en replay)
+- Ce qui n'est que dessine (plasma, trainee, decor, particules) peut etre saute quand `KadoKadeoManager.kkm.unseenSteps()` est grand : avance rapide d'un replay, verificateur. Jamais ce que le jeu lit ni le hasard du jeu (exemple : `Game.drawn` de `resources/hx/games/charlottesquest`)
+
 ## Strategie d'integration
 
 Choisir le mode en fonction des controles du jeu:
