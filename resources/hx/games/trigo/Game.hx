@@ -32,8 +32,9 @@ enum EventType {
 //    neither;
 //  - the inputs: the CLICK of the original (fg.onClick: emitClick, the event of the block under the mouse read by
 //    getEvent in the next frame) is the left button released over the game, polled at each step of KadoKadeo, its event
-//    played in the next frame of the game; the mouse is recorded, so the event of the block under the mouse (E_Over) is
-//    made in a replay too (the original took it from the record of the replay);
+//    played in the next frame of the game with the block at the exact position of the click (MouseManager.exactClicks); the
+//    mouse is recorded, so the event of the block under the mouse (E_Over) is made in a replay too (the original took it
+//    from the record of the replay); the light of that block is put on at each display (Hover);
 //  - the random: `seed` is the gameplay random of KadoKadeo (Seed.random) instead of the mt.Rand of the seed of Arkadeo,
 //    and `fxSeed` an mt.Rand seeded from it like the original: its draws (the order the new blocks come in, the particles)
 //    are gameplay, the steps wait for every effect to end (fxm.fxs.length) while the clock runs;
@@ -152,6 +153,8 @@ class Game extends Sprite implements kado.GameInterface {
 
 	var gameRoot:ASprite;
 	var gameMask:pixi.core.graphics.Graphics;
+	// the light of the block under the mouse (none in a replay)
+	var hover:Hover;
 	var isReplay:Bool;
 	var frameAcc:Int;
 	var frameCount:Int;
@@ -180,6 +183,7 @@ class Game extends Sprite implements kado.GameInterface {
 			recordMousePosition: true,
 			recordedMouseButtons: buttons,
 		});
+		MouseManager.exactClicks = true;
 		// a live game plays MASK_RULE and records it; a replay plays the rule it recorded (none: recorded before, rule 0)
 		var replay = KadoKadeoManager.kkm.replay;
 		maskRule = replay.isPlayingReplay() ? recordedMaskRule() : MASK_RULE;
@@ -207,6 +211,10 @@ class Game extends Sprite implements kado.GameInterface {
 		gameMask.endFill();
 		mc.addChild(gameMask);
 		node.mask = gameMask;
+		if (!isReplay) {
+			hover = new Hover(this);
+			mc.addChild(hover);
+		}
 
 		// the mouse stays with the game while the button is held (Flash kept it out of the stage)
 		if (!isReplay) {
@@ -500,9 +508,7 @@ class Game extends Sprite implements kado.GameInterface {
 			case S_Play, S_FPlay:
 				if (started) {
 					// (!AKApi.isReplay(): the mouse is recorded, a replay makes these events too)
-					var b = getMouseBlock();
-					if (b != null && b.grouped && swapingBlocks > 0)
-						b = null;
+					var b = litBlockAt(mouseX, mouseY);
 					if (b != overBlock) {
 						if (b == null || overBlock == null || !b.grouped || !overBlock.grouped) {
 							emitEvent(E_Over);
@@ -662,8 +668,10 @@ class Game extends Sprite implements kado.GameInterface {
 	}
 
 	function getMouseBlock() {
-		var mx = mouseX;
-		var my = mouseY;
+		return blockAt(mouseX, mouseY);
+	}
+
+	function blockAt(mx:Float, my:Float):Null<Block> {
 		var x = Math.floor((mx - DELTA_X + BLOCK_SIZE / 2) / BLOCK_SIZE);
 		var y = Math.floor((my - DELTA_Y + BLOCK_SIZE / 2) / BLOCK_SIZE);
 
@@ -673,6 +681,23 @@ class Game extends Sprite implements kado.GameInterface {
 			return null;
 
 		return grid[x][y];
+	}
+
+	// the block lit by a mouse at (mx, my): none of a triangle while its blocks turn
+	function litBlockAt(mx:Float, my:Float):Null<Block> {
+		var b = blockAt(mx, my);
+		return b != null && b.grouped && swapingBlocks > 0 ? null : b;
+	}
+
+	// the blocks lit by the mouse where it is now (Hover: display only): the one under it, or all the blocks of the triangle
+	public function blocksUnderPointer():Iterable<Block> {
+		if (!started || (step != S_Play && step != S_FPlay))
+			return [];
+		var p = MouseManager.getPointer();
+		var b = litBlockAt(p.x, p.y);
+		if (b == null)
+			return [];
+		return b.grouped ? gblocks : [b];
 	}
 
 	public function listBlocks(id:Int) {
@@ -823,6 +848,8 @@ class Game extends Sprite implements kado.GameInterface {
 
 	// ---------------------------------------------------------------- KadoKadeo step: 5 frames of the game every 4 steps
 	public function update(delta:Float) {
+		if (hover != null)
+			hover.restore();
 		pollMouse();
 		frameAcc += 5;
 		while (frameAcc >= 4) {
@@ -935,6 +962,13 @@ class Game extends Sprite implements kado.GameInterface {
 			bd.dispose();
 		textCache = new Map();
 		resetStatics();
+		if (hover != null) {
+			hover.restore();
+			if (hover.parent != null)
+				hover.parent.removeChild(hover);
+			hover.destroy();
+			hover = null;
+		}
 		node.filters = null;
 		node.mask = null;
 		if (gameMask.parent != null)
