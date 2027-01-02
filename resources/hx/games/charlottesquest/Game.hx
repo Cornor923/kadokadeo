@@ -15,7 +15,8 @@ import kado.TouchControlsConfig;
 //    and the in-game prizes of Arkadeo (it.KPoint) are not ported: the code of the League only;
 //  - the inputs: the keys (arrows / ZQSD / WASD, Ctrl / Space to shoot, U for the mouse controls of the original) and
 //    the mouse (its position and the left button: AKApi.getCustomValue / isClicked) polled at each step of KadoKadeo
-//    and recorded; a touch screen has a joystick (8 directions, the arrows) and a button (Space);
+//    and recorded (the position only while it steers Charlotte); a touch screen has a joystick (8 directions, the
+//    arrows) and a button (Space);
 //  - the random: the seed of the game (AKApi.getSeed) is drawn from the seed of KadoKadeo, the generators of the
 //    original (mt.Rand: the game's, each room's, each entity's, each wave's) are kept on it; what only changes the look
 //    (the effects, the random frames of the animations) on the random of the effects (Seed.*Vfx);
@@ -85,6 +86,9 @@ class Game extends Sprite implements kado.GameInterface {
 	// the game runs at 30 frames/s and KadoKadeo steps it 32 times a second: 15 frames every 16 steps
 	public static inline var FPS = 30;
 	static inline var STEPS_PER_SECOND = 32;
+	// the effects are drawn again that many steps before the frame shown: the particles, the texts and the trail of the
+	// rainbow on screen are all younger
+	static inline var SEEN_STEPS = 64;
 
 	public var seed:Int;
 	public var rseed:Rand;
@@ -153,6 +157,12 @@ class Game extends Sprite implements kado.GameInterface {
 	var delayed:Array<{t:Int, cb:Void->Void}>;
 	// (OVERLAY of the plasma over the background) the filter of plasmaBg
 	var plasmaFilter:PlasmaOverlay;
+	// this step is shown, or one of the SEEN_STEPS after it is: the effects are drawn. Not the steps of a replay simulated
+	// to go to a later frame (nor any in the replay verifier): what is only drawn is skipped there, the plasma, the rainbow
+	// and the rooms took most of their time. What the game reads never depends on it
+	public var drawn(default, null):Bool;
+	// (pop) the pictures of the texts, by text and colour
+	var popCache:Map<String, {t:Dynamic, bd:BitmapData, x:Float, y:Float, w:Float, h:Float}>;
 
 	public function new(mc:ASprite, ?isReplay:Bool = false) {
 		super();
@@ -173,6 +183,8 @@ class Game extends Sprite implements kado.GameInterface {
 		});
 
 		resetStatics();
+		popCache = new Map();
+		drawn = KadoKadeoManager.kkm.unseenSteps() <= SEEN_STEPS;
 		frameAcc = FPS;
 		frameCount = 0;
 		over = false;
@@ -425,7 +437,13 @@ class Game extends Sprite implements kado.GameInterface {
 			lockControls = false;
 		}
 
-		warmShaders();
+		if (drawn) {
+			warmShaders();
+			// (the pictures of the effects, the points of the notes: made now, not at the first chest)
+			fx.warm();
+			for (v in charlottesquest.it.Score.VALUES)
+				popPicture(Std.string(v), charlottesquest.it.Score.COLOR);
+		}
 		Flash.display(this, 1);
 	}
 
@@ -444,22 +462,36 @@ class Game extends Sprite implements kado.GameInterface {
 	}
 
 	public function pop(x:Float, y:Float, str:Dynamic, ?color = 0xffffff, ?duration = 500) {
-		var tf = createField(str, true);
-		tf.textColor = color;
-		tf.x = Std.int(x - tf.textWidth * 0.5 - 2);
-		tf.y = Std.int(y - tf.textHeight * 0.5 - 1);
-		tf.filters = [new GlowFilter(0xffffff, 0.2, 10, 10, 10)];
-
-		var bmp = Lib.flatten(tf, true);
+		if (!drawn)
+			return;
+		var p = popPicture(Std.string(str), color);
+		var bmp = new Bitmap();
+		bmp.setTexture(p.t, p.bd.width, p.bd.height);
+		bmp.x = Std.int(x - p.w * 0.5 - 2) + p.x;
+		bmp.y = Std.int(y - p.h * 0.5 - 1) + p.y;
 		bmp.blendMode = BlendMode.ADD;
 		sdm.add(bmp, DP_TEXTS);
 
 		delay(function() {
 			TW.create(bmp, "alpha", 0, TEase, 500).onEnd = function() {
 				bmp.parent.removeChild(bmp);
-				bmp.bitmapData.dispose();
 			}
 		}, duration);
+	}
+
+	// (pop) the text with its glow, drawn once: the original made a field, its glow and a bitmap for each note picked up
+	function popPicture(str:String, color:Int) {
+		var key = str + "|" + color;
+		var p = popCache.get(key);
+		if (p == null) {
+			var tf = createField(str, true);
+			tf.textColor = color;
+			tf.filters = [new GlowFilter(0xffffff, 0.2, 10, 10, 10)];
+			var bmp = Lib.flatten(tf, true);
+			p = {t: bmp.bitmapData.getTexture(), bd: bmp.bitmapData, x: bmp.x, y: bmp.y, w: tf.textWidth, h: tf.textHeight};
+			popCache.set(key, p);
+		}
+		return p;
 	}
 
 	public function addScore(?from:Entity, v:Int) {
@@ -670,6 +702,8 @@ class Game extends Sprite implements kado.GameInterface {
 
 	function setMouseControls(b:Bool) {
 		mouseControls = b;
+		// (the mouse is in the replay only while it steers Charlotte)
+		KadoKadeoManager.kkm.replay.trackMousePosition(b);
 		if (skipFrames <= 0)
 			pop(viewport.x + WID * 0.5, viewport.y + 20, mouseControls ? Lang.get("MouseOn") : Lang.get("MouseOff"), 0xFFE655);
 		cursor.visible = mouseControls && !isReplay;
@@ -911,17 +945,31 @@ class Game extends Sprite implements kado.GameInterface {
 	// ---------------------------------------------------------------- KadoKadeo step: 15 frames of the game every 16 steps
 	// Shown 30/32 of a frame behind the last frame of the game (see arkadeo.Flash), ASprite interpolating between two steps
 	public function update(delta:Float) {
+		var wasDrawn = drawn;
+		drawn = KadoKadeoManager.kkm.unseenSteps() <= SEEN_STEPS;
+		if (drawn && !wasDrawn)
+			drawLate();
 		frameAcc += FPS;
 		while (frameAcc >= STEPS_PER_SECOND) {
 			frameAcc -= STEPS_PER_SECOND;
-			Flash.frameStart(this);
+			if (drawn)
+				Flash.frameStart(this);
 			MovieClip.tickAll();
 			updateGame(true);
 			Clip.runPending();
 			frameCount++;
-			Flash.frameEnd(this);
+			if (drawn)
+				Flash.frameEnd(this);
 		}
-		Flash.display(this, (frameAcc + STEPS_PER_SECOND - FPS) / STEPS_PER_SECOND);
+		if (drawn)
+			Flash.display(this, (frameAcc + STEPS_PER_SECOND - FPS) / STEPS_PER_SECOND);
+	}
+
+	// the effects are drawn again after steps nobody saw: the rooms as they are now, the trail of the rainbow from nothing
+	function drawLate() {
+		Room.drawLateAll();
+		var bd = rainbow.bitmapData;
+		bd.fillRect(bd.rect, 0x0);
 	}
 
 	// a touch screen: the joystick presses the arrows (8 directions)
@@ -1095,7 +1143,7 @@ class Game extends Sprite implements kado.GameInterface {
 			if (!ended && time % 2 == 0 && perf >= 0.9) {
 				if (plasmaAlpha < 0.4)
 					plasmaAlpha += 0.05;
-				if (rendering) {
+				if (rendering && drawn) {
 					var s = 0.4;
 					var vdx = viewport.x * 0.05;
 					var vdy = viewport.y * 0.05;
@@ -1113,7 +1161,7 @@ class Game extends Sprite implements kado.GameInterface {
 
 			// Arc en ciel
 			if (perf >= 0.7) {
-				if (rendering) {
+				if (rendering && drawn) {
 					if (!rainbow.visible)
 						rainbow.visible = true;
 					rainbow.x = viewport.x;
@@ -1144,6 +1192,9 @@ class Game extends Sprite implements kado.GameInterface {
 			onPointerDown = null;
 		}
 		Particle.clearAll();
+		for (p in popCache)
+			p.bd.dispose();
+		popCache = new Map();
 		resetStatics();
 		node.mask = null;
 		if (gameMask.parent != null)

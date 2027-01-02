@@ -1,7 +1,8 @@
 package charlottesquest.it;
 
 class Score extends Item {
-	static var VALUES = [10, 50, 250];
+	public static var VALUES = [10, 50, 250];
+	public static inline var COLOR = 0xBCF807;
 
 	var value:Int;
 
@@ -11,7 +12,7 @@ class Score extends Item {
 		radius = 25;
 		copyPos(e);
 		autoKillOutsider = true;
-		color = 0xBCF807;
+		color = COLOR;
 
 		frictX = 0.98;
 		frictY = 0.90;

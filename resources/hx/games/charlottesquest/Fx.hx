@@ -5,9 +5,79 @@ class Fx {
 	var game:Game;
 	var anims:Array<MovieClip>;
 
+	// The particles that glow. The original gave each one its own GlowFilter: two passes of the GPU per particle and per
+	// picture shown, for the 15 pieces of a chest, the 9 dots of a note, a hundred stars behind the big unicorn. Each shape
+	// is drawn once with its glow (arkadeo.BakedPictures), in white, and shown tinted: the particles are drawn together.
+	// Their random sizes and opacities are rounded to share the pictures; a glow does not turn with its shape: one picture
+	// per direction (half a turn)
+	static inline var ANGLES = 12;
+
 	public function new() {
 		game = Game.ME;
 		anims = new Array();
+	}
+
+	// (the loading) every picture, the first chest waits for none
+	public function warm() {
+		for (i in 0...ANGLES) {
+			dot(i);
+			for (w in 2...9)
+				piece(w, i);
+		}
+		for (i in 0...9)
+			star(i);
+		for (i in 0...11)
+			ring(i);
+	}
+
+	// the key of the picture of the shape with its glow
+	static function glowing(key:String, glow:GlowFilter, shape:Sprite->Void, ?angle = 0):String {
+		if (!BakedPictures.has(key)) {
+			var o = new Sprite();
+			shape(o);
+			o.rotation = angle * 180 / ANGLES;
+			var cont = new Sprite();
+			cont.addChild(o);
+			cont.filters = [glow];
+			BakedPictures.add(key, cont);
+		}
+		return key;
+	}
+
+	static function box(o:Sprite, w:Float, h:Float, a:Float) {
+		o.graphics.beginFill(0xFFFFFF, a);
+		o.graphics.drawRect(-Std.int(w / 2), -Std.int(h / 2), w, h);
+		o.graphics.endFill();
+	}
+
+	static function dot(angle:Int)
+		return glowing("dot" + angle, new GlowFilter(0xFFFFFF, 0.7, 8, 8, 6), o -> box(o, 2, 1, 1), angle);
+
+	static function piece(w:Int, angle:Int)
+		return glowing("piece" + w + "/" + angle, new GlowFilter(0xFFFFFF, 0.7, 8, 8, 2), o -> box(o, w, 2, 1), angle);
+
+	// (i: the opacity, 0.5 to 1)
+	static function star(i:Int)
+		return glowing("star" + i, new GlowFilter(0xFFFFFF, 0.7, 8, 8, 5), o -> box(o, 2, 2, 0.5 + i / 16));
+
+	// (i: the radius, 3 to 8)
+	static function ring(i:Int)
+		return glowing("ring" + i, new GlowFilter(0xFFFFFF, 0.5, 16, 16, 2), function(o) {
+			o.graphics.lineStyle(1, 0xFFFFFF, 1);
+			o.graphics.drawCircle(0, 0, 3 + i / 2);
+		});
+
+	// the particle shows the picture in the colour
+	function show(p:Particle, key:String, col:Int) {
+		var bmp = BakedPictures.get(key);
+		bmp.transform.colorTransform = new ColorTransform(((col >> 16) & 0xFF) / 255, ((col >> 8) & 0xFF) / 255, (col & 0xFF) / 255);
+		p.addChild(bmp);
+	}
+
+	// the picture of a direction (radians)
+	static inline function angleIndex(a:Float):Int {
+		var i = Math.round(a * ANGLES / 3.14159) % ANGLES;
+		return i < 0 ? i + ANGLES : i;
 	}
 
 	inline function register(p:Particle, ?b:BlendMode, ?inScrolling = true) {
@@ -35,7 +105,7 @@ class Fx {
 	}
 
 	public function tinyDrops(x:Float, y:Float, col:Int) { // moustique
-		if (game.perf <= 0.7)
+		if (!game.drawn || game.perf <= 0.7)
 			return;
 		for (i in 0...8) {
 			var p = new Particle(x + rnd(0, 2, true), y + rnd(0, 4, true));
@@ -53,7 +123,7 @@ class Fx {
 	}
 
 	public function popDots(cx:Float, cy:Float, col:Int) {
-		if (game.perf <= 0.7)
+		if (!game.drawn || game.perf <= 0.7)
 			return;
 		var n = game.perf >= 0.85 ? 9 : 5;
 		var base = rnd(0, 6.28);
@@ -64,21 +134,20 @@ class Fx {
 			var y = cy + Math.sin(a) * d;
 			var p = new Particle(x, y);
 			p.reset();
-			p.drawBox(2, 1, col);
-
-			p.rotation = deg(a);
+			show(p, dot(angleIndex(a)), col);
 			p.dx = Math.cos(a) * 4;
 			p.dy = Math.sin(a) * 4;
 			p.life = 24 + i * 2;
 			p.frictX = p.frictY = 0.85;
 
-			p.filters = [new GlowFilter(col, 0.7, 8, 8, 6)];
 			p.pixel = true;
 			register(p);
 		}
 	}
 
 	public function popCircle(e:Entity) {
+		if (!game.drawn)
+			return;
 		var pt = e.getPoint();
 		var p = new Particle(pt);
 		p.reset();
@@ -90,13 +159,15 @@ class Fx {
 	}
 
 	public function uber() {
+		if (!game.drawn)
+			return;
 		var e = game.player;
 		var pt = e.getPoint();
 		var n = game.perf >= 0.7 ? 5 : 1;
 		for (i in 0...n) {
 			var color = Color.randomColor(rnd(0, 1), 0.4, 1);
 			var p = new Particle(pt.x + rnd(0, 20, true), pt.y + rnd(0, 35, true));
-			p.drawBox(2, 2, color, rnd(0.5, 1));
+			show(p, star(Math.round((rnd(0.5, 1) - 0.5) * 16)), color);
 			p.reset();
 			p.dx = -e.dx * 4;
 			p.dy = -e.dy * 4;
@@ -107,20 +178,19 @@ class Fx {
 			p.gx = rnd(0, 0.2, true);
 			p.gy = rnd(0, 0.1, true);
 			p.life = rnd(0, 32);
-			p.filters = [new GlowFilter(color, 0.7, 8, 8, 5),];
 			register(p);
 		}
 	}
 
 	public function hit(x:Float, y:Float, col:Int) {
+		if (!game.drawn)
+			return;
 		for (i in 0...3) {
 			var p = new Particle(x + rnd(0, 3, true), y + rnd(0, 3, true));
 			p.reset();
-			p.graphics.lineStyle(1, col, 1);
-			p.graphics.drawCircle(0, 0, rnd(3, 8));
+			show(p, ring(Math.round((rnd(3, 8) - 3) * 2)), col);
 			p.life = rnd(2, 6);
 			p.ds = 0.02;
-			p.filters = [new GlowFilter(col, 0.5, 16, 16, 2)];
 			register(p);
 		}
 	}
@@ -165,7 +235,10 @@ class Fx {
 		// (an enemy killed over a room already left: its pictures are freed, the original drew into its bitmap unseen)
 		if (r == null || !r.ready || r.freed)
 			return;
+		r.drawOver(() -> drawSplash(r, x, y, col));
+	}
 
+	function drawSplash(r:Room, x:Float, y:Float, col:Int) {
 		var wrapper = new Sprite();
 		wrapper.filters = [
 			new BlurFilter(2, 2),
@@ -207,6 +280,8 @@ class Fx {
 	public function playerDeath() {
 		var e = game.player;
 		e.mc.visible = false;
+		if (!game.drawn)
+			return;
 		var pt = e.getScreenPoint();
 		pt.x += 10;
 		if (pt.x < 0)
@@ -255,21 +330,20 @@ class Fx {
 	}
 
 	public function explodeLight(e:Entity, col:Int) {
-		if (game.perf <= 0.7)
+		if (!game.drawn || game.perf <= 0.7)
 			return;
 		var pt = e.getPoint();
 		for (i in 0...15) {
 			var p = new Particle(pt.x + rnd(0, 10, true), pt.y + rnd(0, 10, true));
 			p.reset();
-			p.drawBox(rnd(2, 8), 2, col);
+			var w = Math.round(rnd(2, 8));
 			var a = rnd(0, 6.28);
 			var s = rnd(9, 15);
-			p.rotation = deg(a);
+			show(p, piece(w, angleIndex(a)), col);
 			p.frictX = p.frictY = 0.90;
 			p.dx = Math.cos(a) * s;
 			p.dy = Math.sin(a) * s;
 			p.life = rnd(5, 20);
-			p.filters = [new GlowFilter(col, 0.7, 8, 8, 2)];
 			register(p);
 		}
 	}
