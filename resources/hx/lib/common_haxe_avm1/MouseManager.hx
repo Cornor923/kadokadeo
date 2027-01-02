@@ -53,6 +53,12 @@ class MouseManager {
 	static private var bufferY:Int = 0;
 	static private var _hasMouseMoved:Bool = false;
 
+	// set by a game that acts where the player clicks (in its constructor; clearState turns it off): a step stops at a press
+	// or a release and reads the mouse at the exact position of that click, the moves made after it wait for the next step.
+	// Without it the position of a click is the last one of its step: up to 31 ms of movement after it, more on a busy page.
+	// Nothing changes in the replays (one position and the changes of the buttons by step), nor for the ones already recorded.
+	static public var exactClicks:Bool = false;
+
 	static public function init(context:Application):Void {
 		app = context;
 		isInitialized = app != null;
@@ -133,6 +139,7 @@ class MouseManager {
 		bufferX = 0;
 		bufferY = 0;
 		_hasMouseMoved = false;
+		exactClicks = false;
 	}
 
 	static public function setPosition(x:Int, y:Int):Void {
@@ -221,6 +228,22 @@ class MouseManager {
 		};
 	}
 
+	// where the mouse is now, or where it was at the click the game has not read yet (exactClicks): for what is drawn under
+	// the mouse at each display. Never for the state of the game: a replay does not know it
+	static public function getPointer():MouseCoords {
+		if (exactClicks) {
+			for (op in pendingOps) {
+				if (op.type != POSITION && op.x != null && op.y != null) {
+					return {x: op.x < 0 ? 0 : op.x, y: op.y < 0 ? 0 : op.y};
+				}
+			}
+		}
+		if (!hasCapturedCoords) {
+			return getMouseCoords();
+		}
+		return {x: capturedX < 0 ? 0 : capturedX, y: capturedY < 0 ? 0 : capturedY};
+	}
+
 	static public function getApp():Application {
 		return app;
 	}
@@ -244,7 +267,8 @@ class MouseManager {
 		if (pendingOps.length > 0) {
 			var ops = pendingOps;
 			pendingOps = [];
-			for (op in ops) {
+			for (i in 0...ops.length) {
+				var op = ops[i];
 				applyCoords(op.x, op.y);
 				if (op.t > frameInputTime) {
 					frameInputTime = op.t;
@@ -270,6 +294,11 @@ class MouseManager {
 						}
 				}
 				applied++;
+				// (t < 0: a replay, all the changes of its frame)
+				if (exactClicks && op.t >= 0 && frameButtonChanges.length > 0) {
+					pendingOps = ops.slice(i + 1);
+					break;
+				}
 			}
 		}
 
