@@ -20,6 +20,12 @@ private typedef MouseOp = {
 	var t:Float;
 }
 
+// a handler of a sprite (ASprite.onPress...) waiting for the next step, queued just before the input number `at`
+private typedef PendingCallback = {
+	var run:Void->Void;
+	var at:Int;
+}
+
 typedef MouseCoords = {
 	var x:Int;
 	var y:Int;
@@ -32,7 +38,7 @@ class MouseManager {
 
 	static private var app:Application;
 	static private var isInitialized:Bool = false;
-	static private var pendingCallbacks:Array<Void->Void> = [];
+	static private var pendingCallbacks:Array<PendingCallback> = [];
 	static private var hasCapturedCoords:Bool = false;
 	static private var capturedX:Int = 0;
 	static private var capturedY:Int = 0;
@@ -48,16 +54,19 @@ class MouseManager {
 	static private var polledY:Int = 0;
 	static private var hasPolledCoords:Bool = false;
 	static private var pendingOps:Array<MouseOp> = [];
+	// number of inputs queued since clearState (the last ones are in pendingOps)
+	static private var queuedOps:Int = 0;
 	static private var inputLocked:Bool = false;
 	static private var bufferX:Int = 0;
 	static private var bufferY:Int = 0;
 	static private var _hasMouseMoved:Bool = false;
 
-	// set by a game that acts where the player clicks (in its constructor; clearState turns it off): a step stops at a press
-	// or a release and reads the mouse at the exact position of that click, the moves made after it wait for the next step.
-	// Without it the position of a click is the last one of its step: up to 31 ms of movement after it, more on a busy page.
+	// A step stops at a press or a release and reads the mouse at the exact position of that click; what the player did after
+	// it waits for the next step. Otherwise the position of a click was the last one of its step: up to 31 ms of movement
+	// after it, more on a busy page ("missclicks"), and a click shorter than a step was never seen by isButtonDown.
 	// Nothing changes in the replays (one position and the changes of the buttons by step), nor for the ones already recorded.
-	static public var exactClicks:Bool = false;
+	// (false: the old way, for a game that would need it, in its constructor; clearState turns it on again)
+	static public var exactClicks:Bool = true;
 
 	static public function init(context:Application):Void {
 		app = context;
@@ -139,7 +148,7 @@ class MouseManager {
 		bufferX = 0;
 		bufferY = 0;
 		_hasMouseMoved = false;
-		exactClicks = false;
+		exactClicks = true;
 	}
 
 	static public function setPosition(x:Int, y:Int):Void {
@@ -252,7 +261,7 @@ class MouseManager {
 		if (callback == null) {
 			return;
 		}
-		pendingCallbacks.push(callback);
+		pendingCallbacks.push({run: callback, at: queuedOps});
 	}
 
 	static public function beginFrame():Int {
@@ -263,9 +272,12 @@ class MouseManager {
 		frameInputTime = -1;
 		var applied = 0;
 		_hasMouseMoved = false;
+		// last input of this step, when it stops before the others
+		var lastOp = -1;
 
 		if (pendingOps.length > 0) {
 			var ops = pendingOps;
+			var first = queuedOps - ops.length;
 			pendingOps = [];
 			for (i in 0...ops.length) {
 				var op = ops[i];
@@ -297,6 +309,7 @@ class MouseManager {
 				// (t < 0: a replay, all the changes of its frame)
 				if (exactClicks && op.t >= 0 && frameButtonChanges.length > 0) {
 					pendingOps = ops.slice(i + 1);
+					lastOp = first + i;
 					break;
 				}
 			}
@@ -308,8 +321,13 @@ class MouseManager {
 
 		var callbacks = pendingCallbacks;
 		pendingCallbacks = [];
+		if (lastOp >= 0 && pendingOps.length > 0) {
+			// (PIXI calls the handlers of an event before the input of that event is queued)
+			pendingCallbacks = callbacks.filter(c -> c.at > lastOp);
+			callbacks = callbacks.filter(c -> c.at <= lastOp);
+		}
 		for (callback in callbacks) {
-			callback();
+			callback.run();
 			applied++;
 		}
 		return applied;
@@ -505,6 +523,7 @@ class MouseManager {
 			return;
 		}
 		pendingOps.push(op);
+		queuedOps++;
 	}
 
 	static private inline function ensureStateInitialized():Void {

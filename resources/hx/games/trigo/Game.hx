@@ -32,7 +32,7 @@ enum EventType {
 //    neither;
 //  - the inputs: the CLICK of the original (fg.onClick: emitClick, the event of the block under the mouse read by
 //    getEvent in the next frame) is the left button released over the game, polled at each step of KadoKadeo, its event
-//    played in the next frame of the game with the block at the exact position of the click (MouseManager.exactClicks); the
+//    played in the next frame of the game with the block at the exact position of the click (MouseManager); the
 //    mouse is recorded, so the event of the block under the mouse (E_Over) is made in a replay too (the original took it
 //    from the record of the replay); the light of that block is put on at each display (Hover);
 //  - the random: `seed` is the gameplay random of KadoKadeo (Seed.random) instead of the mt.Rand of the seed of Arkadeo,
@@ -183,7 +183,6 @@ class Game extends Sprite implements kado.GameInterface {
 			recordMousePosition: true,
 			recordedMouseButtons: buttons,
 		});
-		MouseManager.exactClicks = true;
 		// a live game plays MASK_RULE and records it; a replay plays the rule it recorded (none: recorded before, rule 0)
 		var replay = KadoKadeoManager.kkm.replay;
 		maskRule = replay.isPlayingReplay() ? recordedMaskRule() : MASK_RULE;
