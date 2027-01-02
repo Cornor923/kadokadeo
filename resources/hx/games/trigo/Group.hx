@@ -93,6 +93,12 @@ class Group {
 				return true;
 			}
 
+			// (rule 2: nor on any other line)
+			if (Game.me.maskRule >= 2 && isFlat()) {
+				good = false;
+				return true;
+			}
+
 			for (b in arr) {
 				if (!isInside(b)) {
 					good = false;
@@ -160,6 +166,7 @@ class Group {
 	// staircase too many, (1, 1) taken by the triangle (0, 0) (1, 0) (0, 1). The blocks of the triangle now stop at the
 	// diagonal; along the other edges, nothing changes. 3 blocks on one diagonal (no inside): the blocks of the diagonal
 	// only, touching by a corner (their border still goes round each of them).
+	// Rule 2 takes the same blocks as rule 1, but 3 blocks on one line are refused (isFlat, in add).
 	function computeMask(rule:Int) {
 		var gs = Game.GRID_SIZE;
 		var ax = arr[0].x, ay = arr[0].y;
@@ -179,6 +186,12 @@ class Group {
 					|| nearSide(bx, by, cx, cy, x, y, e1, s, rule) || nearSide(cx, cy, ax, ay, x, y, e2, s, rule);
 			}
 		}
+	}
+
+	// the 3 blocks on one line, whatever its direction: no triangle
+	function isFlat():Bool {
+		var a = arr[0], b = arr[1], c = arr[2];
+		return (b.x - a.x) * (c.y - a.y) == (b.y - a.y) * (c.x - a.x);
 	}
 
 	// (x, y) near the edge (ax, ay) - (bx, by) (nearEdge), on the side of the triangle when the edge is at 45 degrees
