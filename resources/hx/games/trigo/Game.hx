@@ -38,8 +38,9 @@ enum EventType {
 //    and `fxSeed` an mt.Rand seeded from it like the original: its draws (the order the new blocks come in, the particles)
 //    are gameplay, the steps wait for every effect to end (fxm.fxs.length) while the clock runs;
 //  - the blocks of a triangle (Group.isInside): the bitmap drawn by the Flash player is a test on the centres of the
-//    blocks, in integer arithmetic (see Group.computeMask); an edge at 45 degrees takes no block beyond it (MASK_RULE,
-//    recorded in the replay: the replays recorded before play the rule they were played with);
+//    blocks, in integer arithmetic (see Group.computeMask); an edge at 45 degrees takes no block beyond it, and 3 blocks
+//    on one line are not a triangle, whatever the line (the original refused a row or a column only) (MASK_RULE, recorded
+//    in the replay: the replays recorded before play the rule they were played with);
 //  - the 40 frames/s of the SWF on the 32 steps/s of KadoKadeo: 5 frames of the game every 4 steps, shown interpolated
 //    (arkadeo.Flash);
 //  - the pictures of the original drawn at run time and never changed afterwards are drawn by the asset pipeline: the
@@ -93,9 +94,9 @@ class Game extends Sprite implements kado.GameInterface {
 
 	public static var MAX_ID = 5;
 
-	// the rule of the triangles (Group.computeMask) of a live game: 1, no block beyond an edge at 45 degrees; 0, the
-	// rule before (the blocks just beyond it taken)
-	public static inline var MASK_RULE = 1;
+	// the rule of the triangles (Group.add, Group.computeMask) of a live game: 2, 3 blocks on one line refused; 1, the rule
+	// before (refused on a row or a column only); 0, the one before (the blocks just beyond an edge at 45 degrees taken)
+	public static inline var MASK_RULE = 2;
 	// the event of the replay giving the rule played, at frame 0
 	static inline var EV_MASK_RULE = 0;
 

@@ -38,8 +38,8 @@ const FIND = `(s, pref, lastId, used) => {
     for (let t = 0; t < tries; t++) {
       const a = bl[Math.floor(Math.random() * bl.length)], b = bl[Math.floor(Math.random() * bl.length)], c = bl[Math.floor(Math.random() * bl.length)]
       if (a === b || b === c || a === c) continue
-      const xs = [a[0], b[0], c[0]], ys = [a[1], b[1], c[1]]
-      if (Math.min(...xs) === Math.max(...xs) || Math.min(...ys) === Math.max(...ys)) continue
+      // (3 blocks on one line: refused, MASK_RULE 2)
+      if ((b[0] - a[0]) * (c[1] - a[1]) === (b[1] - a[1]) * (c[0] - a[0])) continue
       const m = window.__trigoMask([a, b, c])
       let n = 0, ok = true
       for (const g of grouped) if (!m[g]) { ok = false; break }
