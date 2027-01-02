@@ -15,8 +15,9 @@ import mt.deepnight.Tweenie;
 //  - the LvUP campaign (its levels, its tutorial, the arrows of fx.Pointer) and the in-game prizes of Arkadeo (pk0 ... pk3
 //    in the pieces, freezing the time) are not ported: the League has neither;
 //  - the clicks: the events MOUSE_DOWN / MOUSE_UP of the stage are the left button polled at each step of KadoKadeo and
-//    played at the start of the next frame, with the position of the mouse at that time (the original took the one of the
-//    last frame: a touch has none before); a ring held is kept when the mouse goes out of the game;
+//    played at the start of the next frame, at the exact position of the click (MouseManager.exactClicks; the original took
+//    the one of its last frame, up to 25 ms before: a touch has none); a ring held is kept when the mouse goes out of the
+//    game, and it is drawn under the mouse at each display (ui.Held);
 //  - the rings under the mouse follow the pieces drawn (Level.RADIUS_0 ... 2), and the ring turned stays lit;
 //  - a round never draws a board without the lines it asks for (LevelGenerator.generate, range);
 //  - a click on a ring held by a stone shakes it and leaves the lines being made alone (the original stopped them);
@@ -46,6 +47,7 @@ class Game extends Sprite implements kado.GameInterface {
 	// ---------------------------------------------------------------- the port
 	var gameRoot:ASprite;
 	var gameMask:pixi.core.graphics.Graphics;
+	var held:cataclismo.ui.Held;
 	var isReplay:Bool;
 	var frameAcc:Int;
 	var frameCount:Int;
@@ -67,6 +69,7 @@ class Game extends Sprite implements kado.GameInterface {
 			recordMousePosition: true,
 			recordedMouseButtons: buttons,
 		});
+		MouseManager.exactClicks = true;
 
 		resetStatics();
 		frameAcc = 0;
@@ -108,6 +111,10 @@ class Game extends Sprite implements kado.GameInterface {
 		fxm = new mt.fx.Manager();
 		level = new Level();
 		addChild(level);
+		if (!isReplay) {
+			held = new cataclismo.ui.Held(level);
+			mc.addChild(held);
+		}
 
 		warmShaders();
 		Flash.display(this, 1);
@@ -241,6 +248,12 @@ class Game extends Sprite implements kado.GameInterface {
 		if (gameMask.parent != null)
 			gameMask.parent.removeChild(gameMask);
 		gameMask.destroy();
+		if (held != null) {
+			if (held.parent != null)
+				held.parent.removeChild(held);
+			held.destroy();
+			held = null;
+		}
 		if (node.parent != null)
 			node.parent.removeChild(node);
 		node.destroy({children: true});

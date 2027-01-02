@@ -642,9 +642,21 @@ class Level extends Sprite {
 	 * get current mouse angle in degrees
 	 */
 	function getMouseAngle():Float {
-		var xo = _mouseX - CENTER_X;
-		var yo = _mouseY - CENTER_Y;
-		return Math.atan2(xo, yo) * 180 / Math.PI;
+		return angleAt(_mouseX, _mouseY);
+	}
+
+	static function angleAt(mx:Float, my:Float):Float {
+		return Math.atan2(mx - CENTER_X, my - CENTER_Y) * 180 / Math.PI;
+	}
+
+	// at each display (ui.Held): the ring held turned to where the mouse is now, its state (update) is not touched
+	public function showHeld() {
+		if (dragSelect < 0 || !(step == GPlay || step == GShake))
+			return;
+		var p = MouseManager.getPointer();
+		var turn = dragAngle - angleAt(p.x - x, p.y - y);
+		for (id in 0...12)
+			items[dragSelect][id].mc.node.rotation = (id * (360 / 12) + turn) * Math.PI / 180;
 	}
 
 	function getCycle():Int {
