@@ -15,7 +15,7 @@ import mt.deepnight.Tweenie;
 //  - the LvUP campaign (its levels, its tutorial, the arrows of fx.Pointer) and the in-game prizes of Arkadeo (pk0 ... pk3
 //    in the pieces, freezing the time) are not ported: the League has neither;
 //  - the clicks: the events MOUSE_DOWN / MOUSE_UP of the stage are the left button polled at each step of KadoKadeo and
-//    played at the start of the next frame, at the exact position of the click (MouseManager.exactClicks; the original took
+//    played at the start of the next frame, at the exact position of the click (MouseManager; the original took
 //    the one of its last frame, up to 25 ms before: a touch has none); a ring held is kept when the mouse goes out of the
 //    game, and it is drawn under the mouse at each display (ui.Held);
 //  - the rings under the mouse follow the pieces drawn (Level.RADIUS_0 ... 2), and the ring turned stays lit;
@@ -69,7 +69,6 @@ class Game extends Sprite implements kado.GameInterface {
 			recordMousePosition: true,
 			recordedMouseButtons: buttons,
 		});
-		MouseManager.exactClicks = true;
 
 		resetStatics();
 		frameAcc = 0;
