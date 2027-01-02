@@ -116,6 +116,8 @@ class ReplayManager {
 	private var lastRecordedMouseX:Int = 0;
 	private var lastRecordedMouseY:Int = 0;
 	private var hasLastRecordedMouse:Bool = false;
+	// the game reads the position of the mouse now (trackMousePosition)
+	private var mouseTracked:Bool = true;
 	private var rngStir:Bool = false;
 	// inputs and mouse buttons changed on the current frame (recorded or replayed): see getFrameSignature
 	private var frameSignature:Int = 0;
@@ -305,9 +307,21 @@ class ReplayManager {
 		return list;
 	}
 
-	// mouse position of the player in the replay being played (game pixels), null before the first one
+	// mouse position of the player in the replay being played (game pixels), null before the first one and while the game
+	// does not read it
 	public function getReplayMouse():Null<{x:Int, y:Int}> {
-		return hasPlayMouse ? {x: playMouseX, y: playMouseY} : null;
+		return hasPlayMouse && mouseTracked ? {x: playMouseX, y: playMouseY} : null;
+	}
+
+	// A game played with the keys or with the mouse (Charlotte's Quest: the key U) tells when it reads the position of the
+	// mouse: it is recorded (recordMousePosition) only meanwhile, from the next frame. Called by the live game and by its
+	// replay at the same frames. Never called: always recorded
+	public function trackMousePosition(on:Bool):Void {
+		if (on && !mouseTracked) {
+			// (the first position read is written, even if the mouse has not moved since the last one recorded)
+			hasLastRecordedMouse = false;
+		}
+		mouseTracked = on;
 	}
 
 	public function beginFrame():Void {
@@ -341,7 +355,7 @@ class ReplayManager {
 			captureFrameInputs();
 		}
 
-		if (this.shouldRecordMousePosition) {
+		if (this.shouldRecordMousePosition && mouseTracked) {
 			captureFrameMousePosition();
 		}
 

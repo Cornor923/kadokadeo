@@ -738,6 +738,18 @@ class KadoKadeoManager extends Application {
 		seekTarget = frame;
 	}
 
+	// steps still to simulate before one is shown: 0 when this one is, a seek or the time spent in a hidden tab otherwise,
+	// without end in the replay verifier (headless). A game can skip what it only draws meanwhile, never what it reads
+	public function unseenSteps():Int {
+		if (headless) {
+			return 0x7FFFFFFF;
+		}
+		if (seekTarget != null) {
+			return seekTarget - replay.getCurrentFrame();
+		}
+		return catchUpTarget != null ? catchUpTarget - simulationSteps : 0;
+	}
+
 	// one frame forward or back, the replay being paused (forward: simulated and shown without interpolation)
 	public function stepReplay(delta:Int):Void {
 		if (replayHud == null || game == null || seekTarget != null) {
